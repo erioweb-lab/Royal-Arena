@@ -654,3 +654,12 @@
 - 재발방지: '''.join에 포맷인자 개수(플레이스홀더 8 vs 인자 7) 불일치 — 등록은 됐으나 칩 bump가 건너뛰어져 v599 칩+미등록 에셋이 먼저 푸시됨(v600-fix로 수복). 포맷 문자열 인자 수 자동 단언 필요.
 - 남은 배치: v601(v557 신규 5종 nseed·mtamer·slassin·golemm·phoenix), v602(scarecrow·netter·buzzer·cannon).
 - RUN_GATES:ALL_OK, 라이브 칩 v600.
+
+### v601 (2026-11-29) 7프레임 전 유닛 완성+에셋 압축+로딩 개선(사용자 제보: 새로고침 후 시작 실패·유닛 그래픽 미출력 간헐)
+- 7프레임 배치2·3: 잔여 9종(nseed·mtamer·slassin·golemm·phoenix·scarecrow·netter·buzzer·cannon) 63컷 — cannon은 ra_spr 부재로 ART_SPR img_039.png를 레퍼런스로 사용. 전량 256px 팔레트 PNG 저장.
+- 에셋 압축: 참조 이미지 421개 54.7→14.1MB(74% 절감, PNG 256색 quantize+JPG q72 progressive). 카툰 화풍이라 시각 차이 미미.
+- 미참조 *_raw.* 49개 89.6MB 삭제+.gitignore 등록 — assets 149MB→약 26MB.
+- 로딩 지연 원인 진단: SW activate 시 전체 에셋 백그라운드 프리페치 스톰이 대역폭을 점유 → 프레임/스프라이트 로딩 전 구간에 시작 누름·유닛 공백 재현. 압축으로 스톰 약 1/7. 버튼 자체는 로딩 게이트 없이 startMatch 호출 — '버튼 죽음'이 아닌 '빈 화면'.
+- 재발방지(v600 교훈 반영): 등록 라인 플레이스홀더 유출 단언+경로 7개 검증을 패치 스크립트에 내장.
+- 잔여 관찰: 압축 후에도 간헐 재현 시 프레임 로딩 폴백 미커버 경로 보강 필요(다음 버전 후보).
+- RUN_GATES:ALL_OK, 라이브 칩 v601.
