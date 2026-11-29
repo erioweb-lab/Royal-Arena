@@ -944,3 +944,65 @@ function hitTarget(u,t,dm){ try{ if(u&&u.team==='blue'&&u.key) DPSW.acc[u.key]=(
 }
 
 try{ if(typeof Image!=='undefined'){ window.__raTornadoImg=new Image(); window.__raTornadoImg.src='assets/ra_fx_tornado.webp?v=599'; } }catch(e){}   /* v599: 폭풍 회오리 전용 아트(jsdom 게이트 Image 가드) */
+
+/* ================= v648: C1 일일 3과제 ================= */
+try{ (function(){
+  var KEY='ra_daily_v2';
+  function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+  var DEF=[{id:'play',name:'전투 2판',icon:'⚔',t:2},{id:'spell',name:'주문 3회',icon:'✨',t:3},{id:'crown',name:'왕관 2개',icon:'👑',t:2}];
+  function load(){ var o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ o=null; }
+    if(!o||o.d!==today()||!o.q){ o={d:today(),q:{play:0,spell:0,crown:0},claimed:0}; save(o); }
+    DEF.forEach(function(x){ if(typeof o.q[x.id]!=='number') o.q[x.id]=0; });
+    return o; }
+  function save(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  function done(o){ return DEF.every(function(x){ return o.q[x.id]>=x.t; }); }
+  function grant(o){
+    if(o.claimed||!done(o)) return false;   /* v648: 전 항목 달성 전 지급 금지 */
+    o.claimed=1; save(o);
+    try{ var tr=Math.max(0,parseInt(localStorage.getItem('ra_trophies_v1')||'0',10)||0)+5; localStorage.setItem('ra_trophies_v1',String(tr)); }catch(e){}
+    try{ if(typeof spState==='function'&&typeof spSave==='function'){ var st=spState(); st.sp=(st.sp||0)+1; st.total=(st.total||0)+1; spSave(st); localStorage.setItem('ra_sp_gain_v1','1'); } }catch(e){}
+    try{ banner('🎯 오늘의 과제 완료! 트로피 +5 · SP +1',2600); sfx('crown'); }catch(e){}
+    return true;
+  }
+  window.__dqb=function(){   /* 전투 종료 1회 기록 */
+    var S0=(typeof S!=='undefined')?S:null; if(!S0||S0.__dqbDone) return; S0.__dqbDone=1;
+    var o=load();
+    o.q.play=Math.min(99,o.q.play+1);
+    o.q.spell=Math.min(99,o.q.spell+((S0.spells&&S0.spells.blue)||0));
+    o.q.crown=Math.min(99,o.q.crown+((S0.crowns&&S0.crowns.blue)||0));
+    save(o); grant(o); paint(); paintResult();
+  };
+  function row(x,o){
+    var v=Math.min(x.t,o.q[x.id]), pct=Math.round(v/x.t*100), fin=v>=x.t;
+    return '<div style="display:flex;align-items:center;gap:6px;margin-top:4px">'
+      +'<span style="width:13px;text-align:center;font-size:11px">'+x.icon+'</span>'
+      +'<span style="flex:0 0 62px;font-size:10.5px;color:'+(fin?'#8fe0a8':'#c3d2f2')+';white-space:nowrap">'+x.name+'</span>'
+      +'<span style="flex:1;height:6px;background:rgba(255,255,255,.10);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:'+pct+'%;background:'+(fin?'#67d98a':'#f7c531')+'"></span></span>'
+      +'<b style="font-size:10px;color:'+(fin?'#8fe0a8':'#dfe8ff')+';white-space:nowrap">'+v+'/'+x.t+'</b></div>';
+  }
+  function paint(){
+    var o=load(), el=document.getElementById('dq-card');
+    var st=document.getElementById('screen-title'); if(!st) return;
+    if(!el){ el=document.createElement('div'); el.id='dq-card';
+      el.style.cssText='margin:8px auto 0;width:100%;max-width:320px;padding:7px 10px 8px;border-radius:11px;background:rgba(14,22,40,.86);border:1px solid rgba(255,179,0,.30);text-align:left';
+      var ta=document.getElementById('title-actions'); if(ta&&ta.parentNode) ta.parentNode.insertBefore(el,ta.nextSibling); else st.appendChild(el); }
+    var all=done(o);
+    el.innerHTML='<div style="font-family:Jua,sans-serif;font-size:12px;color:#f7c531;display:flex;justify-content:space-between;align-items:center">'
+      +'<span>🎯 오늘의 과제</span><span style="font-size:9.5px;color:'+(o.claimed?'#8fe0a8':'#a9bce6')+'">'+(o.claimed?'완료 · 보상 지급됨':'보상 트로피 +5 · SP +1')+'</span></div>'
+      +DEF.map(function(x){ return row(x,o); }).join('')
+      +(all&&!o.claimed?'<div style="font-size:10px;color:#8fe0a8;margin-top:5px">✅ 전부 완료 — 다음 판 종료 시 보상 지급</div>':'');
+  }
+  function paintResult(){
+    var ov=document.getElementById('overlay-result'); if(!ov||ov.classList.contains('hidden')) return;
+    var o=load(), anchor=document.getElementById('rt-tags')||document.getElementById('rt-brief'); if(!anchor) return;
+    var el=document.getElementById('rt-daily');
+    if(!el){ el=document.createElement('div'); el.id='rt-daily'; anchor.parentNode.insertBefore(el,anchor.nextSibling); }
+    el.innerHTML='<div style="font-size:10px;color:#a9bce6;margin-top:6px;text-align:left">🎯 오늘의 과제 '
+      +DEF.map(function(x){ var v=Math.min(x.t,o.q[x.id]); return x.icon+v+'/'+x.t; }).join(' · ')
+      +' <b style="color:'+(o.claimed?'#8fe0a8':'#ffd76a')+'">'+(o.claimed?'보상 완료':'')+'</b></div>';
+  }
+  window.__dqPaint=paint; window.__dqLoad=load;
+  try{ setInterval(function(){ paint(); paintResult(); },900); }catch(e){}
+  try{ document.addEventListener('ra-diff-changed',function(){ setTimeout(paint,60); }); }catch(e){}
+  try{ paint(); }catch(e){}
+})(); }catch(e){}
