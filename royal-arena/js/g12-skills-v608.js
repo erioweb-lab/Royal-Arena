@@ -83,7 +83,7 @@
    var sub=ov.querySelector('.rsub'); if(sub) sub.textContent='지도 클리어 보상 SP로 영구 강화 — 변경 후 [💾 저장]을 눌러야 적용됩니다';
    if(!document.getElementById('sk-style-v608')){
      var st=document.createElement('style'); st.id='sk-style-v608';
-     st.textContent="#btn-skill-save{display:block;margin:10px auto 0;width:150px;padding:8px 0;border-radius:10px;border:1.5px solid #FFB300;background:rgba(18,24,43,.85);color:#FFD54F;font-weight:700;cursor:pointer} .sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350} @media(max-height:700px){#btn-skill-save{margin:4px auto 0;padding:5px 0;font-size:11.5px}}";
+     st.textContent="#btn-skill-save{flex:1 1 0;min-width:0;width:auto;margin:0;padding:6px;border-radius:10px;border:1.5px solid #FFB300;background:rgba(18,24,43,.85);color:#FFD54F;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350} @media(max-height:700px){#btn-skill-save{padding:5px 0;font-size:11.5px}}";
      document.head.appendChild(st);
    }
    return true;
