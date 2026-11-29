@@ -76,7 +76,7 @@
      var sv=document.createElement('button'); sv.id='btn-skill-save'; sv.textContent='💾 저장';
      sv.onclick=function(){ if(!wDirty()){ try{ toast('변경된 연구가 없습니다'); }catch(e){} return; }
        wCommit(); renderSkillList(); try{ toast('💾 연구 내용을 저장했습니다'); }catch(e){} try{ sfx('tap'); }catch(e){} };
-     rp.insertBefore(sv,rs);
+     (rs.parentNode||rp).insertBefore(sv,rs);
    }
    rs.onclick=function(){ wReset(); renderSkillList(); };
    cl.onclick=function(){ wStart(); ov.classList.add('hidden'); };

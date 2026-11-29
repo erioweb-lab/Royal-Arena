@@ -55,7 +55,7 @@ window.applySkills=function(){
     var keys=['off1','off2','off2b','off3','def1','def2','def2b','def3','mag1','mag2','mag2b','mag3'];
     var sk={}; keys.forEach(function(k){ sk[k]=skillLv(k); });
     S._sk=sk;
-    var hb=1+0.10*skillLv('def1')+0.10*skillLv('def3');
+    var hb=1+0.10*skillLv('def1')+0.10*skillLv('def3')+0.10*skillLv('def4')+0.10*skillLv('def6');
     for(var i=0;i<towers.length;i++){ var t=towers[i]; if(t.team==='blue'){ t.maxHp=Math.round(t.maxHp*hb); t.hp=t.maxHp; } }
     if(S.relic==='relic_ante'){ P.elixir=Math.min(ELX_MAX,P.elixir+2); try{ syncHUD(); }catch(e2){} }   /* v479: 개전의 나팔 */
   }catch(e){}
