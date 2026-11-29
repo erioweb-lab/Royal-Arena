@@ -261,3 +261,6 @@
 - 삭제: `ra_chip_*` 5종(v437 ra_map_* 대체 구 세대) · `ra_ic_` 미사용 9종(현역은 swords/refresh/crown 3종) · `ra_practice_arena.webp`(v454 실전 아레나 교체 잔여). assets 753→738파일, 14.69MB→14.60MB.
 - 범위 밖 판정: ground_*/ra_fx_*/ra_boss_*/ra_kt_*/ra_map_*/ra_rock_*/camera.css는 템플릿 실사용 확인 — 삭제 제외.
 - 검증: RUN_GATES:ALL_OK, 라이브 로비·배틀 4xx 0·깨진 img 0.
+
+## 게임성 심화 계획 v1 (2026-11-29, 코드 무변경)
+- `gameplay-depth-plan-v1.md` 신설 — 진단 7항목(G1~G7: 파멸기 무예고·대공 경고 부재·덱 판단근거 부재·AI 단일 성향·패배 학습 루프 부재·일일 과제 부재·보스 단일 페이즈)과 3단계 9항목(A1~A3·B1~B3·C1~C3) 및 게이트 규약. 배포 없음(문서 전용).
