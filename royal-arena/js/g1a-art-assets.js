@@ -903,7 +903,7 @@ function shoot(src,tgt,dmg,kind,splash){
               arc:(kind==='bomb'||kind==='cannon'), t:0, dur:Math.max(0.12,d0/v)});
   if(!src.isTower){
     var __ma=Math.atan2(tgt.y-src.y,tgt.x-src.x); 
-    src.recoilT=0.14; src.recoilA=__ma;
+    if(!(src.c&&src.c.kind==='building')){ src.recoilT=0.14; src.recoilA=__ma; }   /* v645: 건물 발사 반동 제외 */
     if(kind!=='arrow'&&kind!=='ice') fx.push({x:src.x+Math.cos(__ma)*0.5,y:src.y-0.3+Math.sin(__ma)*0.5,t:0,dur:0.12,kind:'muzzle',a:__ma});
     if(kind==='cannon') addParts(src.x+Math.cos(__ma)*0.5,src.y-0.5+Math.sin(__ma)*0.5,3,'#ffcf7a',2.0,0.3,-30);
     else if(kind==='bullet'||kind==='arrow') addParts(src.x+Math.cos(__ma)*0.5,src.y-0.3+Math.sin(__ma)*0.5,2,'#cfd6e0',1.0,0.35,-12);

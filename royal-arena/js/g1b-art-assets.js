@@ -876,9 +876,10 @@ function drawUnit(u){try{
   var __face=u.team==='blue'?-Math.PI/2:Math.PI/2, __tw=0;
   if(u.target){ var __df=la-__face; __df=Math.atan2(Math.sin(__df),Math.cos(__df)); __tw=Math.max(-0.55,Math.min(0.55,__df)); }   // v71: Z축=타워 직립, 조준은 상체만
   if(u.recoilT>0){ u.recoilT-=0.017;
+    if(!u.building&&u.c.kind!=='building'){   /* v645: 건물(요새 등)은 반동 이동·회전 금지 — 발사마다 위치가 튀고 구조물이 기우는 원인 */
     var rb=Math.max(0,Math.sin(Math.min(1,u.recoilT/0.14)*Math.PI))*5.5, ra=(typeof u.recoilA==='number')?u.recoilA:u.dir;
     ctx.translate(-Math.cos(ra)*rb*0.7,-Math.sin(ra)*rb*0.35);
-    ctx.rotate((sx>0?-1:1)*rb*0.055); }
+    ctx.rotate((sx>0?-1:1)*rb*0.055); } }
   if(u.swing>0&&(u.key==='wizard'||u.key==='icem'||u.key==='babyd')){
     var __cg=u.key==='icem'?'rgba(156,220,255,':u.key==='babyd'?'rgba(255,157,60,':'rgba(255,177,77,';
     ctx.fillStyle=__cg+(0.5*Math.min(1,u.swing/0.2)+0.15)+')';
@@ -897,7 +898,7 @@ function drawUnit(u){try{
   const hop=(!u.c.flying&&u.target&&dist(u,u.target)>u.c.range+u.target.r)?Math.abs(Math.sin(now*7.5+u.bob))*2.6:0;
   if(sprOK){ const sh=r*(u.key==='cannon'?2.55:3.6), __rig=(typeof PARTS!=='undefined')&&(PARTS[u.key+'_arm']&&PARTS[u.key+'_arm'].__valid!==false||PARTS[u.key+'_leg']&&PARTS[u.key+'_leg'].__valid!==false), aimF=(!__rig)&&(u.swing>0)&&ASPR[u.key]&&ASPR[u.key].complete&&!(typeof ATK7!=='undefined'&&ATK7[u.key]&&ATK7[u.key].every(function(im){return im&&im.complete&&im.naturalWidth>0;}));   /* v582: ATK7 7프레임 보유 유닛은 3프레임 aimF 분기 미사용 — 공격모션 일원화 */
     if(!moving&&!u.c.flying){ const br=1+Math.sin(now*2.6+u.bob)*0.018; ctx.scale(br,2-br); }
-    const punch=u.swing>0?1+Math.sin(u.swing*Math.PI)*0.16:1;
+    const punch=u.swing>0?(u.building||u.c.kind==='building'?1+Math.sin(u.swing*Math.PI)*0.04:1+Math.sin(u.swing*Math.PI)*0.16):1;   /* v645: 건물 스케일 펄스 축소(과한 확대 → 위치 이동처럼 보임) */
     ctx.save(); ctx.scale(punch,punch);
     if(aimF&&u.key==='boss'&&ATK3.boss&&ATK3.boss[0]&&ATK3.boss[0].complete&&ATK3.boss[0].naturalWidth>0){ var __pB=1-u.swing/(u._swd||0.45), __fiB=(ATK3.boss.length>=4)?(__pB<0.25?0:(__pB<0.5?1:(__pB<0.75?2:3))):(__pB<0.33?0:(__pB<0.66?1:2)), __bf=ATK3.boss[__fiB];   /* v546: 4프레임 보간 지원(하위호환 3프레임) */ ctx.drawImage(raTint(__bf,u.team,u.key),-sh/2,-sh*0.82-hop,sh,sh); if(u.hurt>0){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.min(1,u.hurt/0.09)*0.75; ctx.drawImage(raTint(__bf,u.team,u.key),-sh/2,-sh*0.82-hop,sh,sh); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; } } else if(aimF){ var __IM=SPR[u.key], __AU=ASPR[u.key], __wy=-sh*0.30-hop;
       ctx.drawImage(__IM,0,__IM.naturalHeight*0.44,__IM.naturalWidth,__IM.naturalHeight*0.56,-sh/2,-sh*0.38-hop,sh,sh*0.56);
