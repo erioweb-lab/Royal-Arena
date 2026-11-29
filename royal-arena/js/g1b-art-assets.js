@@ -207,6 +207,35 @@ function castShock(team,x,y){ const c=CARDS.shock, et=enemyOf(team);
   for(const t of towers){ if(t.dead||t.team!==et) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); } }
 
 /* ---------- 피해 / 파괴 / 승패 (REA 설계도 §2·§6) ---------- */
+window.__bossPhase=function(b){ try{
+if(b&&!b.dead&&!b.__bp2&&b.hp<=b.maxHp*0.5){
+    var __b2=b; __b2.__bp2=1;   /* v649: C2 보스 2페이즈 — HP 50% 1회 전환(무적 없음) */
+    try{
+      __b2.doom=0; __b2.__uw=false; __b2.cd=Math.min(__b2.cd||1,0.8);
+      var __kt2=towers.find(function(t){return t.team==='blue'&&t.kind==='king'&&!t.dead;});
+      if(__kt2){
+        fx.push({x:__b2.x,y:__b2.y,t:0,dur:1.1,kind:'ring',col:'rgba(255,120,80,.95)'});
+        fx.push({x:__b2.x,y:__b2.y,t:0,dur:1.1,kind:'ring',col:'rgba(247,197,49,.9)'});
+        fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:2,kind:'ultwarn',r:2.6,team:'red'});
+        fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:2,kind:'ultwarnnum',r:2.6,team:'red'});
+        var __mu2=__raMAPS[__raMapIdx()], __uz2=__mu2?__mu2.ult:null;
+        if(__uz2==='lava') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:7,kind:'burnzone',r:2.6,team:'red'});
+        else if(__uz2==='frost') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:7,kind:'snowzone',r:2.6,team:'red'});
+        else if(__uz2==='abyss') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:7,kind:'venomzone',r:2.6,team:'red'});
+        else if(__uz2==='shock') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:7,kind:'shockzone',r:2.6,team:'red'});
+        else if(__uz2==='rot') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:7,kind:'rotzone',r:2.6,team:'red'});
+        else if(__uz2==='warp') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:7,kind:'timewarp',r:2.6,team:'red'});
+        else if(__uz2==='waste') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:9,kind:'crater',r:2.6,team:'red'});
+        fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:4.5,kind:'stormzone',r:2.6,team:'red'});   /* 2페이즈 해금 파멸기 #2 */
+        for(var __si2=0;__si2<2;__si2++){ try{ spawnCard('skarmy','red',__b2.x+(__si2?0.9:-0.9),__b2.y+0.8); }catch(__e){} }   /* 소환 1회 */
+        S.shake=Math.max(S.shake||0,0.5);
+        banner('🔥 보스 2페이즈 — 광폭화! 파멸기 강화',2600); sfx('boomL');
+      }
+    }catch(__bpe){}
+  }
+
+}catch(__bpf){} };
+
 function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처를 전달해 공격자·대상 프레이밍 */
   try{ if(e&&!e.isTower) tutCombat(); }catch(e2){}   /* v147: 첫 교전 관전 훅 */
    // v114: fromSpell — 주문(파이어볼·자패) 피해는 줌인 유발 없음, 일반 유닛 교전만 줌인
@@ -238,6 +267,7 @@ function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처�
   floats.push({dx:(Math.random()*14-7),dy:(Math.random()*6-3),x:e.x+(Math.random()-0.5)*0.7,y:e.y-(e.r||0.45)-0.35-Math.random()*0.5,txt:Math.round(dmg)+(big?'!':''),t:big?0.9:0.7,col:big?'#ff9d3c':(fromTeam==='blue'?'#bfe0ff':'#ffd2d2'),big});
   if(e.isTower&&e.kind==='king') e.active=true;   // 킹타워 피격 시 각성
   if(e.isTower&&e.kind==='king'&&e.team==='blue'&&e.hp<e.maxHp*0.3&&!S.__kingWarn){ S.__kingWarn=1; banner('⚠ 왕 타워 위험!',2000); sfx('boomL'); }   /* v214: 왕타워 위험 경고 1회 */
+  try{ if(e&&e.key==='boss'&&window.__bossPhase) window.__bossPhase(e); }catch(__bpc){}   /* v649: 피해 즉시 2페이즈 판정 */
   if(e.hp<=0){ e.hp=0; e.dead=true;
     if(fromTeam&&S.kills&&!e.isTower) S.kills[fromTeam]++;
     if(!e.isTower&&S.deaths&&e.team) S.deaths[e.team]=(S.deaths[e.team]||0)+1;   // v99 P8: 데스 집계
@@ -470,6 +500,7 @@ function update(dt){
   if(S.t>297) S.__airWarn=false;   /* v636: 경기 시작 시 리셋 */ if(!S.__airWarn&&units.some(function(u){return u.team==='red'&&!u.dead&&u.c&&u.c.flying;})){ S.__airWarn=true; var __dk=(typeof getActiveDeck==='function'&&getActiveDeck())||[]; var __aa=__dk.filter(function(k){return CARDS[k]&&CARDS[k].hitsAir;}).length; banner(__aa?'\ud83e\udd85 \uc801 \uacf5\uc911 \uc720\ub2db \ucd9c\ud604 \u2014 \ub300\uacf5 \uce74\ub4dc\ub85c \uc694\uaca9!':'\u26a0\ufe0f \uc801 \uacf5\uc911 \uc720\ub2db \ucd9c\ud604 \u2014 \uc774 \ub371\uc5d0\ub294 \ub300\uacf5 \uce74\ub4dc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4!',2400); } 
   if(S.ksCd>0) S.ksCd-=dt;
   if(S.repCd>0) S.repCd-=dt;   // v106 #12: 수리 쿨다운
+  if(window.__bossPhase){ var __bs0=(S.boss&&!S.boss.dead)?S.boss:(units.find(function(u){return u.key==='boss'&&!u.dead;})||null); if(__bs0){ if(!S.boss) S.boss=__bs0; window.__bossPhase(__bs0); } }
   if(S.boss&&!S.boss.dead){ const b=S.boss; b.doom+=dt;
     if(b.doom>=10&&b.doom<12&&!b.__uw){ b.__uw=true; const __k0=towers.find(t=>t.team==='blue'&&t.kind==='king'&&!t.dead); if(__k0){ try{ fx.push({x:__k0.x,y:__k0.y,t:0,dur:2,kind:'ultwarn',r:2.2,team:'red'}); fx.push({x:__k0.x,y:__k0.y,t:0,dur:2,kind:'ultwarnnum',r:2.2,team:'red'}); }catch(__uwe){} banner('\u26a0\ufe0f \ud30c\uba78\uae30 \uc608\uace0 \u2014 2\ucd08 \ub4a4 \ud3ed\ubc1c!',1600); sfx('spark'); } } if(b.doom>=12){ b.doom=0; b.__uw=false; const kt=towers.find(t=>t.team==='blue'&&t.kind==='king'&&!t.dead);
       if(kt){ var __dd=Math.round(500*0.3);   /* v505: 파멸기 피해 70% 감축(500→150), 대신 보조타워 포함 아군 타워 전체 + 유닛(반경 2.2)에 광역 적용 */ for(const __dt2 of towers){ if(__dt2.team==='blue'&&!__dt2.dead) dealDamage(__dt2,__dd,'red'); } for(const __du2 of units){ if(__du2.team==='blue'&&!__du2.dead&&Math.hypot(__du2.x-kt.x,__du2.y-kt.y)<=2.2) dealDamage(__du2,__dd,'red'); } fx.push({x:kt.x,y:kt.y,t:0,dur:0.7,kind:'boom'}); var __mu=__raMAPS[__raMapIdx()], __uz=__mu?__mu.ult:null, __ur=2.2; if(__uz==='lava'){ fx.push({x:kt.x,y:kt.y,t:0,dur:4.5,kind:'burnzone',r:__ur,team:'red'}); } else if(__uz==='frost'){ fx.push({x:kt.x,y:kt.y,t:0,dur:6,kind:'snowzone',r:__ur,team:'red'}); } else if(__uz==='abyss'){ fx.push({x:kt.x,y:kt.y,t:0,dur:6,kind:'venomzone',r:__ur,team:'red'}); } else if(__uz==='shock'){ fx.push({x:kt.x,y:kt.y,t:0,dur:6,kind:'shockzone',r:__ur,team:'red'}); }   /* v519: 천공 감전 전용 존 */ else if(__uz==='rot'){ fx.push({x:kt.x,y:kt.y,t:0,dur:6,kind:'rotzone',r:__ur,team:'red'}); }   /* v521 */ else if(__uz==='warp'){ fx.push({x:kt.x,y:kt.y,t:0,dur:6,kind:'timewarp',r:__ur,team:'red'}); }   /* v521 */ else if(__uz==='waste'){ fx.push({x:kt.x,y:kt.y,t:0,dur:8,kind:'crater',r:__ur,team:'red'}); } S.shake=0.6; banner('💥 파멸기 폭발!'+(__mu?' — '+__mu.boss:''),1800); } } }
