@@ -692,3 +692,9 @@
 - 수복: ①#screen-title padding-bottom calc(30px+safe-area)로 확보(620/560px 미디어쿼리별 22/16px) ②.r-box max-height 100dvh→100svh 이중 선언(svh 미지원→dvh, 지원→svh)+margin-bottom safe-area. 스크린샷 판독에서 v605 폰트 가드 정상 작동(텍스트 무결) 확인됨.
 - 재발방지: 세로 고정 레이아웃(max-height/height:100vh) 신규 추가 금지 — dvh/svh+env(safe-area-inset-bottom) 필수.
 - RUN_GATES:ALL_OK, 라이브 칩 v606.
+
+### v607 (2026-11-29) 덱편성 저장 버튼 그래픽 표준 통일(사용자 스크린샷 제보)
+- 진단: v267이 편집기 하단 3버튼을 통일하면서 저장(#dk-save)에만 골드 그라데이션 예외를 남겨 랜덤·닫기(남색+금테두리)와 이질적.
+- 수복: ui-v607 스타일 블록으로 #dk-save에 v242 표준(남색 그라데이션+1px #c89b3c 테두리+흰 볼드) 재적용 — 골드 예외 폐기. 기능(저장 동작) 무변경.
+- 재발방지: 버튼 스타일 일괄 통일 시 개별 버튼 예외(프라이머리 강조 포함)는 사용자 확의 없이 추가하지 말 것.
+- RUN_GATES:ALL_OK, 라이브 칩 v607.
