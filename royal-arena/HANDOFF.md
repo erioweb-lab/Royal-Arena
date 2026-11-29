@@ -718,3 +718,9 @@
 - 실측: assets 26MB → 14.6MB(전체 약 30MB → 약 17MB — v601 양자화 PNG가 이미 고도 압축 상태라 손실 WebP 절감 한계; 절반 목표 근접·미달). 화질 트레이드오프: 평면 스프라이트 밴딩 가능 — 실기기 확인 필요.
 - 재발방지: 버전 범프 시 파일명 토큰 치환 금지(v609 실증), run_gates.sh는 저장소 루트에서 실행(내부 dir 실행 시 exit 127 실증), 기록 파일은 절대경로 사용.
 - 검증: RUN_GATES:ALL_OK(배포 체인 && 강제), 라이브 칩 v610+webp HTTP 200 확인. 전투 화면 캡처는 클라우드 캡처 실패로 미검증 — 사용자 실기기 확인 필요.
+
+### v611 (2026-11-29) 전술연구소 하단 버튼바 정렬·동일 크기(사용자 제보)
+- 원인: 💾저장 버튼(#btn-skill-save)이 .sk-foot에 삽입되면서도 개별 스타일(display:block·width:150px·margin auto)이 남아 전체 초기화/닫기와 크기·정렬 불일치.
+- 수정: g12-skills-v608.js 저장 버튼 스타일을 flex:1 동일 폭으로 교체 + index.html ui-v611 블록(.sk-foot 3버튼 flex:1 1 0·동일 높이·nowrap ellipsis·box-sizing 보정).
+- 검증: RUN_GATES:ALL_OK, local=592c28e PUSH_OK, 라이브 칩 v611 확인. 화면 렌더는 실기기 확인 필요.
+- 재발방지: 오버레이에 동적으로 삽입하는 버튼은 기존 버튼바(.sk-foot) 버튼과 동일 레이아웃 규칙(flex)을 쓸 것 — 별도 display:block/고정 width 스타일 금지.
