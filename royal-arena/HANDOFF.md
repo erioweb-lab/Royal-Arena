@@ -778,3 +778,9 @@
 - 폐기: off4~6·def4~6·mag4~6 9종 — 부팅 시 ra_skills_v1에서 잔여 레벨 합산 후 SP로 전액 자동 환불+저장 정리(migrate, g12 상단).
 - applySkills 15종 매핑 재작성(폐기 fold 제거, hb=def1+def3), 티어 색상 t4 금·t5 자홍, 범례 갱신.
 - 검증: RUN_GATES:ALL_OK, 라이브 칩 v628 전파, headless 마이그레이션 스모크 — 폐기 레벨 6 저장 상태에서 SP 5→11 환불·스킬 0 초기화 확인, 카드 15장(폐기 0·신규 6)·3열·높이 106px 균일·JS 에러 0.
+
+### v629~v630 (2026-11-29) 저장 버튼 그래픽 확정 적용+'미저장 있음' 폐기(사용자 지시)
+- 원인(실측): 초기화·닫기의 골드 프레임 그래픽은 index.html 1554·1584행의 ID 나열 선택자(ra_btn_plaque/small.webp background)로 적용 — 저장 버튼은 목록에 없었고, 뒤의 #overlay-skill button 그라디언트 규칙(1215행)이 이김. v626의 인라인 그라디언트 복제는 그래픽을 가려 오히려 악화 — 제거.
+- 수복: v629 선택자 편입(1554·1584)만으론 미적용 확인 → v630 fixFoot에서 저장 버튼에 초기화 버튼 계산값(background-image·size·position, ra_btn_small.webp url 포함) 인라인 important 복제로 확정.
+- '💾 저장 (미저장 있음)' 더티 표기 폐기 — 상시 '💾 저장'(renderSkillList 1곳+interval 1곳).
+- 검증: RUN_GATES:ALL_OK, 라이브 칩 전파, headless 계산 스타일 — 저장 배경 url=ra_btn_small.webp(초기화·닫기와 동일) 확인, 버튼 3등분 유지.
