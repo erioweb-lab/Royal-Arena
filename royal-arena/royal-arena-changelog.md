@@ -239,3 +239,8 @@
 
 ## v506 (2026-11-14) — 전술연구소 버튼 레이아웃 수복
 - v505 시트의 34px 우측 패딩(절대배치 잔재) 제거 → .tk-item 좌우 8px·.tk-btns wrap 가드·sk-lv nowrap. 칩·sw·?v= v506.
+
+## v632 (2026-11-29) — 아이콘·폰트 404 수복 (라이브 15종 실측 중 발견)
+- 발견: 라이브 v631 로드 시 404 4건 — apple-touch-icon `icon-512.webp`(실파일은 .png), 구글폰트 preload `jua .0/.1`, `blackhansans`(gstatic이 404 반환 — 실측 .0=404/.1=404/.2=200/.3=200).
+- 수복: apple-touch-icon → `icon-512.png`, 죽은 preload 3링크 삭제(유효 .2/.3 유지), sw SHELL 아이콘 3종 `.webp`→`.png`(파일 부재로 프리캐시 404), sw GFONTS 배열에서 죽은 URL 제거.
+- 검증: RUN_GATES:ALL_OK, node --check sw.js OK, 라이브 재실측 404 0건·연구소 15종 무변경 확인.
