@@ -255,3 +255,9 @@
 - 원인: v546이 atk_mid 8종을 만들 때 dusk는 공격 프레임 3종을 그 직전(v545~546)에 신규 생성해 mid 대상에서 빠졌다. g1a 보스 강림 로더는 ['atk1','atk_mid','atk2'] 3장을 무조건 요청 → 황혼 신전 보스 교전마다 404 + 3단 중 1장 공백.
 - 수복: 기존 dusk atk2를 -i 레퍼런스로 생성(1024²) → 640² 리사이즈·코너 플러드필 키잉·alpha bbox를 atk2(idle 기준 정규화 프레임)에 맞춰 정렬 → WebP 88. 실측: 가장자리 알파 0 비율 99.2%(링 12px 93.4%), bbox (6,0,633,631) vs atk2 (3,0,637,631), 알파>16 61.4%→64.3%(atk2 밀도와 동일 대역).
 - 검증: RUN_GATES:ALL_OK, 라이브 재실측 — lobby/battle 네트워크 4xx 0건·깨진 img 0건·dusk_atk_mid 200.
+
+## v635 (2026-11-29) — 참조 0건 고아 자산 15개 삭제
+- 판정: 1차 리터럴 스캔 43건 → 문자열 결합 템플릿('assets/'+k+'.webp') 전개로 오탐 제거 → 최종 15건(86.6KB). 삭제 전 2중 검증(grep -rl .js/.html/.json/.sh/.cjs/.py 전체 0건 + sw SHELL·ASSETS 미등록 확인).
+- 삭제: `ra_chip_*` 5종(v437 ra_map_* 대체 구 세대) · `ra_ic_` 미사용 9종(현역은 swords/refresh/crown 3종) · `ra_practice_arena.webp`(v454 실전 아레나 교체 잔여). assets 753→738파일, 14.69MB→14.60MB.
+- 범위 밖 판정: ground_*/ra_fx_*/ra_boss_*/ra_kt_*/ra_map_*/ra_rock_*/camera.css는 템플릿 실사용 확인 — 삭제 제외.
+- 검증: RUN_GATES:ALL_OK, 라이브 로비·배틀 4xx 0·깨진 img 0.
