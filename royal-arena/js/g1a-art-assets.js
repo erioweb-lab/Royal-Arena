@@ -559,6 +559,32 @@ function openDeckEditor(){
     return '<div id="deck-diag" style="width:100%;max-width:430px;margin-top:6px;padding:7px 9px;border-radius:10px;background:rgba(14,22,40,.86);border:1px solid rgba(255,179,0,.28);text-align:left">'
       +'<div style="font-family:Jua,sans-serif;font-size:12px;color:#f7c531;margin-bottom:2px">🃏 덱 진단 · 평균 코스트 '+dg.cost+'</div>'+bars+'<div style="margin-top:5px">'+wn+'</div></div>';
   }
+  /* v644: B2 카드 상성 태그 — CARDS에서 자동 파생(수기 표기 금지) */
+  function __cardAff(k){
+    var c=CARDS[k]; if(!c) return {s:[],w:[]};
+    var s=[];
+    if(c.kind==='spell'){ if(c.radius) s.push('광역'); if(c.towerDmg) s.push('타워 타격'); }
+    if(c.hitsAir||c.flying) s.push('대공');
+    if(c.splash && s.indexOf('광역')<0) s.push('광역');
+    if(c.stun) s.push('기절');
+    else if(c.slow) s.push('둔화');
+    if(c.heal) s.push('회복');
+    if((c.hp||0)>=2000) s.push('탱커');
+    if(c.targets==='buildings') s.push('건물공격');
+    if((c.range||0)>=5) s.push('원거리');
+    if(c.life) s.push('수명'+c.life+'s');
+    var w=[];
+    if(!c.kind){ if(c.targets!=='buildings') w.push('건물 무력'); if(!(c.hitsAir||c.flying)) w.push('대공 불가'); }
+    else if(c.kind==='spell'){ if(!c.towerDmg) w.push('건물 약함'); }
+    else if(c.kind==='building'){ if(!c.hitsAir) w.push('대공 불가'); }
+    return {s:s.slice(0,2), w:w.slice(0,2)};
+  }
+  function __affHTML(k){
+    var a=__cardAff(k); if(!a.s.length && !a.w.length) return '';
+    var l1=a.s.length?'<div style="font-size:8.5px;line-height:1.15;color:#8fe0a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">강 '+a.s.join('·')+'</div>':'';
+    var l2=a.w.length?'<div style="font-size:8.5px;line-height:1.15;color:#ff9d9d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">약 '+a.w.join('·')+'</div>':'';
+    return '<div title="강점 '+(a.s.join('/')||'-')+' · 약점 '+(a.w.join('/')||'없음')+'" style="width:100%">'+l1+l2+'</div>';
+  }
   function render(){
     const cost=Math.round(deck.reduce((a,k)=>a+CARDS[k].cost,0)/deck.length*10)/10; const dpsAvg=Math.round(deck.reduce((a,k)=>{const c2=CARDS[k]; return a+((c2.dmg&&c2.hs)?(c2.dmg/c2.hs):0);},0)/deck.length);
     ov.innerHTML=
@@ -572,10 +598,10 @@ function openDeckEditor(){
       
      '<div style="font-family:Jua,sans-serif;color:#dfe8ff;font-size:14px;margin-top:10px">전투 덱 '+deck.length+'/10 — 카드를 누르면 빠짐</div>'+
      '<div class="dkw" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:430px">'+deck.map(k=>
-       '<div class="dk" data-rm="'+k+'"><div class="dke">'+(ART[k]?'<img class="art" style="width:34px" src="'+ART[k]+'">':CARDS[k].emoji)+'</div><div class="dkn">'+CARDS[k].name+'</div><div style="font-size:9.5px;color:#9fb0d0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(function(c2){ if(c2.dmg&&c2.hs) return 'DPS '+Math.round(c2.dmg/c2.hs); if(c2.dmg) return '즉발 '+c2.dmg; if(c2.heal) return '힐 '+c2.heal; return '—'; })(CARDS[k])+'</div><div class="dkc">'+CARDS[k].cost+'</div></div>').join('')+'</div>'+
+       '<div class="dk" data-rm="'+k+'"><div class="dke">'+(ART[k]?'<img class="art" style="width:34px" src="'+ART[k]+'">':CARDS[k].emoji)+'</div><div class="dkn">'+CARDS[k].name+'</div><div style="font-size:9.5px;color:#9fb0d0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(function(c2){ if(c2.dmg&&c2.hs) return 'DPS '+Math.round(c2.dmg/c2.hs); if(c2.dmg) return '즉발 '+c2.dmg; if(c2.heal) return '힐 '+c2.heal; return '—'; })(CARDS[k])+'</div>'+__affHTML(k)+'<div class="dkc">'+CARDS[k].cost+'</div></div>').join('')+'</div>'+
      '<div style="font-family:Jua,sans-serif;color:#c3d2f2;font-size:13px;margin-top:10px;word-break:keep-all;line-height:1.45;text-align:center">보유 카드 풀 — 카드를 누르면 추가<br><span style="font-size:11.5px;color:#a9bce6">(10장이면 마지막 카드와 교체)</span></div>'+
      '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:430px">'+Object.keys(CARDS).filter(k=>!deck.includes(k)).map(k=>
-       '<div class="dk" '+(typeof __raOwned==='function'&&!__raOwned(k)?'style="opacity:.35;filter:grayscale(1);pointer-events:none" ':'')+'data-add="'+k+'"><div class="dke">'+(ART[k]?'<img class="art" style="width:34px" src="'+ART[k]+'">':CARDS[k].emoji)+'</div><div class="dkn">'+CARDS[k].name+'</div><div style="font-size:9.5px;color:#9fb0d0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(function(c2){ if(c2.dmg&&c2.hs) return 'DPS '+Math.round(c2.dmg/c2.hs); if(c2.dmg) return '즉발 '+c2.dmg; if(c2.heal) return '힐 '+c2.heal; return '—'; })(CARDS[k])+'</div><div class="dkc">'+CARDS[k].cost+'</div></div>').join('')+'</div>'+
+       '<div class="dk" '+(typeof __raOwned==='function'&&!__raOwned(k)?'style="opacity:.35;filter:grayscale(1);pointer-events:none" ':'')+'data-add="'+k+'"><div class="dke">'+(ART[k]?'<img class="art" style="width:34px" src="'+ART[k]+'">':CARDS[k].emoji)+'</div><div class="dkn">'+CARDS[k].name+'</div><div style="font-size:9.5px;color:#9fb0d0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(function(c2){ if(c2.dmg&&c2.hs) return 'DPS '+Math.round(c2.dmg/c2.hs); if(c2.dmg) return '즉발 '+c2.dmg; if(c2.heal) return '힐 '+c2.heal; return '—'; })(CARDS[k])+'</div>'+__affHTML(k)+'<div class="dkc">'+CARDS[k].cost+'</div></div>').join('')+'</div>'+
      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px auto 0;width:100%;max-width:300px">'+
       '<button id="dk-save" class="dk-act">💾 저장</button>'+
       '<button id="btn-deck-random" class="dk-sub">🎲 랜덤</button>'+
