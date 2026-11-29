@@ -370,6 +370,7 @@ function showResult(){
   try{ var __mirT=setInterval(function(){ try{ var __bar2=document.getElementById('ra-stats'); var __mir=document.getElementById('rt-mirror'); if(!__mir){ clearInterval(__mirT); return; } if(__bar2&&__bar2.textContent){ var __bt=__bar2.textContent.replace(/ · /g,'\n'); if(__bt&&__bt!==__mir.textContent) __mir.textContent=__bt; if(__bt) clearInterval(__mirT); } }catch(e){ try{ clearInterval(__mirT); }catch(e2){} } },200); setTimeout(function(){ try{ clearInterval(__mirT); }catch(e){} },8000); }catch(e){}
   try{ var __es=document.getElementById('rt-sum'); if(__es) __es.textContent=score; }catch(e){}   /* v513: 세부집계 패널 삭제 — 요소 부재 가드 */
   try{ hofRecord(score); }catch(e){}
+  try{ if(window.__raUse&&S.__usedN){ for(var __uk in S.__usedN) window.__raUse(__uk,S.__usedN[__uk]||0); } }catch(__ue){}   /* v650: C3 사용 횟수 누적 */
   try{ if(window.__dqb) window.__dqb(); }catch(__dqe){}   /* v648: C1 일일과제 기록 */
   if(!S._tp){ S._tp=1; try{ var __d=applyTrophyDelta(S.winner); var __te=document.getElementById('rt-trophy'); if(__te){ __te.textContent=(__d>=0?'+':'')+__d; __te.style.color=__d>=0?'#ffe08a':'#ff8f8f'; } }catch(e){} }   // v105 #11: 트로피 증감
   $('#rt-emblem').textContent=['👑SSS','🎖️SS','⚔️S','🛡️A','🔰B'][ri];

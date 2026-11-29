@@ -755,7 +755,7 @@ function formation(n){
 function spawnCard(key,team,x,y){ try{ tutOnSpawn(key,team); }catch(e){}   /* v147 */ try{ if(team==='blue') DPSW.cnt[key]=(DPSW.cnt[key]||0)+1; }catch(e){}   /* v148: 배치수 */
   const c=CARDS[key];
   if(c.kind==='spell'){ castSpell(key,team,x,y); return; }
-  try{ if(team==='blue'){ S.__used=S.__used||{}; S.__used[key]=1; } }catch(__e){}   /* v185: 사용 카드 추적(전투 후 XP) */
+  try{ if(team==='blue'){ S.__used=S.__used||{}; S.__used[key]=1; if(!S.__usedN) S.__usedN={}; S.__usedN[key]=(S.__usedN[key]||0)+1; } }catch(__e){}   /* v650: C3 사용 횟수 집계(표시 전용) */   /* v185: 사용 카드 추적(전투 후 XP) */
   var __cL=1; try{ __cL=(team==='blue')?__cLv(key):1; }catch(__e){}   /* v185: 카드 레벨 시스템 */
   var __m=1+0.04*(__cL-1);
   const cc=(__m>1)?Object.assign({},c,{hp:Math.round(c.hp*__m),dmg:Math.round((c.dmg||0)*__m)}):c;   /* CARDS 원본 보존 — 유닛별 클론 */
@@ -1005,4 +1005,36 @@ try{ (function(){
   try{ setInterval(function(){ paint(); paintResult(); },900); }catch(e){}
   try{ document.addEventListener('ra-diff-changed',function(){ setTimeout(paint,60); }); }catch(e){}
   try{ paint(); }catch(e){}
+})(); }catch(e){}
+
+/* ================= v650: C3 카드 숙련도 배지(표시 전용) ================= */
+try{ (function(){
+  var KEY='ra_carduse_v1', TIERS=[10,50,200];
+  function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+  function save(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  function tier(n){ return n>=200?3:(n>=50?2:(n>=10?1:0)); }
+  function badge(n){ var t=tier(n); if(!t) return ''; var m=['','🥉','🥈','🥇'][t];
+    return '<span class="ra-mas" title="숙련 '+n+'판 · '+TIERS[t-1]+'판 달성" style="display:inline-block;margin-left:3px;font-size:9px;line-height:1;vertical-align:middle">'+m+'</span>'; }
+  window.__raUse=function(k,n){ if(!k) return; var o=load(); o[k]=(o[k]||0)+(n||1); save(o); };
+  window.__raUseGet=function(k){ var o=load(); return o[k]||0; };
+  window.__raUseTier=tier;
+  window.__raMasPaint=function(){ try{
+    if(typeof cardEls!=='undefined'&&cardEls&&cardEls.length){ cardEls.forEach(function(c){
+      var nm=c.querySelector('.nm'); if(!nm) return; var k=nm.textContent.trim(); if(!CARDS[k]) return;
+      var t=tier(load()[k]||0), b=c.querySelector('.ra-mas');
+      if(!t){ if(b) b.remove(); return; }
+      if(!b){ var sp=document.createElement('span'); sp.className='ra-mas'; sp.style.cssText='position:absolute;top:1px;right:2px;font-size:10px;line-height:1'; c.appendChild(sp); b=sp; if(getComputedStyle(c).position==='static') c.style.position='relative'; }
+      b.textContent=['','🥉','🥈','🥇'][t]; b.title='숙련 '+((load()[k])||0)+'판';
+    }); }
+    var cx=document.querySelectorAll('#codex .cx');
+    if(cx.length&&window.__N2K){ cx.forEach(function(el){
+      var nm=el.querySelector('.n'); if(!nm) return; var k=window.__N2K[(nm.textContent||'').trim()]; if(!k) return;
+      var t=tier(load()[k]||0), b=el.querySelector('.ra-mas');
+      if(!t){ if(b) b.remove(); return; }
+      if(!b){ b=document.createElement('span'); b.className='ra-mas'; b.style.cssText='margin-left:3px;font-size:10px'; nm.appendChild(b); }
+      b.textContent=['','🥉','🥈','🥇'][t];
+    }); }
+  }catch(e){} };
+  try{ setInterval(function(){ window.__raMasPaint(); },1200); }catch(e){}
+  try{ window.__raMasPaint(); }catch(e){}
 })(); }catch(e){}
