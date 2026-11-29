@@ -60,6 +60,13 @@
        if(locked) plus.title='하위 티어 Lv 2 필요';
        plus.onclick=function(){ wBuy(d.id); renderSkillList(); };
        item.appendChild(plus); item.appendChild(minus);
+       item.style.setProperty('padding','6px 48px 6px 8px','important');
+       item.style.setProperty('box-sizing','border-box','important');
+       var ib=item.querySelector('b'), is=item.querySelector('small');
+       if(ib){ib.style.setProperty('width','auto','important');ib.style.setProperty('white-space','normal','important');ib.style.setProperty('display','block','important');}
+       if(is){is.style.setProperty('width','auto','important');is.style.setProperty('white-space','normal','important');is.style.setProperty('display','block','important');}
+       [plus,minus].forEach(function(bt,i){ bt.style.setProperty('position','absolute','important'); bt.style.setProperty('top','50%','important'); bt.style.setProperty('transform','translateY(-50%)','important'); bt.style.setProperty('width','20px','important'); bt.style.setProperty('height','20px','important'); bt.style.setProperty('right',(i===0?'6px':'28px'),'important'); bt.style.setProperty('margin','0','important'); });
+       colDiv.style.setProperty('flex','1 1 44%','important'); colDiv.style.setProperty('min-width','150px','important');
        colDiv.appendChild(item);
      });
      box.appendChild(colDiv);
@@ -80,7 +87,13 @@
    }
    rs.onclick=function(){ wReset(); renderSkillList(); };
    cl.onclick=function(){ wStart(); ov.classList.add('hidden'); };
-   var sub=ov.querySelector('.rsub'); if(sub) sub.textContent='지도 클리어 보상 SP로 영구 강화 — 변경 후 [💾 저장]을 눌러야 적용됩니다';
+   var sub=ov.querySelector('.sk-sub')||ov.querySelector('.rsub'); if(sub) sub.textContent='지도 클리어 보상 SP로 영구 강화 — 변경 후 [💾 저장]을 눌러야 적용됩니다';
+   var g=document.getElementById('sk-grid');
+   if(g){ g.style.setProperty('flex-wrap','wrap','important');
+     g.querySelectorAll('.sk-col,.tk-col').forEach(function(c){ c.style.setProperty('flex','1 1 44%','important'); c.style.setProperty('min-width','150px','important'); });
+   }
+   var foot=ov.querySelector('.sk-foot');
+   if(foot) foot.querySelectorAll('button').forEach(function(bt){ bt.style.setProperty('flex','1 1 0','important'); bt.style.setProperty('min-width','0','important'); bt.style.setProperty('width','auto','important'); bt.style.setProperty('margin','0','important'); });
    if(!document.getElementById('sk-style-v608')){
      var st=document.createElement('style'); st.id='sk-style-v608';
      st.textContent="#btn-skill-save{flex:1 1 0;min-width:0;width:auto;margin:0;padding:6px;border-radius:10px;border:1.5px solid #FFB300;background:rgba(18,24,43,.85);color:#FFD54F;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350} @media(max-height:700px){#btn-skill-save{padding:5px 0;font-size:11.5px}}";
