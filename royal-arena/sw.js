@@ -1,4 +1,4 @@
-const CACHE = 'royal-arena-v604';
+const CACHE = 'royal-arena-v605';
 /* v449: 점진 캐싱 수복 — 구조 결함(install addAll 전량 실패) 제거.
    구버전: CORE 전량(330종·81MB) addAll → 자산 1개 실패 시 install reject → 기기가 구버전에 무기한 갇힘(v446 지연·미갱신 사고의 근원).
    신버전: ①install은 셸(html·js·아이콘, ~2MB)만 allSettled 선캐시 ②전체 assets는 activate 이후 백그라운드 프리페치(allSettled — 절대 reject 안 함)
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     try {
       const c = await caches.open(CACHE);
-      await Promise.allSettled(SHELL.concat(GFONTS).map(u => c.add(u)));   /* v604: 웹폰트도 셸 선캐시 — 첫 방문 이후 폰트 지연 폴백 노출 차단 */
+      await Promise.allSettled(SHELL.concat(GFONTS).map(u => c.add(u)));   /* v605: 웹폰트도 셸 선캐시 — 첫 방문 이후 폰트 지연 폴백 노출 차단 */
     } catch(_) {}
     self.skipWaiting();
   })());
@@ -22,7 +22,7 @@ self.addEventListener('activate', e => {
       const ks = await caches.keys();
       await Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)));
       const c = await caches.open(CACHE);
-      /* v604: 프리페치 스톰 제어 — ①셸 로드 후 5s 유예 ②동시 4개 워커 큐(수백 개 동시 요청이 대역폭을 독점해 유닛 스프라이트 로딩 지연·미출력을 유발 — v601 진단) */
+      /* v605: 프리페치 스톰 제어 — ①셸 로드 후 5s 유예 ②동시 4개 워커 큐(수백 개 동시 요청이 대역폭을 독점해 유닛 스프라이트 로딩 지연·미출력을 유발 — v601 진단) */
       await new Promise(r => setTimeout(r, 5000));
       const __q = ASSETS.slice();
       const __w = async () => { while(__q.length){ const __u = __q.shift(); try{ await c.add(__u); }catch(_){} } };
