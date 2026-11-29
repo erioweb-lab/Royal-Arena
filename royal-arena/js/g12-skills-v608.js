@@ -98,7 +98,7 @@
      box.appendChild(colDiv);
    });
    var sv=document.getElementById('btn-skill-save');
-   if(sv) sv.textContent=wDirty()?'💾 저장 (미저장 있음)':'💾 저장';
+   if(sv) sv.textContent='💾 저장';
  };
  function fixFoot(ov){
    var rs=document.getElementById('btn-skill-reset'), cl=document.getElementById('btn-skill-close');
@@ -147,14 +147,6 @@
        bt.style.setProperty('transform','none','important');
        bt.style.setProperty('justify-self','stretch','important');
      });
-     try{ var csr=getComputedStyle(rs);
-       sv.style.setProperty('background-image',csr.backgroundImage==='none'?'linear-gradient(180deg,#1c2333,#141824)':csr.backgroundImage,'important');
-       sv.style.setProperty('background-color',csr.backgroundColor,'important');
-       sv.style.setProperty('border',csr.borderTopWidth+' '+csr.borderTopStyle+' '+csr.borderTopColor,'important');
-       sv.style.setProperty('color',csr.color,'important');
-       sv.style.setProperty('border-radius',csr.borderRadius,'important');
-       sv.style.setProperty('font-weight',csr.fontWeight,'important');
-     }catch(e){}
    }
  }
  function patchUI(){
@@ -185,7 +177,7 @@
    return true;
  }
  var n=0; var tick=function(){ if(patchUI()||++n>40) return; setTimeout(tick,250); }; tick();
- setInterval(function(){ var ov=document.getElementById('overlay-skill'); if(ov&&!ov.classList.contains('hidden')){ if(document.getElementById('btn-skill-save')) document.getElementById('btn-skill-save').textContent=wDirty()?'💾 저장 (미저장 있음)':'💾 저장'; } },1500);
+ setInterval(function(){ var ov=document.getElementById('overlay-skill'); if(ov&&!ov.classList.contains('hidden')){  } },1500);
  if(!window.__skMO){
    var mo=new MutationObserver(function(){ var ov=document.getElementById('overlay-skill'); if(ov&&!ov.classList.contains('hidden')) fixFoot(ov); });
    mo.observe(document.body,{childList:true,subtree:true}); window.__skMO=mo;
