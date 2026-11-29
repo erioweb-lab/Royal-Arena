@@ -1090,6 +1090,18 @@ html body #overlay-info .step .d em{color:#9fd4ff;font-style:normal}</style>
 #overlay-result{padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important;box-sizing:border-box!important}
 html body #overlay-result .r-box{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 44px)!important;margin:0 auto!important}
 </style>
+<style id="ui-v612">/* v612: 연구소 스탯 카드 텍스트 세로쓰기 수복(사용자 제보) — 3열→2열 전환, +/− 버튼 공간 축소로 가독 폭 확보, 버튼·텍스트 겹침 해소 */
+html body #overlay-skill #sk-grid{flex-wrap:wrap!important;max-width:660px!important}
+html body #overlay-skill #sk-grid .tk-col{flex:1 1 44%!important;min-width:150px!important}
+html body #overlay-skill .sk-item{padding:6px 48px 6px 8px!important;word-break:keep-all!important;line-height:1.35!important}
+html body #overlay-skill .sk-item b{display:block!important}
+html body #overlay-skill .sk-item small{display:block!important;white-space:normal!important}
+html body #overlay-skill .sk-item .sk-lv{white-space:nowrap!important}
+html body #overlay-skill .sk-item button{width:20px!important;height:20px!important;font-size:12px!important;margin:0!important}
+html body #overlay-skill .sk-item button:first-of-type{right:6px!important;top:50%!important;transform:translateY(-50%)!important}
+html body #overlay-skill .sk-item button:last-of-type{right:28px!important;top:50%!important;transform:translateY(-50%)!important}
+@media (max-height:620px){html body #overlay-skill .tk-col{gap:5px!important;min-width:140px!important}}
+</style>
 <style id="ui-v611">/* v611: 전술연구소 하단 버튼바 정렬·동일 크기(사용자 제보) — 저장/전체 초기화/닫기 3버튼 한 줄 동일 폭 */
 html body #overlay-skill .sk-foot{align-items:stretch!important}
 html body #overlay-skill .sk-foot button{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:6px 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important}
@@ -1242,7 +1254,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v611</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v612</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
