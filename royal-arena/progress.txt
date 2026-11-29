@@ -107,3 +107,4 @@ v601-fix (2026-11-29): 잔여 9종 ATK7 등록+칩 v601 수복. RUN_GATES:ALL_OK
 v602 (2026-11-29): SW 프리페치 5s 유예+동시 4 워커 큐. RUN_GATES:ALL_OK, 라이브 v602.
 v603 (2026-11-29): 회오리 렌더 분기 도달 불가 수복(drawProj 헤드 이동)+크라운 카운터 제거. RUN_GATES:ALL_OK, 라이브 v603.
 v604 (2026-11-29): 웹폰트 preload+폰트 로딩 가드+SW 폰트 선캐시 — 첫화면 글자 깨짐 제거. RUN_GATES:ALL_OK, 라이브 v604.
+v605 (2026-11-29): 승패 화면 폰트 FOUT 가드 확장. RUN_GATES:ALL_OK, 라이브 v605.

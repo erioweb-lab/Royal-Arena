@@ -681,3 +681,8 @@
 - 수복 3중: ①woff2 서브셋 preload(Jua 0~3·BHS) ②폰트 로딩 중 주요 텍스트 visibility 가드(fonts.ready 또는 2s 타임아웃 해제 — 폰트 실패 시에도 UI 항상 등장) ③폰트 CSS+woff2를 SW 셸 선캐시(GFONTS)에 편입 — 두 번째 방문부터 즉시·오프라인 렌더.
 - 재발방지: 신규 웹폰트 추가 시 ①preload ②GFONTS 배열 ③가드 셀렉터 3점 세트를 함께 편입할 것.
 - RUN_GATES:ALL_OK, 라이브 칩 v604.
+
+### v605 (2026-11-29) 승패 화면 폰트 FOUT 가드 확장(사용자 제보 — 로비와 동일 현상)
+- 결과 타이틀(.r-title)·부제(.r-sub)·팝업 h2·통계 텍스트(.rd-txt/.rs-chip)도 폰트 로딩 중 visibility 가드 대상에 편입 — 결과 팝업이 전투 직후(폰트 캐시 무관하게 재파싱 지점) 열려도 깨진 글자 노출 없음. fonts.ready·2s 타임아웃 해제 로직 공유.
+- 재발방지(정책): 웹폰트 의존 텍스트 UI를 새로 추가할 때 반드시 html.fonts-pending 셀렉터에 함께 편입 — 로비(메인)와 전 팝업이 현재 커버 대상.
+- RUN_GATES:ALL_OK, 라이브 칩 v605.
