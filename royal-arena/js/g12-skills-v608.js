@@ -1,0 +1,92 @@
+/* royal-arena v608 — 전술연구소 2배 확장(9→18스킬, t4~t6)+💾 저장 버튼(미저장 변경 커밋 모델) */
+'use strict';
+(function(){
+ if(typeof SKILLS==='undefined'||typeof colSkill!=='function'){ return; }
+ /* 1) 신규 스킬 9종 — 티어 4~6 (효과는 기존 계열 캐시 키로 접어 적용 → 전투 공식 무수정) */
+ var NEW=[
+  {id:'off4',col:'⚔️',tier:4,name:'정예 훈련',desc:'아군 유닛 공격력 +8%'},
+  {id:'off5',col:'⚔️',tier:5,name:'전투 구호',desc:'아군 유닛 공격력 추가 +6%'},
+  {id:'off6',col:'⚔️',tier:6,name:'왕실 원정군',desc:'아군 유닛 공격력 추가 +12%'},
+  {id:'def4',col:'🛡️',tier:4,name:'증축 요새',desc:'아군 타워 최대 체력 +10%'},
+  {id:'def5',col:'🛡️',tier:5,name:'긴급 수리',desc:'타워 수리 엘릭서 비용 −1'},
+  {id:'def6',col:'🛡️',tier:6,name:'불굴의 성벽',desc:'아군 타워 최대 체력 추가 +10%'},
+  {id:'mag4',col:'🧪',tier:4,name:'심층 정수',desc:'엘릭서 회복 +6%'},
+  {id:'mag5',col:'🧪',tier:5,name:'주문 숙달',desc:'주문 피해 +10%'},
+  {id:'mag6',col:'🧪',tier:6,name:'영원의 샘',desc:'엘릭서 회복 추가 +6%'}];
+ NEW.forEach(function(s){ if(!SKILLS.some(function(x){ return x.id===s.id; })) SKILLS.push(s); });
+ /* 2) 적용 — 신규 스킬 레벨을 동일 계열 기존 키에 합산(off4=off1과 동일 +8%/lvl 등) */
+ window.applySkills=function(){ try{
+   S._sk={off1:skillLv('off1')+skillLv('off4'),off2:skillLv('off2')+skillLv('off5'),off3:skillLv('off3')+skillLv('off6'),
+          def2:skillLv('def2')+skillLv('def5'),
+          mag1:skillLv('mag1')+skillLv('mag4'),mag2:skillLv('mag2')+skillLv('mag5'),mag3:skillLv('mag3')+skillLv('mag6')};
+   var hb=1+0.10*skillLv('def1')+0.10*skillLv('def3')+0.10*skillLv('def4')+0.10*skillLv('def6');
+   for(var i=0;i<towers.length;i++){ var t=towers[i]; if(t.team==='blue'){ t.maxHp=Math.round(t.maxHp*hb); t.hp=t.maxHp; } }
+ }catch(e){} };
+ /* 3) 미저장 변경(작업 복사본) 모델 — 💾 저장 시에만 localStorage 반영 */
+ var W=null, WSP=0;
+ function wStart(){ W={}; try{ var o=skillsObj()||{}; for(var k in o) if(o[k]) W[k]=o[k]; WSP=spState().sp; }catch(e){ W={}; WSP=0; } }
+ function wLv(id){ return (W&&W[id])||0; }
+ function wCanBuy(d){ if(wLv(d.id)>=3) return false; if(WSP<1) return false;
+   if(d.tier>=2){ var lo=colSkill(d.col,d.tier-1); if(lo&&wLv(lo.id)<2) return false; } return true; }
+ function wBuy(id){ var d=null; for(var i=0;i<SKILLS.length;i++) if(SKILLS[i].id===id) d=SKILLS[i];
+   if(!d||!wCanBuy(d)) return false; W[id]=wLv(id)+1; WSP-=1; return true; }
+ function wRefund(id){ var lv=wLv(id); if(lv<=0) return false;
+   var d=null; for(var i=0;i<SKILLS.length;i++) if(SKILLS[i].id===id) d=SKILLS[i]; if(!d) return false;
+   var back=lv; W[id]=0;
+   [colSkill(d.col,d.tier+1),colSkill(d.col,d.tier+2)].forEach(function(n){ if(n&&wLv(n.id)>0){ back+=wLv(n.id); W[n.id]=0; } });
+   WSP+=back; return true; }
+ function wReset(){ var back=0; for(var k in W) back+=(W[k]||0); WSP+=back; W={}; }
+ function wDirty(){ if(!W) return false; var o={}; try{ o=skillsObj()||{}; }catch(e){}
+   var ks={},k; for(k in W) ks[k]=1; for(k in o) ks[k]=1;
+   for(k in ks) if((W[k]||0)!==(o[k]||0)) return true;
+   return WSP!==spState().sp; }
+ function wCommit(){ var o={}; for(var k in W) if(W[k]) o[k]=W[k]; skillsSave(o); var st=spState(); st.sp=WSP; spSave(st); wStart(); }
+ window.renderSkillList=function(){
+   var box=document.getElementById('sk-grid'); if(!box) return;
+   if(!W) wStart();
+   var sp=document.getElementById('sk-sp');
+   if(sp) sp.textContent='보유 SP: '+WSP+' · 누적 획득: '+spState().total+' — 변경 후 [💾 저장]';
+   box.innerHTML='';
+   ['⚔️','🛡️','🧪'].forEach(function(c){
+     var colDiv=document.createElement('div'); colDiv.className='sk-col';
+     SKILLS.filter(function(s){ return s.col===c; }).forEach(function(d){
+       var lv=wLv(d.id);
+       var locked=(d.tier>=2&&wLv(colSkill(d.col,d.tier-1).id)<2);
+       var item=document.createElement('div'); item.className='sk-item t'+d.tier;
+       item.innerHTML='<b>'+d.col+' '+d.name+'</b><small>'+d.desc+'</small><span class="sk-lv">Lv '+lv+'/3</span>';
+       var minus=document.createElement('button'); minus.textContent='−'; minus.disabled=lv<=0;
+       minus.onclick=function(){ wRefund(d.id); renderSkillList(); };
+       var plus=document.createElement('button'); plus.textContent='+'; plus.disabled=(locked||!wCanBuy(d));
+       if(locked) plus.title='하위 티어 Lv 2 필요';
+       plus.onclick=function(){ wBuy(d.id); renderSkillList(); };
+       item.appendChild(plus); item.appendChild(minus);
+       colDiv.appendChild(item);
+     });
+     box.appendChild(colDiv);
+   });
+   var sv=document.getElementById('btn-skill-save');
+   if(sv) sv.textContent=wDirty()?'💾 저장 (미저장 있음)':'💾 저장';
+ };
+ function patchUI(){
+   var ov=document.getElementById('overlay-skill'); if(!ov) return false;
+   var rp=ov.querySelector('.rpanel'); if(!rp) return false;
+   var rs=document.getElementById('btn-skill-reset'), cl=document.getElementById('btn-skill-close');
+   if(!rs||!cl) return false;
+   if(!document.getElementById('btn-skill-save')){
+     var sv=document.createElement('button'); sv.id='btn-skill-save'; sv.textContent='💾 저장';
+     sv.onclick=function(){ if(!wDirty()){ try{ toast('변경된 연구가 없습니다'); }catch(e){} return; }
+       wCommit(); renderSkillList(); try{ toast('💾 연구 내용을 저장했습니다'); }catch(e){} try{ sfx('tap'); }catch(e){} };
+     rp.insertBefore(sv,rs);
+   }
+   rs.onclick=function(){ wReset(); renderSkillList(); };
+   cl.onclick=function(){ wStart(); ov.classList.add('hidden'); };
+   var sub=ov.querySelector('.rsub'); if(sub) sub.textContent='지도 클리어 보상 SP로 영구 강화 — 변경 후 [💾 저장]을 눌러야 적용됩니다';
+   if(!document.getElementById('sk-style-v608')){
+     var st=document.createElement('style'); st.id='sk-style-v608';
+     st.textContent="#btn-skill-save{display:block;margin:10px auto 0;width:150px;padding:8px 0;border-radius:10px;border:1.5px solid #FFB300;background:rgba(18,24,43,.85);color:#FFD54F;font-weight:700;cursor:pointer} .sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350} @media(max-height:700px){#btn-skill-save{margin:4px auto 0;padding:5px 0;font-size:11.5px}}";
+     document.head.appendChild(st);
+   }
+   return true;
+ }
+ var n=0; var tick=function(){ if(patchUI()||++n>40) return; setTimeout(tick,250); }; tick();
+})();
