@@ -64,20 +64,24 @@
        if(locked) plus.title='하위 티어 Lv 2 필요';
        plus.onclick=function(){ wBuy(d.id); renderSkillList(); };
        item.appendChild(plus); item.appendChild(minus);
-       item.style.setProperty('display','flex','important');
-       item.style.setProperty('align-items','center','important');
-       item.style.setProperty('gap','6px','important');
+       item.style.setProperty('display','block','important');
        item.style.setProperty('padding','6px 8px','important');
        item.style.setProperty('box-sizing','border-box','important');
        item.style.setProperty('position','static','important');
        var ib=item.querySelector('b'), is=item.querySelector('small'), il=item.querySelector('.sk-lv');
        var main=document.createElement('div'); main.className='sk-main';
-       main.style.setProperty('flex','1 1 0%','important'); main.style.setProperty('min-width','0','important'); main.style.setProperty('display','block','important');
+       main.style.setProperty('min-width','0','important'); main.style.setProperty('display','block','important');
        if(ib){main.appendChild(ib);ib.style.setProperty('width','auto','important');ib.style.setProperty('white-space','normal','important');ib.style.setProperty('display','block','important');}
        if(is){main.appendChild(is);is.style.setProperty('width','auto','important');is.style.setProperty('white-space','normal','important');is.style.setProperty('display','block','important');}
        if(il){main.appendChild(il);il.style.setProperty('display','block','important');il.style.setProperty('white-space','nowrap','important');}
        item.insertBefore(main,item.firstChild);
-       [plus,minus].forEach(function(bt){ bt.style.setProperty('position','static','important'); bt.style.setProperty('transform','none','important'); bt.style.setProperty('right','auto','important'); bt.style.setProperty('top','auto','important'); bt.style.setProperty('width','20px','important'); bt.style.setProperty('height','20px','important'); bt.style.setProperty('flex','0 0 20px','important'); bt.style.setProperty('margin','0','important'); bt.style.setProperty('font-size','11px','important'); bt.style.setProperty('border-radius','6px','important'); bt.style.setProperty('line-height','1','important'); });
+       var brow=document.createElement('div'); brow.className='tk-btns';
+       brow.style.setProperty('display','grid','important');
+       brow.style.setProperty('grid-template-columns','1fr 1fr','important');
+       brow.style.setProperty('gap','4px','important');
+       brow.style.setProperty('margin-top','4px','important');
+       [minus,plus].forEach(function(bt){ bt.style.setProperty('position','static','important'); bt.style.setProperty('transform','none','important'); bt.style.setProperty('right','auto','important'); bt.style.setProperty('top','auto','important'); bt.style.setProperty('width','100%','important'); bt.style.setProperty('min-width','0','important'); bt.style.setProperty('height','24px','important'); bt.style.setProperty('min-height','0','important'); bt.style.setProperty('margin','0','important'); bt.style.setProperty('padding','0','important'); bt.style.setProperty('font-size','13px','important'); bt.style.setProperty('border-radius','6px','important'); bt.style.setProperty('line-height','1','important'); brow.appendChild(bt); });
+       item.appendChild(brow);
        colDiv.style.setProperty('min-width','0','important');
        colDiv.appendChild(item);
      });
