@@ -1081,7 +1081,7 @@ function showResult(){
   try{   /* v637: A3 패배 브리핑 — 원인 태그 3종 */
     var __dg=S._diag||{}, __tags=[]; var __all=__dg.all||0, __air=__dg.air||0;
     if(__all>0&&__air/__all>0.35) __tags.push(['\ud83e\udd85 \ub300\uacf5 \ubd80\uc7ac','\uacf5\uc911 \ud53c\ud574 '+Math.round(__air/__all*100)+'% \u2014 \ub300\uacf5 \uce74\ub4dc \ubcf4\uac15']);
-    if((__dg.elx||0)>=8) __tags.push(['\ud83e\uddea \uc5d8\ub9ac\ub9ad\uc11c \uc815\uccb4','\ub9cc\uc6d0 \uc0c1\ud0dc '+Math.round(__dg.elx)+'\ucd08 \u2014 \uce74\ub4dc \uc21c\ud658 \uc9c0\uc5f0']);
+    if((__dg.elx||0)>=8) __tags.push(['\ud83e\uddea \uc5d8\ub9ad\uc11c \uc815\uccb4','\ub9cc\uc6d0 \uc0c1\ud0dc '+Math.round(__dg.elx)+'\ucd08 \u2014 \uce74\ub4dc \uc21c\ud658 \uc9c0\uc5f0']);
     var __clk=__dg.clk||0, __td60=(__dg.td||[]).filter(function(r){return __clk-r.at<=60;}).reduce(function(a,r){return a+r.d;},0);
     if(tMax>0&&__td60/tMax>0.4) __tags.push(['\ud83c\udff0 \ud0c0\uc6cc \ubc29\uce58','\ub9c8\uc9c0\ub9c9 60\ucd08 \ud0c0\uc6cc \ud53c\ud574 '+Math.round(__td60/tMax*100)+'%']);
     var __hb=document.getElementById('rt-brief'); var __bx=document.getElementById('rt-tags');
@@ -1134,7 +1134,7 @@ function aiDiff(){   // v73: 동적 난이도 -1(자비)~+1(가혹) — 플레�
   return Math.max(-1,Math.min(1,d));
 }
 function regenElixir(dt){
-  try{ if(S&&S._diag) S._diag.elx=(S._diag.elx||0)+((P.elixir>=ELX_MAX-0.02)?dt:0); }catch(__ege){}   /* v637: \uc5d8\ub9ac\ub9ad\uc11c\uc815\uc0b4 \uc9c4\ub2e8 */
+  try{ if(S&&S._diag) S._diag.elx=(S._diag.elx||0)+((P.elixir>=ELX_MAX-0.02)?dt:0); }catch(__ege){}   /* v637: \uc5d8\ub9ad\uc11c\uc815\uc0b4 \uc9c4\ub2e8 */
   const rate=(1/2.8)*(S.double?2:1);
   P.elixir=Math.min(ELX_MAX,P.elixir+rate*(S&&S.__rin==='relic_gravy'?1.15:1)*(S&&S.relic==='relic_gold'?1.1:1)   /* v297: 재정의 인장 */*(1+0.06*((S._sk&&S._sk.mag1)||0)+0.06*((S._sk&&S._sk.mag3)||0))*dt);   // v119: 스킬트리 엘릭서 회복   // v109 #13: 유물 — 황금 엘릭서 통
   A.elixir=Math.min(ELX_MAX,A.elixir+rate*0.95*__raAel()*(1+0.18*(aiDiff()*0.7+aiMeta()*0.3))*dt);   /* v143: 승패 이력 메타 난이도 혼합 */
