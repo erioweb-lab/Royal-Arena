@@ -139,6 +139,14 @@
        bt.style.setProperty('transform','none','important');
        bt.style.setProperty('justify-self','stretch','important');
      });
+     try{ var csr=getComputedStyle(rs);
+       sv.style.setProperty('background-image',csr.backgroundImage==='none'?'linear-gradient(180deg,#1c2333,#141824)':csr.backgroundImage,'important');
+       sv.style.setProperty('background-color',csr.backgroundColor,'important');
+       sv.style.setProperty('border',csr.borderTopWidth+' '+csr.borderTopStyle+' '+csr.borderTopColor,'important');
+       sv.style.setProperty('color',csr.color,'important');
+       sv.style.setProperty('border-radius',csr.borderRadius,'important');
+       sv.style.setProperty('font-weight',csr.fontWeight,'important');
+     }catch(e){}
    }
  }
  function patchUI(){
