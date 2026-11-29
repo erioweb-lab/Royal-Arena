@@ -952,6 +952,7 @@ function dealDamage(e,dmg,fromTeam,fromSpell){
   if(fromTeam==='blue'&&S.theme==='lava'&&!e.isTower) dmg=Math.round(dmg*1.02);   /* v220: 용암 테마 보너스 — 아군 공격 +2% */
   var __rinM=1; if(S.__rin==='relic_frenzy') __rinM*=1.15*(S.__rinMul||1);   /* v218 증폭 */ if(S.__rin==='relic_bulwark') __rinM*=0.9; if(S.__rin==='relic_gamble') __rinM*=(S.__rinRoll||1); if(fromTeam==='blue'&&e&&!e.isTower&&__rinM!==1) dmg=Math.round(dmg*__rinM); if(fromTeam==='red'&&S.__rin==='relic_guard') dmg=Math.round(dmg*0.92);   /* v297: 수호 룬 */   /* v212: 인런 렐릭 — 공세·방벽·도박 */
   if(e.dead) return;
+  try{ if(fromTeam==='red'&&e&&e.team==='blue'&&S._diag){ if(e.isTower){ S._diag.td.push({at:(S._diag.clk||0),d:dmg}); } else { S._diag.all=(S._diag.all||0)+dmg; if(source&&source.c&&source.c.flying) S._diag.air=(S._diag.air||0)+dmg; } } }catch(__dge){}   /* v637: \ud328\ubc30 \ubcf4\uace0\uc11c \uc9c4\ub2e8 \uc218\uc9d1 */
   if(fromTeam==='red'&&e&&!e.isTower) dmg=Math.round(dmg*__raDiffDmg());   /* v208: 난이도 — 적 공격력 배율 */
   var __st=((e.burnT>0)?1:0)+((e.slowT>0)?1:0)+((e.stun>0)?1:0)+((e.frozenT>0)?1:0);
   var __mult=__st>=4?2.5:(__st>=3?2:(__st===2?1.4:1));   /* v211: 4원소 궁극 quad_arcane ×2.5 */
@@ -1077,6 +1078,18 @@ function showResult(){
     $('#rtab-score').addEventListener('click',function(){ $('#rpane-score').classList.remove('hidden'); $('#rpane-rank').classList.add('hidden'); $('#rtab-score').classList.add('on'); $('#rtab-rank').classList.remove('on'); });
     $('#rtab-rank').addEventListener('click',function(){ $('#rpane-rank').classList.remove('hidden'); $('#rpane-score').classList.add('hidden'); $('#rtab-rank').classList.add('on'); $('#rtab-score').classList.remove('on'); });
   }
+  try{   /* v637: A3 패배 브리핑 — 원인 태그 3종 */
+    var __dg=S._diag||{}, __tags=[]; var __all=__dg.all||0, __air=__dg.air||0;
+    if(__all>0&&__air/__all>0.35) __tags.push(['\ud83e\udd85 \ub300\uacf5 \ubd80\uc7ac','\uacf5\uc911 \ud53c\ud574 '+Math.round(__air/__all*100)+'% \u2014 \ub300\uacf5 \uce74\ub4dc \ubcf4\uac15']);
+    if((__dg.elx||0)>=8) __tags.push(['\ud83e\uddea \uc5d8\ub9ac\uc11c \uc815\uccb4','\ub9cc\uc6d0 \uc0c1\ud0dc '+Math.round(__dg.elx)+'\ucd08 \u2014 \uce74\ub4dc \uc21c\ud658 \uc9c0\uc5f0']);
+    var __clk=__dg.clk||0, __td60=(__dg.td||[]).filter(function(r){return __clk-r.at<=60;}).reduce(function(a,r){return a+r.d;},0);
+    if(tMax>0&&__td60/tMax>0.4) __tags.push(['\ud83c\udff0 \ud0c0\uc6cc \ubc29\uce58','\ub9c8\uc9c0\ub9c9 60\ucd08 \ud0c0\uc6cc \ud53c\ud574 '+Math.round(__td60/tMax*100)+'%']);
+    var __hb=document.getElementById('rt-brief'); var __bx=document.getElementById('rt-tags');
+    if(__hb&&!__bx){ __bx=document.createElement('div'); __bx.id='rt-tags'; __hb.parentNode.insertBefore(__bx,__hb.nextSibling); }
+    if(__bx&&w!=='blue'){ if(!__tags.length) __tags=[['\u2705 \ud070 \uacb0\uc810 \uc5c6\uc74c','\ub2e4\uc74c \ud310\uc5d0\ub294 \uc655\uad00 \ud0c0\uc774\ubc0d\uc744 \ub178\ub824\ubcf4\uc138\uc694']];
+      __bx.innerHTML=__tags.map(function(t){ return '<div style="display:flex;gap:6px;align-items:baseline;font-size:11px;line-height:1.35;background:rgba(255,143,143,.10);border:1px solid rgba(255,143,143,.35);border-radius:6px;padding:4px 7px;margin-top:4px;text-align:left"><b style="color:#ffd76a;white-space:nowrap">'+t[0]+'</b><span style="color:#e8eefc">'+t[1]+'</span></div>'; }).join('');
+    } else if(__bx) __bx.innerHTML='';
+  }catch(__tge){}
   $('#overlay-result').classList.toggle('lose',S.winner!=='blue');
   try{ var __sb=document.getElementById('screen-battle'); if(__sb) __sb.classList.add('ended'); }catch(e){}
   try{ var __dw=document.getElementById('dpsw'); if(__dw) __dw.classList.add('hidden'); }catch(e){} try{ window.__rFix(); }catch(e){} ambient=[]; parts=[];$('#overlay-result').classList.remove('hidden');   /* v151 결과모달 최적화: 결과 모달 위 위젯 충돌 제거 */
@@ -1121,6 +1134,7 @@ function aiDiff(){   // v73: 동적 난이도 -1(자비)~+1(가혹) — 플레�
   return Math.max(-1,Math.min(1,d));
 }
 function regenElixir(dt){
+  try{ if(S&&S._diag) S._diag.elx=(S._diag.elx||0)+((P.elixir>=ELX_MAX-0.02)?dt:0); }catch(__ege){}   /* v637: \uc5d8\ub9ac\uc11c\uc815\uc0b4 \uc9c4\ub2e8 */
   const rate=(1/2.8)*(S.double?2:1);
   P.elixir=Math.min(ELX_MAX,P.elixir+rate*(S&&S.__rin==='relic_gravy'?1.15:1)*(S&&S.relic==='relic_gold'?1.1:1)   /* v297: 재정의 인장 */*(1+0.06*((S._sk&&S._sk.mag1)||0)+0.06*((S._sk&&S._sk.mag3)||0))*dt);   // v119: 스킬트리 엘릭서 회복   // v109 #13: 유물 — 황금 엘릭서 통
   A.elixir=Math.min(ELX_MAX,A.elixir+rate*0.95*__raAel()*(1+0.18*(aiDiff()*0.7+aiMeta()*0.3))*dt);   /* v143: 승패 이력 메타 난이도 혼합 */
@@ -1163,7 +1177,7 @@ function update(dt){
     if(S.pre<=0){ S.pre=0; sfx('crown'); }
     updateFx(dt); return;
   }
-  S.t-=dt;
+  S.t-=dt; if(!S._diag||(S.t>=299.5&&S._diag.clk>0.5)) S._diag={air:0,all:0,elx:0,td:[],clk:0}; S._diag.clk+=dt;
   if(!S.overtime&&!S.double&&S.t<=60){ S.double=true; banner('⏱ 엘릭서 2배!'); }
   if(S.t<=0){
     if(!S.overtime){
@@ -2559,7 +2573,7 @@ function limbWings(u,shL){ try{
 function startMatch(){ try{ localStorage.setItem('ra_slot_used_v1',String(activeSlot())); }catch(e){}   /* v298: 사용 슬롯 기록 */
   try{ if(false&&typeof localStorage!=='undefined'&&localStorage.getItem('ra_tut_done')!=='1'&&!localStorage.getItem('ra_hist_v1')) tutBegin();   /* v176: 튜토리얼 모드 일단 제외 — 재활성 시 if(false&&) 제거 */ }catch(e){}   /* v147: 첫 실행(기록 없음)만 활성 */
   units=[];projs=[];fx=[];floats=[];parts=[];ambient=[];
-  S.over=false;S.shown=false;S.winner=null;S.t=300;S.overtime=false;S.double=false;   /* v142: 경기 시간 5분 */
+  S.over=false;S.shown=false;S.winner=null;S.t=300;S.overtime=false;S.double=false;S._diag={air:0,all:0,elx:0,td:[],clk:0};   /* v142: 경기 시간 5분 */
   try{ DPSW.acc={}; DPSW.cnt={}; DPSW.time=0; DPSW._c=0; dpswEnsure(); }catch(e){}  try{ heroPlxReset(); }catch(e){}   /* v150: 전투 진입 시 패럴럭스 리셋 */try{ __rollWide(); }catch(__e){}   /* v390 */
   S.crowns={blue:0,red:0};   /* v148: 위젯 리셋 */ S.kills={blue:0,red:0}; S.deaths={blue:0,red:0}; S.spells={blue:0,red:0}; S.shake=0; S.clash=null; S.cam={x:W/2,y:H/2,z:1}; S._home={x:W/2,y:H/2,z:1}; S.focus=null; S.slow=0; S.spellQuiet=0; S._sk={}; S.__rin=(function(){try{var r=localStorage.getItem('ra_relic_inrun_v1'); if(r) localStorage.removeItem('ra_relic_inrun_v1'); return r;}catch(e){return null;}})(); S.__rinRoll=(S.__rin==='relic_gamble')?(Math.random()<0.5?1.25:0.85):1; S.__rinMul=1+0.05*__raClearLv();   /* v212 소비 + v218: 토벌 단계 렐릭 증폭 */ try{ relayoutHud(); }catch(e){}   // v122: 경기 시작 기둥 배치   // v115: 초기 화면 상태 기억 — 강제 복귀 기준점 + v118: 주문 진정 기간 리셋   // v111: 구 추적 객체 2종 폐지(단일 S.focus만) S.boss=null; S.bossSpawned=false; S.ks=false; S.ksCd=0; S.focusGap=0; S.zHold=0; S._tp=0; S.repCd=0; S.__used={}; try{ syncGradeVisual(); }catch(e){} try{ S.relic=(function(){try{return localStorage.getItem('ra_relic_v1')||''}catch(e){return ''}})(); applyRelics(); applySkills(); }catch(e){}   // v119: 스킬트리 반영
   P.elixir=5;A.elixir=5;A.timer=5;A._opened=0;P.sel=null;P._full=false;   /* v403: 적 첫 스폰 5초 보장(A._opened) — 엘릭서 게이트 대기(체감 최악 ~20s) 제거 */

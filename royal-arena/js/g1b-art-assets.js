@@ -215,6 +215,7 @@ function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처�
   if(fromTeam==='blue'&&S.theme==='lava'&&!e.isTower) dmg=Math.round(dmg*1.02); if(e.rotT>0&&!e.isTower) dmg=Math.round(dmg*1.10);   /* v521: 부패 취약 */   /* v220: 용암 테마 보너스 — 아군 공격 +2% */
   var __rinM=1; if(S.__rin==='relic_frenzy') __rinM*=1.15*(S.__rinMul||1);   /* v218 증폭 */ if(S.__rin==='relic_bulwark') __rinM*=0.9; if(S.__rin==='relic_gamble') __rinM*=(S.__rinRoll||1); if(fromTeam==='blue'&&e&&!e.isTower&&__rinM!==1) dmg=Math.round(dmg*__rinM); if(fromTeam==='red'&&S.__rin==='relic_guard') dmg=Math.round(dmg*0.92);   /* v297: 수호 룬 */   /* v212: 인런 렐릭 — 공세·방벽·도박 */
   if(e.dead) return;
+  try{ if(fromTeam==='red'&&e&&e.team==='blue'&&S._diag){ if(e.isTower){ S._diag.td.push({at:(S._diag.clk||0),d:dmg}); } else { S._diag.all=(S._diag.all||0)+dmg; if(source&&source.c&&source.c.flying) S._diag.air=(S._diag.air||0)+dmg; } } }catch(__dge){}   /* v637: \ud328\ubc30 \ubcf4\uace0\uc11c \uc9c4\ub2e8 \uc218\uc9d1 */
   if(fromTeam==='red'&&e&&!e.isTower) dmg=Math.round(dmg*__raDiffDmg());   /* v208: 난이도 — 적 공격력 배율 */
   var __st=((e.burnT>0)?1:0)+((e.slowT>0)?1:0)+((e.stun>0)?1:0)+((e.frozenT>0)?1:0);
   var __mult=__st>=4?2.5:(__st>=3?2:(__st===2?1.4:1));   /* v211: 4원소 궁극 quad_arcane ×2.5 */
@@ -346,6 +347,18 @@ function showResult(){
   $('#rt-barfill').style.width = next? Math.min(100,Math.round(score/next[1]*100))+'%' : '100%';
   $('#rt-brief').textContent = ['사령부 최고 전술 평가 — 완벽한 정복!','훌륭한 지휘! 조금만 더 다듬으면 SSS입니다.','정예 지휘관의 모습입니다.','무난한 승리 — 왕관을 더 빨리 뽑아보세요.','기본에 충실한 전투였습니다.'][ri];
   /* v513: 탭 UI 삭제 — 랭크 평가 즉시 노출(전환 로직 제거) */
+  try{   /* v637: A3 패배 브리핑 — 원인 태그 3종 */
+    var __dg=S._diag||{}, __tags=[]; var __all=__dg.all||0, __air=__dg.air||0;
+    if(__all>0&&__air/__all>0.35) __tags.push(['\ud83e\udd85 \ub300\uacf5 \ubd80\uc7ac','\uacf5\uc911 \ud53c\ud574 '+Math.round(__air/__all*100)+'% \u2014 \ub300\uacf5 \uce74\ub4dc \ubcf4\uac15']);
+    if((__dg.elx||0)>=8) __tags.push(['\ud83e\uddea \uc5d8\ub9ac\uc11c \uc815\uccb4','\ub9cc\uc6d0 \uc0c1\ud0dc '+Math.round(__dg.elx)+'\ucd08 \u2014 \uce74\ub4dc \uc21c\ud658 \uc9c0\uc5f0']);
+    var __clk=__dg.clk||0, __td60=(__dg.td||[]).filter(function(r){return __clk-r.at<=60;}).reduce(function(a,r){return a+r.d;},0);
+    if(tMax>0&&__td60/tMax>0.4) __tags.push(['\ud83c\udff0 \ud0c0\uc6cc \ubc29\uce58','\ub9c8\uc9c0\ub9c9 60\ucd08 \ud0c0\uc6cc \ud53c\ud574 '+Math.round(__td60/tMax*100)+'%']);
+    var __hb=document.getElementById('rt-brief'); var __bx=document.getElementById('rt-tags');
+    if(__hb&&!__bx){ __bx=document.createElement('div'); __bx.id='rt-tags'; __hb.parentNode.insertBefore(__bx,__hb.nextSibling); }
+    if(__bx&&w!=='blue'){ if(!__tags.length) __tags=[['\u2705 \ud070 \uacb0\uc810 \uc5c6\uc74c','\ub2e4\uc74c \ud310\uc5d0\ub294 \uc655\uad00 \ud0c0\uc774\ubc0d\uc744 \ub178\ub824\ubcf4\uc138\uc694']];
+      __bx.innerHTML=__tags.map(function(t){ return '<div style="display:flex;gap:6px;align-items:baseline;font-size:11px;line-height:1.35;background:rgba(255,143,143,.10);border:1px solid rgba(255,143,143,.35);border-radius:6px;padding:4px 7px;margin-top:4px;text-align:left"><b style="color:#ffd76a;white-space:nowrap">'+t[0]+'</b><span style="color:#e8eefc">'+t[1]+'</span></div>'; }).join('');
+    } else if(__bx) __bx.innerHTML='';
+  }catch(__tge){}
   $('#overlay-result').classList.toggle('lose',S.winner!=='blue');
   try{ var __sb=document.getElementById('screen-battle'); if(__sb) __sb.classList.add('ended'); }catch(e){}
   try{ var __dw=document.getElementById('dpsw'); if(__dw) __dw.classList.add('hidden'); }catch(e){} try{ window.__rFix(); }catch(e){} ambient=[]; parts=[];$('#overlay-result').classList.remove('hidden');   /* v151 결과모달 최적화: 결과 모달 위 위젯 충돌 제거 */
@@ -390,6 +403,7 @@ function aiDiff(){   // v73: 동적 난이도 -1(자비)~+1(가혹) — 플레�
   return Math.max(-1,Math.min(1,d));
 }
 function regenElixir(dt){
+  try{ if(S&&S._diag) S._diag.elx=(S._diag.elx||0)+((P.elixir>=ELX_MAX-0.02)?dt:0); }catch(__ege){}   /* v637: \uc5d8\ub9ac\uc11c\uc815\uc0b4 \uc9c4\ub2e8 */
   const rate=(1/2.8)*(S.double?2:1);
   P.elixir=Math.min(ELX_MAX,P.elixir+rate*(S&&S.__rin==='relic_gravy'?1.15:1)*(S&&S.relic==='relic_gold'?1.1:1)   /* v297: 재정의 인장 */*(1+0.06*((S._sk&&S._sk.mag1)||0)+0.06*((S._sk&&S._sk.mag3)||0))*dt);   // v119: 스킬트리 엘릭서 회복   // v109 #13: 유물 — 황금 엘릭서 통
   A.elixir=Math.min(ELX_MAX,A.elixir+rate*0.95*__raAel()*(1+0.18*(aiDiff()*0.7+aiMeta()*0.3))*dt);   /* v143: 승패 이력 메타 난이도 혼합 */
@@ -441,7 +455,7 @@ function update(dt){
     if(S.pre<=0){ S.pre=0; sfx('crown'); }
     updateFx(dt); return;
   }
-  S.t-=dt;
+  S.t-=dt; if(!S._diag||(S.t>=299.5&&S._diag.clk>0.5)) S._diag={air:0,all:0,elx:0,td:[],clk:0}; S._diag.clk+=dt;
   if(!S.overtime&&!S.double&&S.t<=60){ S.double=true; banner('⏱ 엘릭서 2배!'); }
   if(S.t<=0){
     if(!S.overtime){
