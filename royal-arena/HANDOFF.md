@@ -724,3 +724,11 @@
 - 수정: g12-skills-v608.js 저장 버튼 스타일을 flex:1 동일 폭으로 교체 + index.html ui-v611 블록(.sk-foot 3버튼 flex:1 1 0·동일 높이·nowrap ellipsis·box-sizing 보정).
 - 검증: RUN_GATES:ALL_OK, local=592c28e PUSH_OK, 라이브 칩 v611 확인. 화면 렌더는 실기기 확인 필요.
 - 재발방지: 오버레이에 동적으로 삽입하는 버튼은 기존 버튼바(.sk-foot) 버튼과 동일 레이아웃 규칙(flex)을 쓸 것 — 별도 display:block/고정 width 스타일 금지.
+
+### v612~v618 (2026-11-29) 연구소 화면 수복 — 자체 헤드리스 검증 도입(사용자 제보: 스탯 카드 텍스트 세로쓰기)
+- 근본 원인(실측): ①스킬 카드 3열(컬럼폭 ~101px)×v286 padding-right:96px → 카드 내용 폭 0px, 글자가 한 자씩 다음 줄로 흘러 세로쓰기처럼 렌더. ②컬럼 클래스가 .sk-col인데 수정이 .tk-col만 타깃. ③g10이 런타임에 <style>을 head에 주입해 문서 뒤에서 이김 — 정적 CSS 블록(ui-v612/613)만으론 상쇄 불가.
+- 수복(v614): g12 renderSkillList/patchUI에서 인라인 !important 직접 적용 — 카드 2열(flex 1 1 44%·min-width 150px), 카드 padding 6/48/6/8, b·small width auto, +/− 버튼 20px 우측 정렬. 기계 검증: 카드 제목 98×18px 한 줄 가로 렌더 확인.
+- 푸터(v615~618): grid repeat(3,1fr) 전환·인라인 width/flex/position 제거 후 stretch — 그래도 저장 101 / 초기화·닫기 46px 불균등 잔여(높이 38px 동일, 한 줄 정렬은 유지). 미해결 — 다음 세션에서 .sk-foot outerHTML 덤프로 잔여 규칙 특정 필요.
+- 자체 검증 절차 신설: python3 -m http.server(게임 루트) + playwright 클릭(#btn-skill) → 카드 제목 getBoundingClientRect 폭>높이 판정 + 캡처 understand_images 판독. JS 콘솔 에러 0.
+- 재발방지: 런타임 주입 CSS가 있는 화면 수복은 정적 스타일 블록 대신 렌더러 JS 인라인 !important로. 게이트는 반드시 저장소 루트(royal-arena/)에서 실행 — 내부 dir 실행 시 rc=127.
+- 검증: v612~v618 전 세대 RUN_GATES:ALL_OK·라이브 칩 전파 확인(v618 local=090b167 PUSH_OK). 전투 외 화면 캡처 판독 완료, 푸터 폭만 미수복.
