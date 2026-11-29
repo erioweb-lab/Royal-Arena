@@ -72,7 +72,7 @@
        item.style.setProperty('position','static','important');
        var ib=item.querySelector('b'), is=item.querySelector('small'), il=item.querySelector('.sk-lv');
        var main=document.createElement('div'); main.className='sk-main';
-       main.style.setProperty('flex','1 1 auto','important'); main.style.setProperty('min-width','0','important'); main.style.setProperty('display','block','important');
+       main.style.setProperty('flex','1 1 0%','important'); main.style.setProperty('min-width','0','important'); main.style.setProperty('display','block','important');
        if(ib){main.appendChild(ib);ib.style.setProperty('width','auto','important');ib.style.setProperty('white-space','normal','important');ib.style.setProperty('display','block','important');}
        if(is){main.appendChild(is);is.style.setProperty('width','auto','important');is.style.setProperty('white-space','normal','important');is.style.setProperty('display','block','important');}
        if(il){main.appendChild(il);il.style.setProperty('display','block','important');il.style.setProperty('white-space','nowrap','important');}
@@ -112,9 +112,11 @@
      if(oldf&&oldf.parentNode) oldf.parentNode.replaceChild(foot2,oldf); else (ov.querySelector('.rpanel')||ov).appendChild(foot2);
    } else {
      if(sv.parentNode!==foot2) foot2.insertBefore(sv,foot2.firstChild);
-     if(rs.parentNode!==foot2) foot2.insertBefore(rs,sv.nextSibling); else foot2.appendChild(rs);
-     if(cl.parentNode!==foot2) foot2.appendChild(cl); else foot2.appendChild(cl);
+     if(rs.parentNode!==foot2) foot2.insertBefore(rs,sv.nextSibling);
+     if(cl.parentNode!==foot2) foot2.appendChild(cl);
+     foot2.querySelectorAll(':scope > :not(#btn-skill-save):not(#btn-skill-reset):not(#btn-skill-close)').forEach(function(el){ el.remove(); });
    }
+   foot2.querySelectorAll(':scope > :not(#btn-skill-save):not(#btn-skill-reset):not(#btn-skill-close)').forEach(function(el){ el.remove(); });
    [sv,rs,cl].forEach(function(bt){ if(!bt) return;
      ['width','min-width','max-width','flex','flex-basis','margin','position','inset','right','left','top','bottom','transform','justify-self'].forEach(function(p){ bt.style.removeProperty(p); });
      bt.style.setProperty('position','static','important');
