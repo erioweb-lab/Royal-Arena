@@ -189,7 +189,7 @@ window.ensureSkillUI=function(){
   ov.innerHTML='<div class="rpanel"><h2><img class="hico" src="'+icoSrc('ra_rl_ui_lab')+'" alt="">전술 연구소</h2>'
     +'<p class="rsub">지도 클리어 보상 SP로 기술 연구 — 티어 2는 두 기술 중 하나를 선택(경로 확정) · 연쇄 환불 · 총 SP 보존</p>'
     +'<div id="sk-sp"></div><div id="sk-grid"></div>'
-    +'<div class="sk-foot"><button id="btn-skill-reset">전체 초기화</button><button id="btn-skill-close">닫기</button></div></div>';
+    +'<div class="sk-foot"><button id="btn-skill-save">💾 저장</button><button id="btn-skill-reset">초기화</button><button id="btn-skill-close">닫기</button></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) ov.classList.add('hidden'); });
   var cl=document.getElementById('btn-skill-close'); if(cl) cl.onclick=function(){ ov.classList.add('hidden'); };

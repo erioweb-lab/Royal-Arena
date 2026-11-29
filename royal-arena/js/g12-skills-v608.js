@@ -145,12 +145,12 @@
    var rs=document.getElementById('btn-skill-reset'), cl=document.getElementById('btn-skill-close');
    if(!rs||!cl) return false;
    if(!document.getElementById('btn-skill-save')){
-     var sv=document.createElement('button'); sv.id='btn-skill-save'; sv.textContent='💾 저장';
-     ['width:auto','min-width:0','margin:0','max-width:none'].forEach(function(kv){ var p=kv.split(':'); sv.style.setProperty(p[0],p[1],'important'); });
-     sv.onclick=function(){ if(!wDirty()){ try{ toast('변경된 연구가 없습니다'); }catch(e){} return; }
-       wCommit(); renderSkillList(); try{ toast('💾 연구 내용을 저장했습니다'); }catch(e){} try{ sfx('tap'); }catch(e){} };
-     (rs.parentNode||rp).insertBefore(sv,rs);
+     var sv0=document.createElement('button'); sv0.id='btn-skill-save'; sv0.textContent='💾 저장';
+     (rs.parentNode||rp).insertBefore(sv0,rs);
    }
+   var sv=document.getElementById('btn-skill-save');
+   sv.onclick=function(){ if(!wDirty()){ try{ toast('변경된 연구가 없습니다'); }catch(e){} return; }
+     wCommit(); renderSkillList(); try{ toast('💾 연구 내용을 저장했습니다'); }catch(e){} try{ sfx('tap'); }catch(e){} };
    rs.onclick=function(){ wReset(); renderSkillList(); };
    cl.onclick=function(){ wStart(); ov.classList.add('hidden'); };
    var sub=ov.querySelector('.sk-sub')||ov.querySelector('.rsub'); if(sub) sub.textContent='지도 클리어 보상 SP로 영구 강화 — 변경 후 [💾 저장]을 눌러야 적용됩니다';
