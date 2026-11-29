@@ -686,3 +686,9 @@
 - 결과 타이틀(.r-title)·부제(.r-sub)·팝업 h2·통계 텍스트(.rd-txt/.rs-chip)도 폰트 로딩 중 visibility 가드 대상에 편입 — 결과 팝업이 전투 직후(폰트 캐시 무관하게 재파싱 지점) 열려도 깨진 글자 노출 없음. fonts.ready·2s 타임아웃 해제 로직 공유.
 - 재발방지(정책): 웹폰트 의존 텍스트 UI를 새로 추가할 때 반드시 html.fonts-pending 셀렉터에 함께 편입 — 로비(메인)와 전 팝업이 현재 커버 대상.
 - RUN_GATES:ALL_OK, 라이브 칩 v605.
+
+### v606 (2026-11-29) 로비 난이도 탭·결과 화면 하단 잘림 수복(사용자 스크린샷 제보)
+- 진단: ①로비 — #screen-title 하단 패딩이 좁아(협소 화면 미디어쿼리에서 2~4px) 난이도 3버튼 행이 뷰포트 끝에 맞닿아 하단 테두리 잘림 ②결과 — v505 .r-box max-height가 100vh 기준이라 모바일 브라우저 하단 툴바 뒤로 박스 하단(액션 버튼·통계 바)이 잘림.
+- 수복: ①#screen-title padding-bottom calc(30px+safe-area)로 확보(620/560px 미디어쿼리별 22/16px) ②.r-box max-height 100dvh→100svh 이중 선언(svh 미지원→dvh, 지원→svh)+margin-bottom safe-area. 스크린샷 판독에서 v605 폰트 가드 정상 작동(텍스트 무결) 확인됨.
+- 재발방지: 세로 고정 레이아웃(max-height/height:100vh) 신규 추가 금지 — dvh/svh+env(safe-area-inset-bottom) 필수.
+- RUN_GATES:ALL_OK, 라이브 칩 v606.
