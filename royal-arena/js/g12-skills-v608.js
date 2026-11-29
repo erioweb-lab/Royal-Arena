@@ -12,13 +12,20 @@
   {id:'def6',col:'🛡️',tier:6,name:'불굴의 성벽',desc:'아군 타워 최대 체력 추가 +10%'},
   {id:'mag4',col:'🧪',tier:4,name:'심층 정수',desc:'엘릭서 회복 +6%'},
   {id:'mag5',col:'🧪',tier:5,name:'주문 숙달',desc:'주문 피해 +10%'},
-  {id:'mag6',col:'🧪',tier:6,name:'영원의 샘',desc:'엘릭서 회복 추가 +6%'}];
+  {id:'mag6',col:'🧪',tier:6,name:'영원의 샘',desc:'엘릭서 회복 추가 +6%'},
+  {id:'off7',col:'⚔️',tier:7,name:'치명적 일격',desc:'크리티컬 확률 +5%'},
+  {id:'off8',col:'⚔️',tier:8,name:'정밀 조준',desc:'아군 유닛 공격 속도 +4%'},
+  {id:'def7',col:'🛡️',tier:7,name:'가호의 문양',desc:'아군 피해 감소 3%'},
+  {id:'def8',col:'🛡️',tier:8,name:'재생의 룬',desc:'아군 타워 초당 수리 +15'},
+  {id:'mag7',col:'🧪',tier:7,name:'광휘의 인장',desc:'주문 피해 추가 +8%'},
+  {id:'mag8',col:'🧪',tier:8,name:'확산의 파동',desc:'주문 범위 +10%'}];
  NEW.forEach(function(s){ if(!SKILLS.some(function(x){ return x.id===s.id; })) SKILLS.push(s); });
  /* 2) 적용 — 신규 스킬 레벨을 동일 계열 기존 키에 합산(off4=off1과 동일 +8%/lvl 등) */
  window.applySkills=function(){ try{
    S._sk={off1:skillLv('off1')+skillLv('off4'),off2:skillLv('off2')+skillLv('off5'),off3:skillLv('off3')+skillLv('off6'),
           def2:skillLv('def2')+skillLv('def5'),
-          mag1:skillLv('mag1')+skillLv('mag4'),mag2:skillLv('mag2')+skillLv('mag5'),mag3:skillLv('mag3')+skillLv('mag6')};
+          mag1:skillLv('mag1')+skillLv('mag4'),mag2:skillLv('mag2')+skillLv('mag5')+skillLv('mag7'),mag3:skillLv('mag3')+skillLv('mag6'),
+          skc1:skillLv('off7'),skc2:skillLv('off8'),skf1:skillLv('def7'),skr1:skillLv('def8'),skm2:skillLv('mag8')};
    var hb=1+0.10*skillLv('def1')+0.10*skillLv('def3')+0.10*skillLv('def4')+0.10*skillLv('def6');
    for(var i=0;i<towers.length;i++){ var t=towers[i]; if(t.team==='blue'){ t.maxHp=Math.round(t.maxHp*hb); t.hp=t.maxHp; } }
  }catch(e){} };
@@ -171,7 +178,7 @@
    fixFoot(ov);
    if(!document.getElementById('sk-style-v608')){
      var st=document.createElement('style'); st.id='sk-style-v608';
-     st.textContent=".sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350}";
+     st.textContent=".sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350}.sk-item.t7{border-color:#ffd54f}.sk-item.t8{border-color:#e040fb}";
      document.head.appendChild(st);
    }
    return true;

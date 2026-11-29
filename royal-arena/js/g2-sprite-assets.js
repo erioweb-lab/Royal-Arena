@@ -141,7 +141,7 @@ window.__navUp=function(){ try{
   var sk=document.getElementById('overlay-skill');
   if(sk){
     var lg=document.getElementById('sk-legend');
-    if(!lg){ lg=document.createElement('div'); lg.id='sk-legend'; lg.textContent='테두리 등급 — 기본: 1티어 · 밝은 남색: 2티어 · 보라: 3티어(상위 해금)';
+    if(!lg){ lg=document.createElement('div'); lg.id='sk-legend'; lg.textContent='테두리 등급 — 기본: 1티어 · 남색: 2티어 · 보라: 3~6티어 · 금·자홍: 7~8티어(상위 해금)';
       var g2=document.getElementById('sk-grid'); if(g2&&g2.parentNode) g2.parentNode.insertBefore(lg,g2.nextSibling); }
     /* v624: sk-btnrow 재포장 폐기(안 B) — 푸터는 템플릿 네이티브 3버튼, g12 fixFoot 경유 grid 적용 */
   }
