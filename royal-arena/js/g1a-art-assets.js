@@ -1020,7 +1020,8 @@ try{ (function(){
   window.__raUseTier=tier;
   window.__raMasPaint=function(){ try{
     if(typeof cardEls!=='undefined'&&cardEls&&cardEls.length){ cardEls.forEach(function(c){
-      var nm=c.querySelector('.nm'); if(!nm) return; var k=nm.textContent.trim(); if(!CARDS[k]) return;
+      var nm=c.querySelector('.nm'); if(!nm) return; var __kb=window.__raNK||(window.__raNK=(function(){ var m={}; for(var kk in CARDS){ m[CARDS[kk].name]=kk; } return m; })());
+      var k=__kb[nm.textContent.trim()]; if(!k) return;   /* v650b: 카드명→키 매핑(독 타일은 한글 이름만 노출) */
       var t=tier(load()[k]||0), b=c.querySelector('.ra-mas');
       if(!t){ if(b) b.remove(); return; }
       if(!b){ var sp=document.createElement('span'); sp.className='ra-mas'; sp.style.cssText='position:absolute;top:1px;right:2px;font-size:10px;line-height:1'; c.appendChild(sp); b=sp; if(getComputedStyle(c).position==='static') c.style.position='relative'; }
