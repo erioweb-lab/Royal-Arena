@@ -523,8 +523,9 @@ try{ (function(){
 /* ---------- 타워 생성 (REA 설계도 §2) ---------- */
 function mkTower(team,kind,x,y){
   const st= kind==='king' ? {hp:2900,dmg:84,hs:1.0,range:7.0,r:1.6} : {hp:1600,dmg:78,hs:0.8,range:7.5,r:1.3};   /* v380: 유닛 파워크리프(에픽 hp3200~5200·dps100~169) 대비 타워 기준선 재정가 — dmg+hp 미세 상향(승패 페이스 +12% 이내) */
-  if(team==='red'){ try{ st.hp=Math.round(st.hp*(window.__raMapHp?window.__raMapHp():1)); }catch(__e){} }   /* v609: 상대 타워 체력에 맵 사다리 배율(1.0~1.32) 적용 — 난이도 배율은 승패 페이스 보호로 미적용(v496 원칙) */
+  /* v642: 맵 배율은 아래 난이도·지도 결합 라인으로 일원화(중복 곱셈 제거) */   /* v609: 상대 타워 체력에 맵 사다리 배율(1.0~1.32) 적용 — 난이도 배율은 승패 페이스 보호로 미적용(v496 원칙) */
   if(team==='blue'){ try{ var __cl2=parseInt(localStorage.getItem('ra_diff_clear_v1')||'-1',10)+1; if(__cl2>0) st.hp=Math.round(st.hp*(1+0.06*__cl2)); if(S&&S.__rin==='relic_bulwark') st.hp=Math.round(st.hp*1.3*(S.__rinMul||1));   /* v218 증폭 */ if(S&&S.__rin==='relic_frenzy') st.hp=Math.round(st.hp*0.9); }catch(__e){} }   /* v209 영구 강화 + v212 인런 방벽·공세 */
+  if(team==='red'){ try{ st.hp=Math.round(st.hp*(window.__raDiffHp?__raDiffHp():1)*(window.__raMapHp?__raMapHp():1)); }catch(__e){} }   /* v642: 적 타워 체력에 난이도·지도 배율 결합(난이도별 체력맵 단일 진실원) */
   return {isTower:true, kind, team, x, y, hp:st.hp, maxHp:st.hp, dmg:st.dmg, hs:st.hs, range:st.range, r:st.r, cd:0, dead:false, active:kind!=='king'};
 }
 function spawnBossNow(){ if(S.bossSpawned||S.over) return; S.bossSpawned=true;
