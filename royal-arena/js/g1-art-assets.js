@@ -2622,7 +2622,7 @@ $('#btn-info-close').addEventListener('click',()=>$('#overlay-info').classList.a
 (function(){
   const sp=$('#splash'), img=sp?sp.querySelector('img'):null;
   const re=/const ART=\{[\s\S]*?"\};/.exec(document.body.innerHTML)||[''];
-  fetch('icon-512.webp').then(r=>r.blob()).then(()=>{}).catch(()=>{});
+  fetch('icon-512.png').then(r=>r.blob()).then(()=>{}).catch(()=>{});
   if(img)img.src=''; /* splash removed */
   window.__SP_ICON='';
 })();

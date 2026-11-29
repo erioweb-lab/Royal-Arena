@@ -244,3 +244,7 @@
 - 발견: 라이브 v631 로드 시 404 4건 — apple-touch-icon `icon-512.webp`(실파일은 .png), 구글폰트 preload `jua .0/.1`, `blackhansans`(gstatic이 404 반환 — 실측 .0=404/.1=404/.2=200/.3=200).
 - 수복: apple-touch-icon → `icon-512.png`, 죽은 preload 3링크 삭제(유효 .2/.3 유지), sw SHELL 아이콘 3종 `.webp`→`.png`(파일 부재로 프리캐시 404), sw GFONTS 배열에서 죽은 URL 제거.
 - 검증: RUN_GATES:ALL_OK, node --check sw.js OK, 라이브 재실측 404 0건·연구소 15종 무변경 확인.
+
+## v633 (2026-11-29) — 잔여 icon .webp 참조 완결 수복(v632 누락 정정)
+- v632 기록의 '404 0건'은 부정확했다: 라이브 재실측에서 `icon-512.webp` 404가 1건 남았다 — 원인은 apple-touch-icon 이중 링크(index.html 10행 icon-192.webp, 11행만 수복) + g1/g1c의 `fetch('icon-512.webp')` 프리페치 2곳.
+- 수복: apple-touch-icon 192 경로를 .png로, fetch 대상 2곳 .png로. 라이브 재실측 404 0건·연구소 15종 무변경.
