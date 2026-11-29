@@ -27,7 +27,7 @@ var ICONS={off1:'ra_tk_off1',off2:'ra_tk_off2',off2b:'ra_tk_off2b',off3:'ra_tk_o
  mag1:'ra_tk_mag1',mag2:'ra_tk_mag2',mag2b:'ra_tk_mag2b',mag3:'ra_tk_mag3'};
 function tech(id){ for(var i=0;i<TECHS.length;i++) if(TECHS[i].id===id) return TECHS[i]; return null; }
 function t2sib(d){ return d.id===d.br+'2' ? d.br+'2b' : d.br+'2'; }
-function icoSrc(name){ return 'assets/'+name+'.png?v=476'; }
+function icoSrc(name){ return 'assets/'+name+'.webp?v=476'; }
 
 /* ---------- 획득/환불 규칙 (T2 선택형·연쇄 환불) ---------- */
 window.canBuySkill=function(id){

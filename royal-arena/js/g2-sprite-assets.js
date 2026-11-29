@@ -1,16 +1,16 @@
 /* royal-arena v188 split — blocks [12,13,14,15,16,17,18,19,20] order-preserved */
 
 'use strict';
-const RART={win:"assets/img_238.png",lose:"assets/img_239.png"};
+const RART={win:"assets/img_238.webp",lose:"assets/img_239.webp"};
 const SPR={};for(const kk in ART_SPR){const im=new Image();im.src=ART_SPR[kk];SPR[kk]=im;}
 const TSPR={};for(const kk in ART_TOW){const im=new Image();im.src=ART_TOW[kk];TSPR[kk]=im;}
 
 
 'use strict';
 (function(){
-  var __nc={valk:"assets/img_240.jpg",bomber:"assets/img_241.jpg",babyd:"assets/img_242.jpg",cleric:"assets/img_243.jpg",boar:"assets/img_244.jpg",icem:"assets/img_245.jpg"};
+  var __nc={valk:"assets/img_240.webp",bomber:"assets/img_241.webp",babyd:"assets/img_242.webp",cleric:"assets/img_243.webp",boar:"assets/img_244.webp",icem:"assets/img_245.webp"};
   for(var __k in __nc){ ART[__k]=__nc[__k]; }
-  var __ns={valk:"assets/img_246.png",bomber:"assets/img_247.png",babyd:"assets/img_248.png",cleric:"assets/img_249.png",boar:"assets/img_250.png",icem:"assets/img_251.png"};
+  var __ns={valk:"assets/img_246.webp",bomber:"assets/img_247.webp",babyd:"assets/img_248.webp",cleric:"assets/img_249.webp",boar:"assets/img_250.webp",icem:"assets/img_251.webp"};
   for(var __k in __ns){ var __im=new Image(); __im.src=__ns[__k]; SPR[__k]=__im; }
   window.addEventListener('load',function(){
     setTimeout(function(){

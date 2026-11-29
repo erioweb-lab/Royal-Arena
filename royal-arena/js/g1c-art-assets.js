@@ -287,7 +287,7 @@ if(p.kind==='tornado'){ var __tz=(typeof __raTornadoImg!=='undefined'&&__raTorna
     ctx.moveTo(px-Math.cos(va)*8,py2-Math.sin(va)*8); ctx.lineTo(px+Math.cos(va)*5,py2+Math.sin(va)*5); ctx.stroke(); }
 }
 const ZK=new Set(['snowzone','crater','venomzone','burnzone','plasmazone','stormzone','healzone','shockzone','rotzone','timewarp']);   /* v521 */   /* v519: 감전 존 추가 */   /* v404: 지면 지속 존 종류 — 렌더 순서 분리용 */
-const FXBEAM={img:null,ok:false}; try{ const __bi=new Image(); __bi.onload=function(){FXBEAM.ok=true;}; __bi.src='assets/ra_fx_plasma_beam.png'; FXBEAM.img=__bi; }catch(e){}   /* v406: 플라즈마 발사 빔 생성 스프라이트(실패 시 캔버스 폴백) */
+const FXBEAM={img:null,ok:false}; try{ const __bi=new Image(); __bi.onload=function(){FXBEAM.ok=true;}; __bi.src='assets/ra_fx_plasma_beam.webp'; FXBEAM.img=__bi; }catch(e){}   /* v406: 플라즈마 발사 빔 생성 스프라이트(실패 시 캔버스 폴백) */
 function drawFx(f){
   /* v545: 존·보스 연출 스프라이트 선표현 — 있으면 대체, 없으면 기존 캔버스 폴백 */
   try{
@@ -1084,7 +1084,7 @@ $('#btn-info-close').addEventListener('click',()=>$('#overlay-info').classList.a
 (function(){
   const sp=$('#splash'), img=sp?sp.querySelector('img'):null;
   const re=/const ART=\{[\s\S]*?"\};/.exec(document.body.innerHTML)||[''];
-  fetch('icon-512.png').then(r=>r.blob()).then(()=>{}).catch(()=>{});
+  fetch('icon-512.webp').then(r=>r.blob()).then(()=>{}).catch(()=>{});
   if(img)img.src=''; /* splash removed */
   window.__SP_ICON='';
 })();
@@ -1273,5 +1273,5 @@ function __raAddRandomBtn(){
   setInterval(function(){ try{ __raAddRandomBtn(); }catch(e){ } },300);   /* v193: 재시도 보장 */
 })();
 /* v545: 신규 존·보스 연출 스프라이트 병합 로더 — 기존 __FXIMG 로더와 공존(키 병합) */
-try{ if(!window.__FXIMG) window.__FXIMG={}; ['warp','storm','burn','bossgate','doomaura','rot','plasmazone','shock','snowfall','boltstrike'].forEach   /* v548: 존 스프라이트 전종 커버 */(function(k545){ if(!window.__FXIMG[k545]){ var im545=new Image(); im545.__valid=true; im545.onerror=function(){ im545.__valid=false; }; im545.src='assets/ra_fx_'+k545+'.png?v=550';   /* v549: 강화본 캐시버스트 */ window.__FXIMG[k545]=im545; } }); }catch(__e545){}
+try{ if(!window.__FXIMG) window.__FXIMG={}; ['warp','storm','burn','bossgate','doomaura','rot','plasmazone','shock','snowfall','boltstrike'].forEach   /* v548: 존 스프라이트 전종 커버 */(function(k545){ if(!window.__FXIMG[k545]){ var im545=new Image(); im545.__valid=true; im545.onerror=function(){ im545.__valid=false; }; im545.src='assets/ra_fx_'+k545+'.webp?v=550';   /* v549: 강화본 캐시버스트 */ window.__FXIMG[k545]=im545; } }); }catch(__e545){}
 try{ if(window.__FXIMG&&!window.__FXIMG.__v547){ window.__FXIMG.__v547=1; } }catch(e){}

@@ -323,7 +323,7 @@ function showResult(){
   if(w==='blue'){ try{ fwVictory(); }catch(e){} }   /* v140: 승리 연출 — 폭죽 파티클+왕관 낙하 */
   $('#r-title').style.color = w==='blue'?'#f7c531':w==='red'?'#ff8f8f':'#cfe0ff';
   $('#r-art').src = w==='blue'? RART.win : w==='red'? RART.lose : RART.win;
-  $('#r-crowns').innerHTML = '<img class="ric ric2" src="assets/ra_ic_crown.png?v=475" alt="">'.repeat(crowns)+' <img class="ric ric2" src="assets/ra_ic_swords.png?v=475" alt=""> '+'<img class="ric ric2" src="assets/ra_ic_crown.png?v=475" alt="">'.repeat(crownR);
+  $('#r-crowns').innerHTML = '<img class="ric ric2" src="assets/ra_ic_crown.webp?v=475" alt="">'.repeat(crowns)+' <img class="ric ric2" src="assets/ra_ic_swords.webp?v=475" alt=""> '+'<img class="ric ric2" src="assets/ra_ic_crown.webp?v=475" alt="">'.repeat(crownR);
   $('#r-sub').innerHTML = `최종 왕관 <b>${crowns} : ${crownR}</b>${S.overtime?' · 연장전':''}<br>총점 <b>${score}</b>`;
   /* v513: 세부집계 패널 삭제 — 제거된 요소 쓰기 전면 가드(미가드 시 showResult 예외로 결과 모달 미노출) */
   try{ var __t; if(__t=document.getElementById('rt-crown')) __t.textContent=crowns*300;
@@ -829,7 +829,7 @@ const ATK3={};
 
 
 'use strict';
-(function(){ var RAW={"knight":["assets/img_211.png","assets/img_212.png","assets/img_213.png"],"giant":["assets/img_214.png","assets/img_215.png","assets/img_216.png"],"skarmy":["assets/img_217.png","assets/img_218.png","assets/img_219.png"],"prince":["assets/img_220.png","assets/img_221.png","assets/img_222.png"],"minions":["assets/img_223.png","assets/img_224.png","assets/img_225.png"],"valk":["assets/img_226.png","assets/img_227.png","assets/img_228.png"],"boar":["assets/img_229.png","assets/img_230.png","assets/img_231.png"],"bomber":["assets/img_232.png","assets/img_233.png","assets/img_234.png"]}; const RAW_BOSSATK=["assets/img_235.png","assets/img_236.png","assets/img_237.png"]; for(var k in RAW){ ATK3[k]=RAW[k].map(function(s){ var im=new Image(); im.src=s; return im; }); } try{ ATK3.boss=RAW_BOSSATK.map(function(s){ var im=new Image(); im.src=s; return im; }); }catch(e){} })();
+(function(){ var RAW={"knight":["assets/img_211.webp","assets/img_212.webp","assets/img_213.webp"],"giant":["assets/img_214.webp","assets/img_215.webp","assets/img_216.webp"],"skarmy":["assets/img_217.webp","assets/img_218.webp","assets/img_219.webp"],"prince":["assets/img_220.webp","assets/img_221.webp","assets/img_222.webp"],"minions":["assets/img_223.webp","assets/img_224.webp","assets/img_225.webp"],"valk":["assets/img_226.webp","assets/img_227.webp","assets/img_228.webp"],"boar":["assets/img_229.webp","assets/img_230.webp","assets/img_231.webp"],"bomber":["assets/img_232.webp","assets/img_233.webp","assets/img_234.webp"]}; const RAW_BOSSATK=["assets/img_235.webp","assets/img_236.webp","assets/img_237.webp"]; for(var k in RAW){ ATK3[k]=RAW[k].map(function(s){ var im=new Image(); im.src=s; return im; }); } try{ ATK3.boss=RAW_BOSSATK.map(function(s){ var im=new Image(); im.src=s; return im; }); }catch(e){} })();
 function drawUnit(u){try{
   const px=u.x*TILE, py=u.y*TILE;
   const fly=u.c.flying, bob=fly?Math.sin(now*5+u.bob)*2.5:0, dy=fly?-15+bob:0;

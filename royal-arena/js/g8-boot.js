@@ -1297,9 +1297,9 @@ if('serviceWorker' in navigator){
 
 /* v34: 신규 6종 아트 오버라이드(3D 프롬프트 가이드 스타일) — 기존 정의를 재선언하지 않고 내용만 교체 */
 (function(){
-  var __nc={valk:"assets/img_252.jpg",bomber:"assets/img_253.jpg",babyd:"assets/img_254.jpg",cleric:"assets/img_255.jpg",boar:"assets/img_256.jpg",icem:"assets/img_257.jpg"};
+  var __nc={valk:"assets/img_252.webp",bomber:"assets/img_253.webp",babyd:"assets/img_254.webp",cleric:"assets/img_255.webp",boar:"assets/img_256.webp",icem:"assets/img_257.webp"};
   for(var __k in __nc){ ART[__k]=__nc[__k]; }
-  var __ns={valk:"assets/img_258.png",bomber:"assets/img_259.png",babyd:"assets/img_260.png",cleric:"assets/img_261.png",boar:"assets/img_262.png",icem:"assets/img_263.png"};
+  var __ns={valk:"assets/img_258.webp",bomber:"assets/img_259.webp",babyd:"assets/img_260.webp",cleric:"assets/img_261.webp",boar:"assets/img_262.webp",icem:"assets/img_263.webp"};
   for(var __k in __ns){ var __im=new Image(); __im.src=__ns[__k]; SPR[__k]=__im; }
   window.addEventListener('load',function(){
     setTimeout(function(){
@@ -1346,7 +1346,7 @@ if('serviceWorker' in navigator){
 })();
 
 /* v59: 박격포 캐논 스프라이트(수직 포신·소형) — SPR.cannon 주입 */
-(function(){ var __c="assets/img_264.png"; var __im=new Image(); __im.src=__c; if(typeof SPR!=='undefined') SPR.cannon=__im; })();
+(function(){ var __c="assets/img_264.webp"; var __im=new Image(); __im.src=__c; if(typeof SPR!=='undefined') SPR.cannon=__im; })();
 
 /* v508: 로비 비율은 CSS 반응형 레이아웃이 전담한다. v505~507의 곱셈 zoom 폴러는
    모달 개폐 후에도 축소를 누적했으므로 제거. 전투 카메라 S.cam.z와 완전 분리. */
