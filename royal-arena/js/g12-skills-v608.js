@@ -43,6 +43,9 @@
  function wCommit(){ var o={}; for(var k in W) if(W[k]) o[k]=W[k]; skillsSave(o); var st=spState(); st.sp=WSP; spSave(st); wStart(); }
  window.renderSkillList=function(){
    var box=document.getElementById('sk-grid'); if(!box) return;
+   var ov0=box.closest('.overlay')||document; var foot0=(ov0.querySelectorAll?ov0.querySelector('.sk-foot'):null);
+   if(foot0) foot0.querySelectorAll('button').forEach(function(bt){ ['flex:1 1 0%','flex-basis:0%','width:auto','min-width:0','margin:0','max-width:none'].forEach(function(kv){ var p=kv.split(':'); bt.style.setProperty(p[0],p[1],'important'); }); });
+   if(box){ box.style.setProperty('flex-wrap','wrap','important'); box.querySelectorAll('.sk-col,.tk-col').forEach(function(c){ c.style.setProperty('flex','1 1 44%','important'); c.style.setProperty('min-width','150px','important'); }); }
    if(!W) wStart();
    var sp=document.getElementById('sk-sp');
    if(sp) sp.textContent='보유 SP: '+WSP+' · 누적 획득: '+spState().total+' — 변경 후 [💾 저장]';
@@ -81,6 +84,7 @@
    if(!rs||!cl) return false;
    if(!document.getElementById('btn-skill-save')){
      var sv=document.createElement('button'); sv.id='btn-skill-save'; sv.textContent='💾 저장';
+     ['flex:1 1 0%','flex-basis:0%','width:auto','min-width:0','margin:0','max-width:none'].forEach(function(kv){ var p=kv.split(':'); sv.style.setProperty(p[0],p[1],'important'); });
      sv.onclick=function(){ if(!wDirty()){ try{ toast('변경된 연구가 없습니다'); }catch(e){} return; }
        wCommit(); renderSkillList(); try{ toast('💾 연구 내용을 저장했습니다'); }catch(e){} try{ sfx('tap'); }catch(e){} };
      (rs.parentNode||rp).insertBefore(sv,rs);
