@@ -784,3 +784,9 @@
 - 수복: v629 선택자 편입(1554·1584)만으론 미적용 확인 → v630 fixFoot에서 저장 버튼에 초기화 버튼 계산값(background-image·size·position, ra_btn_small.webp url 포함) 인라인 important 복제로 확정.
 - '💾 저장 (미저장 있음)' 더티 표기 폐기 — 상시 '💾 저장'(renderSkillList 1곳+interval 1곳).
 - 검증: RUN_GATES:ALL_OK, 라이브 칩 전파, headless 계산 스타일 — 저장 배경 url=ra_btn_small.webp(초기화·닫기와 동일) 확인, 버튼 3등분 유지.
+
+### v631 (2026-11-29) 저장 버튼 그래픽 확정 수복
+- v629 선택자 편입·v630 조건부 클론이 모두 무시된 원인: 문서 뒤쪽 #overlay-skill button 배경 규칙 간섭+템플릿 네이티브 3버튼 시(created||!ok)=false로 클론 미발동.
+- 수복: fixFoot 클론을 무조건 발동으로 이동+g12 주입 스타일(문서 최후단)에 plaque 규칙(ra_btn_small.webp·html body #app 스코프) 추가.
+- 실측: 저장·초기화·닫기 배경 모두 ra_btn_small.webp 동일·101×38 등분·텍스트 '💾 저장' 상시 고정·JS 에러 0.
+- v628~v631 정리: 스킬 15종(열당 5)·폐기 자동 SP 환불·저장 버튼 완전 통일 — SP 획득 로직 무변경 유지.
