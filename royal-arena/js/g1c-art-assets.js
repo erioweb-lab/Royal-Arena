@@ -770,8 +770,9 @@ function syncHUD(){
   const tEl=$('#timer');
   tEl.textContent=(S.overtime?'+':'')+mm+':'+String(ss).padStart(2,'0');
   tEl.classList.toggle('urgent',S.t<=60);
-  $('#crowns-blue').textContent=S.crowns.blue;
-  $('#crowns-red').textContent=S.crowns.red;
+  { var __cb=document.getElementById('crowns-blue'), __cr=document.getElementById('crowns-red');   /* v603: 크라운 칩 제거에 대비한 가드 — 요소 없으면 갱신 생략 */
+    if(__cb) __cb.textContent=S.crowns.blue;
+    if(__cr) __cr.textContent=S.crowns.red; }
   if(S.scene==='battle') try{ window.__exSync(); }catch(e){}   /* v319: 단일 활성화 갱신 함수 */
 }
 window.__exSync=function(){ try{   /* v319: 재구현 — ex-off 클래스 하나만 토글(테두리·투명도는 CSS 상시 선언), 슬롯 가드 포함 */
