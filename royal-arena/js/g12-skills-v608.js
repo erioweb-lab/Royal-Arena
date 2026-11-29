@@ -64,13 +64,15 @@
        if(locked) plus.title='하위 티어 Lv 2 필요';
        plus.onclick=function(){ wBuy(d.id); renderSkillList(); };
        item.appendChild(plus); item.appendChild(minus);
-       item.style.setProperty('display','block','important');
+       item.style.setProperty('display','flex','important');
+       item.style.setProperty('flex-direction','column','important');
+       item.style.setProperty('min-height','106px','important');
        item.style.setProperty('padding','6px 8px','important');
        item.style.setProperty('box-sizing','border-box','important');
        item.style.setProperty('position','static','important');
        var ib=item.querySelector('b'), is=item.querySelector('small'), il=item.querySelector('.sk-lv');
        var main=document.createElement('div'); main.className='sk-main';
-       main.style.setProperty('min-width','0','important'); main.style.setProperty('display','block','important');
+       main.style.setProperty('min-width','0','important'); main.style.setProperty('display','block','important'); main.style.setProperty('flex','1 1 auto','important');
        if(ib){main.appendChild(ib);ib.style.setProperty('width','auto','important');ib.style.setProperty('white-space','normal','important');ib.style.setProperty('display','block','important');}
        if(is){main.appendChild(is);is.style.setProperty('width','auto','important');is.style.setProperty('white-space','normal','important');is.style.setProperty('display','block','important');}
        if(il){main.appendChild(il);il.style.setProperty('display','block','important');il.style.setProperty('white-space','nowrap','important');}
@@ -161,7 +163,7 @@
    fixFoot(ov);
    if(!document.getElementById('sk-style-v608')){
      var st=document.createElement('style'); st.id='sk-style-v608';
-     st.textContent="#btn-skill-save{flex:1 1 0;min-width:0;width:auto;margin:0;padding:6px;border-radius:10px;border:1.5px solid #FFB300;background:rgba(18,24,43,.85);color:#FFD54F;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350} @media(max-height:700px){#btn-skill-save{padding:5px 0;font-size:11.5px}}";
+     st.textContent=".sk-item.t4{border-color:#4fc3f7}.sk-item.t5{border-color:#ffb74d}.sk-item.t6{border-color:#ef5350}";
      document.head.appendChild(st);
    }
    return true;
