@@ -147,10 +147,10 @@
        bt.style.setProperty('transform','none','important');
        bt.style.setProperty('justify-self','stretch','important');
      });
-     try{ var csr=getComputedStyle(rs);
-       if(csr.backgroundImage.indexOf('url')>=0){ sv.style.setProperty('background-image',csr.backgroundImage,'important'); sv.style.setProperty('background-size',csr.backgroundSize,'important'); sv.style.setProperty('background-position',csr.backgroundPosition,'important'); }
-     }catch(e){}
    }
+   try{ var csr=getComputedStyle(rs);
+     if(csr.backgroundImage.indexOf('url')>=0){ sv.style.setProperty('background-image',csr.backgroundImage,'important'); sv.style.setProperty('background-size',csr.backgroundSize,'important'); sv.style.setProperty('background-position',csr.backgroundPosition,'important'); }
+   }catch(e){}
  }
  function patchUI(){
    var ov=document.getElementById('overlay-skill'); if(!ov) return false;
@@ -174,7 +174,7 @@
    fixFoot(ov);
    if(!document.getElementById('sk-style-v608')){
      var st=document.createElement('style'); st.id='sk-style-v608';
-     st.textContent=".sk-item.t4{border-color:#ffd54f}.sk-item.t5{border-color:#e040fb}";
+     st.textContent=".sk-item.t4{border-color:#ffd54f}.sk-item.t5{border-color:#e040fb} html body #btn-skill-save,html body #app #btn-skill-save{background:linear-gradient(180deg,rgba(14,24,46,.30),rgba(8,14,28,.42)),url(\"assets/ra_btn_small.webp\") center/cover no-repeat!important;background-size:auto,100% 100%!important}";
      document.head.appendChild(st);
    }
    return true;
