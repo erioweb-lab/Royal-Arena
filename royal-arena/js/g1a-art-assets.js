@@ -527,6 +527,38 @@ function openDeckEditor(){
    '.dk.on{border-color:#f7c531;box-shadow:0 0 10px rgba(247,197,49,.5)}'+
    '.dk .dke{font-size:26px;line-height:1.1}.dk .dkn{font-size:11px;color:#dfe8ff}.dk .dkc{font-size:10px;color:#c77dff}.dkw .dk{min-width:0}html body button#dk-save,html body button.dk-act{background:url(assets/ra_btn_gold.webp)!important;background-size:100% 100%!important;color:#3a2400!important;border:1px solid #c89b3c!important;box-shadow:inset 0 0 8px rgba(255,215,120,.4),0 0 10px rgba(247,197,49,.35);font-family:Jua,sans-serif}html body button#btn-deck-random,html body button#dk-close,html body button.dk-sub{background:url(assets/ra_btn_navy.webp)!important;background-size:100% 100%!important;color:#ffe9b8!important;border:1px solid #6a7ea8!important;box-shadow:inset 0 0 8px rgba(120,150,220,.28);font-family:Jua,sans-serif}html body button#dk-save:active,html body button#btn-deck-random:active,html body button#dk-close:active,html body button.dk-act:active,html body button.dk-sub:active{filter:brightness(1.18);outline:2px solid #ffd76a}html body #deck-edit{padding:12px 12px 46px!important}';
   document.head.appendChild(style);
+  /* v641: B1 덱 진단 — 5축 역할 커버리지·평균 코스트·경고문 (CARDS에서 자동 파생) */
+  function __deckDiag(dk){
+    var ax={tank:0,air:0,splash:0,spell:0,build:0};
+    for(var i=0;i<dk.length;i++){ var k=dk[i], c=CARDS[k]; if(!c) continue;
+      if(c.kind==='spell'){ ax.spell++; continue; }
+      if(c.kind==='building'){ ax.build++; if(c.splash) ax.splash++; continue; }
+      if((c.hitsAir||c.flying)&&!(c.targets==='buildings')) ax.air++;
+      if(c.splash) ax.splash++;
+      if((c.hp||0)>=2000) ax.tank++;   /* v641: 자이언트·요새 등 고HP는 건물 공격형도 화력 흡수 탱커로 인정 */
+    }
+    var cost=dk.length?Math.round(dk.reduce(function(a,k){return a+(CARDS[k]?CARDS[k].cost:0);},0)/dk.length*10)/10:0;
+    var warn=[];
+    if(!ax.air) warn.push('대공 카드 없음 — 공중 유닛에 무방비');
+    if(!ax.spell) warn.push('주문 없음 — 무리 정리에 약함');
+    if(!ax.tank) warn.push('탱커 없음 — 화력 흡수 불가');
+    if(!ax.splash) warn.push('광역 없음 — 다수 유닛에 취약');
+    if(!ax.build) warn.push('건물 없음 — 방어선 유지 약함');
+    if(cost>=5.2) warn.push('평균 코스트 높음('+cost+') — 손패 막힘 위험');
+    return {ax:ax,cost:cost,warn:warn};
+  }
+  function __deckDiagHTML(dg){
+    var rows=[['tank','🛡 탱커',3],['air','🦅 대공',3],['splash','💥 광역',3],['spell','✨ 주문',2],['build','🏰 건물',2]];
+    var bars=rows.map(function(r){ var v=dg.ax[r[0]], pct=Math.min(100,Math.round(v/r[2]*100)), col=v?'#67d98a':'#e05c6e';
+      return '<div style="display:flex;align-items:center;gap:6px;font-size:11px;margin-top:3px;font-family:Jua,sans-serif">'
+        +'<span style="width:52px;color:'+col+';white-space:nowrap">'+r[1]+'</span>'
+        +'<span style="flex:1;height:7px;background:rgba(255,255,255,.10);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:'+pct+'%;background:'+col+'"></span></span>'
+        +'<b style="width:20px;text-align:right;color:'+(v?'#dfe8ff':'#ff8f8f')+'">'+v+'/'+r[2]+'</b></div>'; }).join('');
+    var wn=dg.warn.length?dg.warn.map(function(w){ return '<div style="font-size:10.5px;line-height:1.35;color:#ffd7a0;background:rgba(224,92,110,.14);border:1px solid rgba(224,92,110,.40);border-radius:6px;padding:3px 6px;margin-top:3px;text-align:left">⚠ '+w+'</div>'; }).join('')
+      :'<div style="font-size:10.5px;color:#8fe0a8;background:rgba(103,217,138,.12);border:1px solid rgba(103,217,138,.35);border-radius:6px;padding:3px 6px;text-align:left">✅ 5축 균형 — 결점 없음</div>';
+    return '<div id="deck-diag" style="width:100%;max-width:430px;margin-top:6px;padding:7px 9px;border-radius:10px;background:rgba(14,22,40,.86);border:1px solid rgba(255,179,0,.28);text-align:left">'
+      +'<div style="font-family:Jua,sans-serif;font-size:12px;color:#f7c531;margin-bottom:2px">🃏 덱 진단 · 평균 코스트 '+dg.cost+'</div>'+bars+'<div style="margin-top:5px">'+wn+'</div></div>';
+  }
   function render(){
     const cost=Math.round(deck.reduce((a,k)=>a+CARDS[k].cost,0)/deck.length*10)/10; const dpsAvg=Math.round(deck.reduce((a,k)=>{const c2=CARDS[k]; return a+((c2.dmg&&c2.hs)?(c2.dmg/c2.hs):0);},0)/deck.length);
     ov.innerHTML=
@@ -535,6 +567,7 @@ function openDeckEditor(){
       DECK_SLOTS.map((_,n)=>'<button class="dk'+(n===slot?' on':'')+'" data-slot="'+n+'"><div class="dke">'+(n===0?'🅰':(n===1?'🅱':'🅲'))+'</div><div class="dkn">덱 슬롯 '+(n+1)+'</div></button>').join('')+'</div>'+
 
    '<div style="font-family:Jua,sans-serif;color:#c3d2f2;font-size:13px;margin-top:6px;padding-bottom:3px;line-height:1.45;text-align:center">평균 엘릭서 '+cost+' · 평균 DPS '+dpsAvg+' · 슬롯 '+(slot+1)+' 편집 중</div>'+
+   __deckDiagHTML(__deckDiag(deck))+
       
       
      '<div style="font-family:Jua,sans-serif;color:#dfe8ff;font-size:14px;margin-top:10px">전투 덱 '+deck.length+'/10 — 카드를 누르면 빠짐</div>'+
