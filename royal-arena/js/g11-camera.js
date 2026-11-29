@@ -341,7 +341,9 @@
     if(cancelled){ state.suppressed=true; cancelCardDrag(); }
     /* v596: 수동 모드 줼 상태 탭 → 1.0배+자동 관전 복귀(사용자 제보 — v595는 auto 추적 중만 커버). 카드 선택 탭 배치는 제외 */
     if(!cancelled&&!p.moved&&state.points.size===1&&!(typeof P!=='undefined'&&P&&P.sel!=null)){
-      if(state.mode==='manual'&&camera().z>1.05){ const c=camera(); c.z=1; const q=limits(1,c.x,c.y); c.x=q.x; c.y=q.y; aim(c.x,c.y,1); }   /* v598: 수동 줌 탭 → 수동 유지+즉시 1.0 */
+      if(camera().z>1.05){ var __tw2=clientToWorld({clientX:e.clientX,clientY:e.clientY});
+        if(__tw2&&__tw2.y<ROWS*0.5){ setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 상대 진영 터치 — 줌 해제',1500); }catch(__e){} }   /* v647: 줌 상태에서 상대(적) 진영 터치 → 줌 해제(전체 보기) */
+        else if(state.mode==='manual'){ const c=camera(); c.z=1; const q=limits(1,c.x,c.y); c.x=q.x; c.y=q.y; aim(c.x,c.y,1); } }   /* v598: 그 외 탭 → 즉시 1.0 */
       else if(state.mode==='auto'&&state.focus){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('manual'); const c=camera(); c.z=1; const q=limits(1,c.x,c.y); c.x=q.x; c.y=q.y; aim(c.x,c.y,1); }   /* v598: 추적 탭 → 수동 전환+즉시 1.0 */
     }
     state.points.delete(e.pointerId);
