@@ -732,3 +732,9 @@
 - 자체 검증 절차 신설: python3 -m http.server(게임 루트) + playwright 클릭(#btn-skill) → 카드 제목 getBoundingClientRect 폭>높이 판정 + 캡처 understand_images 판독. JS 콘솔 에러 0.
 - 재발방지: 런타임 주입 CSS가 있는 화면 수복은 정적 스타일 블록 대신 렌더러 JS 인라인 !important로. 게이트는 반드시 저장소 루트(royal-arena/)에서 실행 — 내부 dir 실행 시 rc=127.
 - 검증: v612~v618 전 세대 RUN_GATES:ALL_OK·라이브 칩 전파 확인(v618 local=090b167 PUSH_OK). 전투 외 화면 캡처 판독 완료, 푸터 폭만 미수복.
+
+### v619~v621 (2026-11-29) 연구소 하단 버튼 확정 수복(사용자 제보: 문자 가림·버튼 2행 분리)
+- 진원지(실측): g2-sprite-assets.js 146행대가 런타임에 #sk-btnrow 래퍼를 만들어 초기화·닫기 버튼을 재포장 → 푸터가 4자식(저장·래퍼·…)/2행으로 분리, grid 3등분 붕괴. 이전 세대(v615~618)의 flex/grid 상쇄 실패도 이 래퍼가 원인.
+- 수복(v619~621): ①푸터를 새 #sk-foot2 grid(repeat(3,1fr)) 컨테이너로 교체해 레거시 .sk-foot CSS 차단 ②fixFoot이 비(非)버튼 자식(sk-btnrow 포함)을 언랩(자식 이동 후 제거) — 제거가 아니라 이동이라 핸들러 보존 ③1500ms 전역 재적용 루프로 오버레이 재생성 대응 ④'전체 초기화'→'초기화' 명칭 변경 ⑤카드 +/− 버튼을 일반 흐름 배치(flex row·26px)로 전환해 텍스트 겹침 구조적 제거, 설명영역 flex-basis 0.
+- 검증: RUN_GATES:ALL_OK, 라이브 칩 전파 확인, headless 오버레이 실측(버튼 폭·높이·1행) + 캡처 판독. 실측 결과는 progress/HANDOFF에 수치 기록.
+- 재발방지: 오버레이 푸터를 재포장하는 코드(g2 래퍼 등) 존재 — 푸터 수복 시 반드시 #sk-foot2 경유+언랩 정리 유지. 런타임 주입 CSS·래퍼가 있는 화면은 정적 CSS 블록만으로 수복 불가.
