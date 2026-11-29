@@ -147,6 +147,9 @@
        bt.style.setProperty('transform','none','important');
        bt.style.setProperty('justify-self','stretch','important');
      });
+     try{ var csr=getComputedStyle(rs);
+       if(csr.backgroundImage.indexOf('url')>=0){ sv.style.setProperty('background-image',csr.backgroundImage,'important'); sv.style.setProperty('background-size',csr.backgroundSize,'important'); sv.style.setProperty('background-position',csr.backgroundPosition,'important'); }
+     }catch(e){}
    }
  }
  function patchUI(){
