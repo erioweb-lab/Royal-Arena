@@ -1090,7 +1090,7 @@ html body #overlay-info .step .d em{color:#9fd4ff;font-style:normal}</style>
 #overlay-result{padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important;box-sizing:border-box!important}
 html body #overlay-result .r-box{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 44px)!important;margin:0 auto!important}
 </style>
-<style id="ui-result-final">/* v606: 승패 화면 재생성 통합 스타일(파일 최후 배치·선행 규칙 일괄 우선) — vh→dvh·safe-area·금테두리 프레임·버튼 행 */
+<style id="ui-result-final">/* v607: 승패 화면 재생성 통합 스타일(파일 최후 배치·선행 규칙 일괄 우선) — vh→dvh·safe-area·금테두리 프레임·버튼 행 */
 #overlay-result{padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)!important;box-sizing:border-box!important}
 html body #overlay-result .r-box{width:min(92vw,340px)!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 44px)!important;margin:0 auto!important;padding:16px 14px 12px!important;background:linear-gradient(180deg,rgba(8,12,26,.72),rgba(8,12,26,.86))!important;border:2px solid var(--gold)!important;border-radius:18px!important;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(247,197,49,.25)!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain!important}
 html body #overlay-result #r-art{width:96px!important;height:96px!important;border-radius:14px!important;object-fit:cover!important;margin:0 auto 8px!important;display:block!important;box-shadow:0 0 0 3px rgba(247,197,49,.5),0 8px 20px rgba(0,0,0,.5)!important}
@@ -1238,7 +1238,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v606</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v607</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -2089,7 +2089,9 @@ html body #screen-title .t-links{gap:8px !important;align-items:stretch !importa
 html body #screen-title .t-links button{min-height:38px !important;display:flex !important;align-items:center !important;justify-content:center !important}
 html body #screen-title .t-codex{gap:8px !important}
 </style>
-<style id="ui-v268">
+<style id="ui-v607">/* v607: 덱편성 저장 버튼 그래픽 표준 통일(사용자 제보) — v267 골드 그라데이션 예외 폐기, 옆 랜덤·닫기 버튼과 동일 남색 배경+금색 테두리 표준 스타일 적용 */
+html body #deck-edit>div:last-of-type button#dk-save{background:linear-gradient(180deg,rgba(14,34,61,.95),rgba(10,22,40,.95))!important;border:1px solid #c89b3c!important;color:#f2f6ff!important;font-weight:700!important;box-shadow:none!important;text-shadow:none!important}
+</style><style id="ui-v268">
 /* v268: 난이도 버튼 전체 폭 확장 — 2열 그리드 좌측 칸 쏠림(실기기 지적) 해소 */
 html body #btn-diff{grid-column:1/-1 !important;width:100% !important;min-height:38px !important;display:flex !important;align-items:center !important;justify-content:center !important}
 </style>
@@ -2434,7 +2436,7 @@ html body #app .theme-row .t-btn.ra-locked::after{content:"🔒";position:absolu
 })();
 </script>
 <style id="ui-v456">/* v456: 덱1/덱2-메뉴행 간격 절반 압축(26px→13px) — deck-desc 라인 절반화, 난이도 노출 유지 */ html body #app #deck-desc{margin:0!important;line-height:10px!important;min-height:10px!important;font-size:9px!important} html body #app #title-actions{margin-top:0!important}</style>
-<style id="ui-v505">/* v505: 결과 화면 잘림·겹침 수복 — .r-box footer 핀 고정(버튼이 통계를 덮지 않음)+프레임 하단 침범 제거(rect 기계 판정, 실구조 fw-wrap+r-box) */ html body #overlay-result .r-box{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 36px)!important;overflow:hidden!important;margin:18px auto!important;box-sizing:border-box!important} html body #overlay-result .r-box > *{flex-shrink:0!important} html body #overlay-result .r-box .r-actions,html body #overlay-result .r-box .r-btns,html body #overlay-result .r-box .r-btnrow,html body #overlay-result .r-box .rbtns{flex-shrink:0!important;margin-top:6px!important} html body #overlay-result .r-box .r-scroll,html body #overlay-result .r-box .r-stats,html body #overlay-result .r-box .rlist{flex:1 1 auto!important;overflow-y:auto!important;min-height:0!important} html body #overlay-result .r-box{padding-bottom:10px!important}</style><style id="ui-v606">/* v606: 로비 난이도 탭·결과 화면 하단 잘림 수복(사용자 제보) — ①로비 #screen-title 하단 safe-area 여유 확보(난이도 행이 뷰포트 끝에 맞닿는 문제) ②결과 .r-box 높이 기준 100vh→100dvh/100svh 전환(모바일 하단 툴바 뒤로 박스 하단이 잘리는 문제)+safe-area 하단 마진 */
+<style id="ui-v505">/* v505: 결과 화면 잘림·겹침 수복 — .r-box footer 핀 고정(버튼이 통계를 덮지 않음)+프레임 하단 침범 제거(rect 기계 판정, 실구조 fw-wrap+r-box) */ html body #overlay-result .r-box{display:flex!important;flex-direction:column!important;max-height:calc(100vh - 36px)!important;overflow:hidden!important;margin:18px auto!important;box-sizing:border-box!important} html body #overlay-result .r-box > *{flex-shrink:0!important} html body #overlay-result .r-box .r-actions,html body #overlay-result .r-box .r-btns,html body #overlay-result .r-box .r-btnrow,html body #overlay-result .r-box .rbtns{flex-shrink:0!important;margin-top:6px!important} html body #overlay-result .r-box .r-scroll,html body #overlay-result .r-box .r-stats,html body #overlay-result .r-box .rlist{flex:1 1 auto!important;overflow-y:auto!important;min-height:0!important} html body #overlay-result .r-box{padding-bottom:10px!important}</style><style id="ui-v607">/* v607: 로비 난이도 탭·결과 화면 하단 잘림 수복(사용자 제보) — ①로비 #screen-title 하단 safe-area 여유 확보(난이도 행이 뷰포트 끝에 맞닿는 문제) ②결과 .r-box 높이 기준 100vh→100dvh/100svh 전환(모바일 하단 툴바 뒤로 박스 하단이 잘리는 문제)+safe-area 하단 마진 */
 html body #screen-title{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))!important}
 html body #diff-row{margin-bottom:8px!important}
 @media (max-height:620px){html body #screen-title{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))!important}}
