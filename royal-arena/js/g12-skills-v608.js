@@ -114,9 +114,9 @@
      if(sv.parentNode!==foot2) foot2.insertBefore(sv,foot2.firstChild);
      if(rs.parentNode!==foot2) foot2.insertBefore(rs,sv.nextSibling);
      if(cl.parentNode!==foot2) foot2.appendChild(cl);
-     foot2.querySelectorAll(':scope > :not(#btn-skill-save):not(#btn-skill-reset):not(#btn-skill-close)').forEach(function(el){ el.remove(); });
+     foot2.querySelectorAll(':scope > :not(#btn-skill-save):not(#btn-skill-reset):not(#btn-skill-close)').forEach(function(el){ while(el.firstChild) foot2.insertBefore(el.firstChild,el); el.remove(); });
    }
-   foot2.querySelectorAll(':scope > :not(#btn-skill-save):not(#btn-skill-reset):not(#btn-skill-close)').forEach(function(el){ el.remove(); });
+   foot2.querySelectorAll(':scope > :not(#btn-skill-save):not(#btn-skill-reset):not(#btn-skill-close)').forEach(function(el){ while(el.firstChild) foot2.insertBefore(el.firstChild,el); el.remove(); });
    [sv,rs,cl].forEach(function(bt){ if(!bt) return;
      ['width','min-width','max-width','flex','flex-basis','margin','position','inset','right','left','top','bottom','transform','justify-self'].forEach(function(p){ bt.style.removeProperty(p); });
      bt.style.setProperty('position','static','important');
