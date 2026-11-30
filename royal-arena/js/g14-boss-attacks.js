@@ -103,7 +103,7 @@ function sig(u){ var a=u.__arch||curArch(); var base=Math.round((u.c&&u.c.dmg||2
       hitArea(u,u.x,u.y,a.sigR,base,{slow:a.slow,rot:a.rot,stun:a.stun});
       banner('⚠ '+a.n+' — 폭발!',1200); sfx('boom'); dbg.sig++;
     } else if(a.sig==='summon'){
-      for(var s2=0;s2<2;s2++){ try{ spawnCard('skarmy','red',u.x+(s2?0.85:-0.85),u.y+0.7); }catch(e){} }
+      for(var s2=0;s2<1;s2++){ try{ spawnCard('skarmy','red',u.x,u.y+0.7); }catch(e){} }   /* v665: 소환 시그니처도 18→9 — 동일 메커니즘 일관 */
       fx.push({x:u.x,y:u.y,t:0,dur:0.6,kind:'ring',col:'rgba(150,220,150,.9)'});
       banner('💀 '+a.n+' — 해골 부대!',1400); sfx('call'); dbg.sig++;
     }

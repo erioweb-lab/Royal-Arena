@@ -227,7 +227,7 @@ if(b&&!b.dead&&!b.__bp2&&b.hp<=b.maxHp*0.5){
         else if(__uz2==='warp') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:7,kind:'timewarp',r:2.6,team:'red'});
         else if(__uz2==='waste') fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:9,kind:'crater',r:2.6,team:'red'});
         fx.push({x:__kt2.x,y:__kt2.y,t:0,dur:4.5,kind:'stormzone',r:2.6,team:'red'});   /* 2페이즈 해금 파멸기 #2 */
-        for(var __si2=0;__si2<2;__si2++){ try{ spawnCard('skarmy','red',__b2.x+(__si2?0.9:-0.9),__b2.y+0.8); }catch(__e){} }   /* 소환 1회 */
+        for(var __si2=0;__si2<1;__si2++){ try{ spawnCard('skarmy','red',__b2.x,__b2.y+0.8); }catch(__e){} }   /* v665: 2페이즈 해골군단 18→9(2분대→1분대) — 과도한 압박 완화 */
         S.shake=Math.max(S.shake||0,0.5);
         banner('🔥 보스 2페이즈 — 광폭화! 파멸기 강화',2600); sfx('boomL');
       }
