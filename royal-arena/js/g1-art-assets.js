@@ -1575,7 +1575,7 @@ function drawUnit(u){try{
   const r=Math.max(8,(u.c.r*TILE*0.92+9)*scale);
   const la=u.target?Math.atan2(u.target.y-u.y,u.target.x-u.x):u.dir;
   const sx=Math.cos(la)>=0?1:-1;
-  const lunge=u.swing>0?u.swing*34:0;
+  const lunge=(u.swing>0&&!u.building&&u.c.kind!=='building')?u.swing*34:0;   /* v662: 건물 발사 전진(lunge) 제거 — 요새가 탄 발사마다 앞으로 튀어 보이던 원인 */
   const cx0=px+Math.cos(la)*lunge, cy0=py+dy+Math.sin(la)*lunge*0.5;
   ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px,py+5,r*0.8,r*0.36,0,0,7); ctx.fill();
   if(u.team!=='blue'){ ctx.fillStyle='rgba(255,45,45,.18)'; ctx.beginPath(); ctx.ellipse(px,py+5,r*0.95,r*0.45,0,0,7); ctx.fill(); }   /* v181: 적군 지상 링 강화 */
@@ -1612,7 +1612,7 @@ function drawUnit(u){try{
     ctx.beginPath(); ctx.ellipse(0,-r*1.75,r*0.55,r*0.22,0,0,7); ctx.stroke(); }
   if(__mv.dust&&!fly&&moving&&Math.random()<0.22) addParts(px-Math.cos(la)*r*0.5,py+4,1,'#c9b27a',1.1,0.3,-16);
   if(!fly&&moving){ const __sg=(step>=0)?1:-1; if(u._stl!==__sg){ u._stl=__sg; addParts(px-Math.cos(la)*r*0.35,py+4,1,'#c9b27a',1.0,0.28,-14); } }   /* v160: 발착 먼지 — 보행 위상 반전마다 */
-  if(moving){ ctx.rotate(step*0.06); ctx.scale(1,1-Math.abs(step)*0.035); }
+  if(moving&&!u.building&&u.c.kind!=='building'){ ctx.rotate(step*0.06); ctx.scale(1,1-Math.abs(step)*0.035); }   /* v662: 건물(요새·캐논)은 사거리 밖 대상 추격 시에도 흔들림 금지 */
   { const shL=r*(u.key==='cannon'?2.55:3.6); if(!fOK) limbLegs(u,moving,shL); }   /* v157: 다리 스윙 — 스프라이트 뒤 */
   const hop=(!u.c.flying&&u.target&&dist(u,u.target)>u.c.range+u.target.r)?Math.abs(Math.sin(now*7.5+u.bob))*2.6:0;
   if(sprOK){ const sh=r*(u.key==='cannon'?2.55:3.6), __rig=(typeof PARTS!=='undefined')&&(PARTS[u.key+'_arm']&&PARTS[u.key+'_arm'].__valid!==false||PARTS[u.key+'_leg']&&PARTS[u.key+'_leg'].__valid!==false), aimF=(!__rig)&&(u.swing>0)&&ASPR[u.key]&&ASPR[u.key].complete;

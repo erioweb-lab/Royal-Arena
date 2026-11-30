@@ -935,6 +935,12 @@
 - **검증 기법**: 전 유닛 `x/y`에 `Object.defineProperty` 스택 추적 setter 설치 → 초과 쓰기 0건 확인. 이 방식이 "어느 코드가 좌표를 바꾸는가"를 특정하는 정답.
 - **오판 기록**: `d/performance.now() delta`로 계산한 속도는 소수 프레임에서 폭주한다(34타일/초 허위). 속도 판정은 setter 방식으로.
 
+### v662 (2026-12-01) 요새 발사 안정화 · 카메라 전체보기 자동복귀
+- 건물 렌더 가드 2곳: `if(moving && !u.building && u.c.kind!=='building')` 회전/스케일, `lunge` 0.
+  v646은 공격 분기만 막았고 **이동(moving) 분기와 lunge가 남아** 요새가 발사·추격 시 흔들렸다.
+- 카메라: `setMode('overview')`가 `autoResume=2` 예약, update에서 manual·overview 모두 auto 복귀. 탭=전체보기.
+- 게이트: `scripts/camera_check.cjs` 탭 단언을 'overview'로 갱신(구 단언은 'manual').
+
 ## ⚠️ 필수 등록 — 전술연구소 스킬 15종 (v628 구성 확정, 새 세션에서도 절대 누락 금지)
 다음 세션은 아래 15종을 **기준 구성으로 필수 유지**한다(3계열×5티어, 열당 5개, id 고정 — 폐기·재배치 시 기존 유저 저장값 정합성 깨짐).
 | 티어 | ⚔️ 공격 | 🛡️ 방어 | 🧪 마법 |
