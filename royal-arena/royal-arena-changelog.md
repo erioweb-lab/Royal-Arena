@@ -348,3 +348,8 @@
 
 ### v651 (2026-11-30) C3 배지 독 타일 매핑 수복
 - v650에서 전장 카드 독(`#cards .card`)은 `nm`이 한글 카드명이라 `CARDS[key]` 조회가 실패해 배지 미표시 → 카드명→키 맵(`window.__raNK`) 도입. 실측: 독 4장 중 기사🥉·궁수🥈 표시, 오버플로 0.
+
+## v652 (2026-11-30) — 맵(테마) 칩 탭 불능 수복: 배틀 시작 무반응의 원인
+- **원인**: `.t-btn[data-theme]`의 computed `pointer-events`가 **none** — 테마 칩이 히트테스트에서 제외되어 `elementFromPoint`가 부모(`theme-row`/`screen-title`)를 반환. 칩을 눌러도 클릭이 전달되지 않아 `S.theme`·`ra_theme_v1`이 변하지 않고, 사용자에게는 '맵을 바꿨는데 시작이 안 됨'으로 보였다.
+- **수복**: ui-v652 — `#app .theme-row .t-btn[data-theme]{pointer-events:auto!important}`, 잠금 칩(`.ra-locked`)은 `none` 유지, `.sel::after`(✓ 아이콘)만 `none`.
+- 실측(로컬): 칩 `pointer-events` auto, 용암 협곡 탭 → `S.theme=lava`·저장값 lava·sel 칩 lava, 이어서 `#btn-start` 클릭 → 전투 화면 flex·타이틀 none·타이머 300. pageerror 0, 게이트 ALL_OK.

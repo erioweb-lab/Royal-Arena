@@ -1120,6 +1120,7 @@ html body #overlay-result #btn-home{flex:1 1 0%!important;width:auto!important;m
 </style>
 
 <style id="ui-v645">/* v645: 결과창 하단 잘림 — 자식별 max-height:100dvh 스크롤이 주소창 dvh 축소 시 내부에서 하단 버튼을 잘라냈다 */html body #overlay-result{overflow-y:auto !important;overscroll-behavior:contain !important;-webkit-overflow-scrolling:touch !important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px) !important}html body #overlay-result>*{max-height:none !important;overflow:visible !important}html body #overlay-result .r-box{max-height:none !important;overflow:visible !important}</style>
+<style id="ui-v652">/* v652: 맵(테마) 칩 pointer-events:none 상속 차단 — 칩 탭이 죽어 맵 변경 불가/배틀 시작 무반응 */html body #app .theme-row .t-btn[data-theme]{pointer-events:auto !important;cursor:pointer !important}html body #app .theme-row .t-btn[data-theme].ra-locked{pointer-events:none !important;cursor:not-allowed !important}html body #app .theme-row .t-btn[data-theme].sel::after{pointer-events:none !important}</style>
 </head>
 <body>
 
@@ -1255,7 +1256,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v651</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v652</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
