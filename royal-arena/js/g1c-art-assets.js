@@ -232,6 +232,7 @@ function visAngle(p,px,py2){   /* v508: 일반 탄환 tx/ty·주문 탄환 x1/y1
 }
 function drawProj(p){
   const px=p.x*TILE, py=p.y*TILE;
+  if(p.spr){ var __bpS=(window.__bossProjSpr||{})[p.spr]; if(__bpS&&__bpS.complete&&__bpS.naturalWidth>0){ var __ba=Math.atan2((p.ty||0)-(p.y||0),(p.tx||0)-(p.x||0))||0, __bsz=44; ctx.save(); ctx.translate(px,py); ctx.rotate(__ba); try{ ctx.shadowColor='rgba(255,255,255,.5)'; ctx.shadowBlur=9; }catch(__bse){} ctx.drawImage(__bpS,-__bsz/2,-__bsz/2,__bsz,__bsz); ctx.restore(); window.__bpDraw=(window.__bpDraw||0)+1; return; } }   /* v655: 보스 속성별 투사체 아트 */
   if(p.kind==='tornado'){ var __tz=(typeof __raTornadoImg!=='undefined'&&__raTornadoImg&&__raTornadoImg.complete&&__raTornadoImg.naturalWidth>0)?__raTornadoImg:null;
     var __tp=Math.min(1,Math.max(0,p.t/(p.dur||1))), __tx=px, __ty=py-Math.sin(__tp*Math.PI)*10;
     if(__tz){ var __tsz=58+Math.sin((p.t||0)*14)*7; ctx.save(); try{ ctx.shadowColor='rgba(120,232,214,.85)'; ctx.shadowBlur=14; }catch(__se){} ctx.translate(__tx,__ty); ctx.rotate((p.t||0)*9); ctx.globalAlpha=0.95; ctx.drawImage(__tz,-__tsz/2,-__tsz/2,__tsz,__tsz); ctx.restore(); }

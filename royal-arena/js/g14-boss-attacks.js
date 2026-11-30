@@ -2,21 +2,24 @@
 (function(){
 'use strict';
 function ST(){ try{ return (typeof S!=='undefined'&&S)||window.S||null; }catch(e){ return window.S||null; } }
+var BSPR={};
+['frost','sand','bolt','time','holy'].forEach(function(k){ var im=new Image(); im.__valid=true; im.onerror=function(){ im.__valid=false; }; im.src='assets/ra_bproj_'+k+'.png?v=655'; BSPR[k]=im; });
+window.__bossProjSpr=BSPR;
 var ARCH={
   royal :{n:'근접 강타',   mode:'melee', range:1.3, hs:2.0, dmg:220, splash:0,   sig:'wave',   sigT:14, sigR:2.2},
-  frost :{n:'원거리 냉기탄', mode:'ranged',range:3.6, hs:2.1, dmg:150, splash:0.7, sig:'volley', sigT:13, sigR:2.0, slow:1.4, elem:'#b4ebff'},
+  frost :{n:'원거리 냉기탄', mode:'ranged',range:3.6, hs:2.1, dmg:150, splash:0.7, sig:'volley', sigT:13, sigR:2.0, slow:1.4, elem:'#b4ebff', spr:'frost'},
   lava  :{n:'지면 강타',   mode:'aoe',   range:1.7, hs:2.6, dmg:240, splash:1.7, sig:'wave',   sigT:15, sigR:2.8, elem:'#ff9d3c'},
-  waste :{n:'곡사 사격',   mode:'ranged',range:4.0, hs:2.4, dmg:170, splash:1.2, sig:'volley', sigT:14, sigR:2.0, slow:0.8, elem:'#e8cf9a'},
+  waste :{n:'곡사 사격',   mode:'ranged',range:4.0, hs:2.4, dmg:170, splash:1.2, sig:'volley', sigT:14, sigR:2.0, slow:0.8, elem:'#e8cf9a', spr:'sand'},
   abyss :{n:'독성 노바',   mode:'aoe',   range:2.2, hs:3.0, dmg:200, splash:2.2, sig:'nova',   sigT:13, sigR:2.6, rot:2.5, elem:'#9be07a'},
-  sky   :{n:'연쇄 번개',   mode:'ranged',range:3.8, hs:1.9, dmg:130, splash:1.0, sig:'volley', sigT:12, sigR:2.0, stun:0.35, elem:'#cfe9ff'},
+  sky   :{n:'연쇄 번개',   mode:'ranged',range:3.8, hs:1.9, dmg:130, splash:1.0, sig:'volley', sigT:12, sigR:2.0, stun:0.35, elem:'#cfe9ff', spr:'bolt'},
   tomb  :{n:'해골 소환',   mode:'melee', range:1.4, hs:2.3, dmg:210, splash:1.0, sig:'summon', sigT:16, sigR:0},
-  dusk  :{n:'시간 파동',   mode:'ranged',range:3.2, hs:2.0, dmg:165, splash:1.4, sig:'nova',   sigT:14, sigR:2.4, slow:1.6, elem:'#c9a6ff'},
-  divine:{n:'성광 심판',   mode:'aoe',   range:2.6, hs:2.8, dmg:200, splash:2.4, sig:'wave',   sigT:15, sigR:3.0, slow:0.9, elem:'#ffe9a8'}
+  dusk  :{n:'시간 파동',   mode:'ranged',range:3.2, hs:2.0, dmg:165, splash:1.4, sig:'nova',   sigT:14, sigR:2.4, slow:1.6, elem:'#c9a6ff', spr:'time'},
+  divine:{n:'성광 심판',   mode:'aoe',   range:2.6, hs:2.8, dmg:200, splash:2.4, sig:'wave',   sigT:15, sigR:3.0, slow:0.9, elem:'#ffe9a8', spr:'holy'}
 };
 function archKey(){ try{ return (window.__mapTheme&&window.__mapTheme.key())||'royal'; }catch(e){ return 'royal'; } }
 function curArch(){ return ARCH[archKey()]||ARCH.royal; }
 window.__bossArch=ARCH;
-window.__bossDbg={frames:0,err:'',atk:0,arch:null,applied:0,sig:0,land:0,acc:0};
+window.__bossDbg={frames:0,err:'',atk:0,arch:null,applied:0,sig:0,land:0,acc:0,spr:0};
 window.__bossArchInfo=function(){ var b=S&&S.boss; if(!b||b.dead) return null; var a=b.__arch||curArch(); return {key:archKey(),name:a.n,mode:a.mode,range:a.range,hs:a.hs,dmg:b.c&&b.c.dmg,sig:a.sig,sigAcc:+(b.sigAcc||0).toFixed(2)}; };
 
 function nearestBlue(u){ var best=null,bd=1e9,i,e,d;
@@ -40,9 +43,10 @@ function hitArea(u,x,y,rad,dmg,opt){ opt=opt||{}; var n=0,i,e,d;
   return n; }
 
 function mkProj(u,tg,dmg,a,splashOverride){
+  if(a&&a.spr) window.__bossDbg.spr++;
   return {kind:'cannon',team:'red',x:u.x,y:u.y-0.35,tx:tg.x,ty:tg.y,target:tg,
     spd:a.mode==='ranged'?6.4:7.2,dmg:Math.round(dmg),source:u,
-    splash:(splashOverride!=null?splashOverride:a.splash)||0,hitsAir:true};
+    splash:(splashOverride!=null?splashOverride:a.splash)||0,hitsAir:true,spr:a.spr||null};
 }
 /* 원거리/광역 기본 공격 */
 window.__bossAtk=function(u,tg,dmg){
