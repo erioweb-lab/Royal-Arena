@@ -10,7 +10,7 @@ var ARCH={
   frost :{n:'원거리 냉기탄', mode:'ranged',range:3.6, hs:2.1, dmg:177, splash:0.7, sig:'volley', sigT:13, sigR:2.0, slow:1.4, elem:'#b4ebff', spr:'frost'},
   lava  :{n:'지면 강타',   mode:'aoe',   range:1.7, hs:2.6, dmg:172, splash:1.7, sig:'wave',   sigT:15, sigR:2.8, elem:'#ff9d3c'},
   waste :{n:'곡사 사격',   mode:'ranged',range:4.0, hs:2.4, dmg:204, splash:1.2, sig:'volley', sigT:14, sigR:2.0, slow:0.8, elem:'#e8cf9a', spr:'sand'},
-  abyss :{n:'독성 노바',   mode:'aoe',   range:2.2, hs:3.0, dmg:197, splash:2.2, sig:'nova',   sigT:13, sigR:2.6, rot:2.5, elem:'#9be07a'},
+  abyss :{n:'독성 노바',   mode:'aoe',   range:2.2, hs:3.0, dmg:173, splash:2.2, sig:'nova',   sigT:13, sigR:2.6, rot:2.5, elem:'#9be07a'},
   sky   :{n:'연쇄 번개',   mode:'ranged',range:3.8, hs:1.9, dmg:160, splash:1.0, sig:'volley', sigT:12, sigR:2.0, stun:0.35, elem:'#cfe9ff', spr:'bolt'},
   tomb  :{n:'해골 소환',   mode:'melee', range:1.4, hs:2.3, dmg:229, splash:1.0, sig:'summon', sigT:16, sigR:0},
   dusk  :{n:'시간 파동',   mode:'ranged',range:3.2, hs:2.0, dmg:170, splash:1.4, sig:'nova',   sigT:14, sigR:2.4, slow:1.6, elem:'#c9a6ff', spr:'time'},
