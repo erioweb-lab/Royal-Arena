@@ -54,7 +54,7 @@ function updateUnit(u,dt){
   if(d<=u.c.range+(u.target.r||((u.target.c&&u.target.c.r)||0.5))){
     u.cd-=dt*((u._hasteT>0)?2:1); if(u._hasteT)u._hasteT-=dt;
     if(u.cd<=0){ u.cd=u.c.hs; u.swing=(u.c.range>1.6?0.3:0.45); u._swd=u.swing;
-      hitTarget(u,u.target,(u.c.firstx3&&!u._fx3)?u.c.dmg*3:(u.charging?u.c.dmg*2:u.c.dmg)); if(u.c.firstx3)u._fx3=1; if(u.c.rot&&u.target&&!u.target.dead&&!u.target.isTower){ u.target.rotT=2; if(Math.random()<0.5) addParts(u.target.x,u.target.y-0.3,2,'#c8a03c',1.5,0.4,-30); }
+      var __bd654=(u.c.firstx3&&!u._fx3)?u.c.dmg*3:(u.charging?u.c.dmg*2:u.c.dmg); if(u.key==='boss'&&window.__bossAtk){ window.__bossAtk(u,u.target,__bd654); } else hitTarget(u,u.target,__bd654); if(u.c.firstx3)u._fx3=1;   /* v654: 보스 공격 형태 분기 */ if(u.c.rot&&u.target&&!u.target.dead&&!u.target.isTower){ u.target.rotT=2; if(Math.random()<0.5) addParts(u.target.x,u.target.y-0.3,2,'#c8a03c',1.5,0.4,-30); }
       u.chargeT=0; u.charging=false; }
   } else {
     if(u.c.charge){ u.chargeT+=dt; u.charging=u.chargeT>1.1;
