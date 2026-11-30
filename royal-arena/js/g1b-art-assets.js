@@ -512,6 +512,7 @@ function update(dt){
     fx.push({x:S.boss.x,y:S.boss.y,t:0,dur:0.9,kind:'ring',col:'rgba(247,197,49,.95)'});
     S.boss=null; const kb=document.getElementById('ks-btn'); if(kb) kb.classList.add('hidden'); }
   for(const u of units) if(!u.dead){ try{ updateUnit(u,dt); }catch(err){ u.target=null; } }
+  var __pre=units.map(function(q){ return {u:q,x:q.x,y:q.y}; });   /* v668: 분리 루프 총 변위 상한용 스냅샷 */
   for(let i=0;i<units.length;i++)for(let j=i+1;j<units.length;j++){
     const a=units[i],b=units[j];
     if(a.c.flying!==b.c.flying) continue;
@@ -523,6 +524,10 @@ function update(dt){
       else if(bF){ var __q2=Math.min(0.02,push*0.35); a.x=clamp(a.x-ux*__q2,0.6,COLS-0.6); if(a.c.flying) a.y=clamp(a.y-uy*__q2,0.6,ROWS-0.6); }
       else { var __uq=Math.min(0.035,push); a.x=clamp(a.x-ux*__uq,0.6,COLS-0.6); b.x=clamp(b.x+ux*__uq,0.6,COLS-0.6);
         if(a.c.flying){ a.y=clamp(a.y-uy*__uq,0.6,ROWS-0.6); b.y=clamp(b.y+uy*__uq,0.6,ROWS-0.6); } } }   /* v666: 유닛-유닛 분리도 프레임당 0.035 상한 — 밀집 스폰 시 한 프레임 0.39타일 튐 제거 */ }   /* v660: 요새 등 건물은 고정 — 움직이는 쪽만 밀어냄(건물 좌표 드리프트·유닛 순간이동 방지) */
+  for(var __pi=0;__pi<__pre.length;__pi++){ var __pp=__pre[__pi], __u2=__pp.u; if(__u2.dead) continue;
+    var __dx2=__u2.x-__pp.x, __dy2=__u2.y-__pp.y, __dl2=Math.sqrt(__dx2*__dx2+__dy2*__dy2);
+    if(__dl2>0.05){ var __sc=0.05/__dl2; __u2.x=__pp.x+__dx2*__sc; __u2.y=__pp.y+__dy2*__sc; } }
+  /* v668: 분리 루프가 여러 이웃과 동시에 겹칠 때 쌍별 상한(0.035×N)이 누적돼 한 프레임에 0.1타일 넘게 튀던 문제 → 총 변위를 0.05타일로 강제 */
   for(const u of units){ // 밀어내기 후 강 복귀 방지: 지상 유닛은 다리 밖 밴드 진입 시 X축으로만 재정렬
     if(u.c.flying||u.building) continue;
     if(u.y>RIVER_Y0-0.25&&u.y<RIVER_Y1+0.25){
