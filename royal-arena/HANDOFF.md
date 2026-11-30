@@ -969,6 +969,12 @@
 - **결과화면**: CSS 캐스케이드 충돌로 패딩 지정이 무시됨 → `window.__fixResultH()` 인라인 `setProperty(...,'important')`로 강제. 400ms 폴링 + showResult 래핑.
 - 실측: 최대 프레임 변위 0.386→0.0526, 카드 하단 여백 34→76px.
 
+### v669~v672 (2026-12-01) 결과 화면 상하 여백 대칭
+- **핵심 교훈**: `#overlay-result`에는 `.r-box` 말고 `.fw-layer`(파티클) 형제가 있다 → flex 중앙정렬·패딩 배분 모두 그쪽에 끌려간다. **절대배치가 유일한 해법**.
+- 최종: `.r-box{position:absolute;left:50%;transform:translateX(-50%)}` + `top=(H-h)/2`, 높이는 2회 실측(scrollHeight→rect.height) 재중앙.
+- 가시 하단 = `min(visualViewport.offsetTop+height, innerHeight)` — 삼성 인터넷에서 innerHeight가 툴바 제외값이라 30px 치우침이 상쇄된다.
+- 검증: 상하 여백 차 0~1px(360×780·390×844·412×915), 최소 뷰포트만 5px.
+
 ## ⚠️ 필수 등록 — 전술연구소 스킬 15종 (v628 구성 확정, 새 세션에서도 절대 누락 금지)
 다음 세션은 아래 15종을 **기준 구성으로 필수 유지**한다(3계열×5티어, 열당 5개, id 고정 — 폐기·재배치 시 기존 유저 저장값 정합성 깨짐).
 | 티어 | ⚔️ 공격 | 🛡️ 방어 | 🧪 마법 |

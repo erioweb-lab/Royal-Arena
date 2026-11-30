@@ -500,3 +500,28 @@
 - 수정: **JS 인라인 강제**(`el.style.setProperty(...,'important')`) — visualViewport 기준 `height/top` + `padding-bottom 76px` + `.r-box` max-height. `showResult` 래핑 + 400ms 폴링 + resize/scroll 리스너.
 - 실측: 카드 하단 여백 **34px → 76px**, 버튼 하단 748(카드 안쪽). 게이트 ALL_OK, pageerror 0.
 - **주의**: 헤드리스에는 브라우저 툴바가 없어 삼성 인터넷 실제 거동은 실기기 확인 필요. 인라인 강제 방식은 CSS 우선순위와 무관하게 적용된다.
+
+## v669~v672 (2026-12-01) — 결과 화면 마지막 화면 잘림: 원인 3단 추적 후 절대배치 중앙정렬
+사용자 보고: 승리 화면이 3번 바뀌고 **마지막 화면**에서 잘림. 상단 여유는 있는데 하단으로 약 30px 치우침. 삼성 인터넷·주소창 숨김 꺼짐·하단 툴바 있음.
+
+### 원인 추적 (3단)
+1. **v669 flex 중앙정렬 실패** — `justify-content:center`를 걸었는데 카드가 하단에 붙었다(측정: top 125 / bot 0). 오버레이 안에 `.r-box` 외 형제 요소(`.fw-layer` 파티클 레이어)가 있어 flex가 그쪽까지 포함해 정렬됐다.
+2. **v670 패딩 수치 배분 실패** — `padding-top/bottom=pad`로 동일 지정했는데 bottom만 깎였다(top 97 / bot 28). 같은 원인(형제 요소가 아래 공간 점유).
+3. **원인 확정**: `.r-box`는 오버레이의 유일한 흐름 자식이 아니므로 **어떤 flex/패딩 방식도 형제 영향에서 자유롭지 않다**.
+
+### 최종 방식(v671→v672)
+- 오버레이 `display:block` 고정, `.r-box`를 **`position:absolute` + `left:50%` + `translateX(-50%)`**로 흐름에서 완전 분리.
+- `visualViewport.offsetTop/height`와 `window.innerHeight` 중 **작은 값**을 실제 가시 하단으로 사용(삼성 인터넷에서 innerHeight가 툴바를 제외하므로 30px 치우침 상쇄).
+- 카드 높이를 **2회 실측**(`scrollHeight` → 1차 배치 → `getBoundingClientRect().height` → 2차 재중앙)해 `top = (H - h)/2`로 상하 여백을 수치로 동일하게 배분.
+- `showResult` 래핑(0/60/200/600/1200/2400ms), 350ms 폴링, resize·orientationchange·scroll, 오버레이 내부 클릭(탭 전환으로 화면이 3번 바뀌는 케이스)에 재계산.
+
+### 검증 (SYM)
+| 뷰포트 | 상단 여백 | 하단 여백 | 차 |
+|---|---|---|---|
+| 360×780 (삼성 근사) | 62 | 63 | **1** |
+| 390×844 | 68 | 67 | **1** |
+| 412×915 | 73 | 73 | **0** |
+| 360×640 (최소) | 44 | 39 | 5 (카드 최소높이 200px 하한 도달) |
+
+게이트 ALL_OK, pageerror 0.
+- **한계**: 헤드리스에는 툴바가 없어 `innerHeight` 보정이 실기기에서만 발동한다. 실기기 확인 필요.
