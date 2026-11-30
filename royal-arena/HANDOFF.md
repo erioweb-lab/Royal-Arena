@@ -941,6 +941,12 @@
 - 카메라: `setMode('overview')`가 `autoResume=2` 예약, update에서 manual·overview 모두 auto 복귀. 탭=전체보기.
 - 게이트: `scripts/camera_check.cjs` 탭 단언을 'overview'로 갱신(구 단언은 'manual').
 
+### v663 (2026-12-01) 결과 화면 하단 잘림
+- 원인: `env(safe-area-inset-bottom)`은 **브라우저 하단 툴바를 반영하지 않음**. 카드가 뷰포트 바닥에 붙어 테두리 잘림.
+- 수정: `padding-bottom: calc(max(env(safe-area-inset-bottom),30px) + 34px)`, 카드 `max-height: 100dvh - top - max(bottom,30px) - 78px`.
+- 검증: 4개 해상도에서 카드 하단 여백 34px 확보.
+- 보스 아트: 탄환 5종 + boom 스프라이트 적용 확인, 예고 링은 의도적 벡터.
+
 ## ⚠️ 필수 등록 — 전술연구소 스킬 15종 (v628 구성 확정, 새 세션에서도 절대 누락 금지)
 다음 세션은 아래 15종을 **기준 구성으로 필수 유지**한다(3계열×5티어, 열당 5개, id 고정 — 폐기·재배치 시 기존 유저 저장값 정합성 깨짐).
 | 티어 | ⚔️ 공격 | 🛡️ 방어 | 🧪 마법 |
