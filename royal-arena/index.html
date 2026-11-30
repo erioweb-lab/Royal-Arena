@@ -1126,6 +1126,10 @@ html body #overlay-result #btn-home{flex:1 1 0%!important;width:auto!important;m
 html body #overlay-result .r-box{max-height:calc(100dvh - env(safe-area-inset-top,0px) - max(env(safe-area-inset-bottom,0px),30px) - 78px)!important;margin:0 auto 10px!important;padding-bottom:16px!important}
 #overlay-result #r-actions{position:sticky;bottom:0;padding-bottom:2px!important}
 @media (max-height:680px){ html body #overlay-result .r-box{max-height:calc(100dvh - 96px)!important} }
+</style><style>/* v666: 결과 화면 하단 잘림 — position:fixed;inset:0 은 레이아웃 뷰포트(브라우저 툴바 포함) 기준이라 카드가 툴바 밑으로 들어간다 */
+#overlay-result{height:var(--vvh,100dvh)!important;bottom:auto!important;top:var(--vvt,0px)!important;align-items:flex-start!important;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 26px!important;box-sizing:border-box!important}
+html body #overlay-result .r-box{max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 46px)!important;margin:0 auto!important;overflow-y:auto!important}
+@media (max-height:680px){ html body #overlay-result .r-box{max-height:calc(var(--vvh,100dvh) - 40px)!important} }
 </style></head>
 <body>
 
@@ -1261,7 +1265,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v665</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v667</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -2731,6 +2735,12 @@ html body #overlay-skill #sk-grid{flex-wrap:wrap!important}
 html body #overlay-skill .sk-col,html body #overlay-skill .tk-col{flex:1 1 44%!important;min-width:150px!important}
 html body #overlay-skill .sk-foot button{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;padding:6px 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 </style>
-<script src="js/g13-map-themes.js?v=653"></script><script src="js/g14-boss-attacks.js?v=658"></script><script src="js/g15-map-terrain.js?v=665"></script>
-</body>
+<script src="js/g13-map-themes.js?v=653"></script><script src="js/g14-boss-attacks.js?v=658"></script><script src="js/g15-map-terrain.js?v=667"></script>
+<script>/* v666: 실 가시 영역(visualViewport)으로 오버레이 높이 고정 — 브라우저 하단 툴바 대응 */
+(function(){function vv(){try{var v=window.visualViewport;var h=v?v.height:window.innerHeight;var t=v?v.offsetTop:0;
+document.documentElement.style.setProperty('--vvh',Math.round(h)+'px');document.documentElement.style.setProperty('--vvt',Math.round(t)+'px');}catch(e){}}
+vv();window.addEventListener('resize',vv);window.addEventListener('orientationchange',function(){setTimeout(vv,120);});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',vv);window.visualViewport.addEventListener('scroll',vv);}
+window.__vvh=vv;setInterval(vv,1200);})();
+</script></body>
 </html>

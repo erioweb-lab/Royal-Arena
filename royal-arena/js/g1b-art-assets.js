@@ -519,10 +519,10 @@ function update(dt){
     if(dd<min){ const push=(min-dd)*0.5, ux=dx/dd, uy=dy/dd;
       const aF=!!(a.building||a.c.kind==='building'), bF=!!(b.building||b.c.kind==='building');
       if(aF&&bF) continue;   /* v660: 건물끼리는 서로 밀지 않음 */
-      if(aF){ var __q=Math.min(0.1,push*2); b.x=clamp(b.x+ux*__q,0.6,COLS-0.6); if(b.c.flying) b.y=clamp(b.y+uy*__q,0.6,ROWS-0.6); }
-      else if(bF){ var __q2=Math.min(0.1,push*2); a.x=clamp(a.x-ux*__q2,0.6,COLS-0.6); if(a.c.flying) a.y=clamp(a.y-uy*__q2,0.6,ROWS-0.6); }
-      else { a.x=clamp(a.x-ux*push,0.6,COLS-0.6); b.x=clamp(b.x+ux*push,0.6,COLS-0.6);
-        if(a.c.flying){ a.y=clamp(a.y-uy*push,0.6,ROWS-0.6); b.y=clamp(b.y+uy*push,0.6,ROWS-0.6); } } } }   /* v660: 요새 등 건물은 고정 — 움직이는 쪽만 밀어냄(건물 좌표 드리프트·유닛 순간이동 방지) */
+      if(aF){ var __q=Math.min(0.02,push*0.35); b.x=clamp(b.x+ux*__q,0.6,COLS-0.6); if(b.c.flying) b.y=clamp(b.y+uy*__q,0.6,ROWS-0.6); }
+      else if(bF){ var __q2=Math.min(0.02,push*0.35); a.x=clamp(a.x-ux*__q2,0.6,COLS-0.6); if(a.c.flying) a.y=clamp(a.y-uy*__q2,0.6,ROWS-0.6); }
+      else { var __uq=Math.min(0.035,push); a.x=clamp(a.x-ux*__uq,0.6,COLS-0.6); b.x=clamp(b.x+ux*__uq,0.6,COLS-0.6);
+        if(a.c.flying){ a.y=clamp(a.y-uy*__uq,0.6,ROWS-0.6); b.y=clamp(b.y+uy*__uq,0.6,ROWS-0.6); } } }   /* v666: 유닛-유닛 분리도 프레임당 0.035 상한 — 밀집 스폰 시 한 프레임 0.39타일 튐 제거 */ }   /* v660: 요새 등 건물은 고정 — 움직이는 쪽만 밀어냄(건물 좌표 드리프트·유닛 순간이동 방지) */
   for(const u of units){ // 밀어내기 후 강 복귀 방지: 지상 유닛은 다리 밖 밴드 진입 시 X축으로만 재정렬
     if(u.c.flying||u.building) continue;
     if(u.y>RIVER_Y0-0.25&&u.y<RIVER_Y1+0.25){
