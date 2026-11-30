@@ -891,6 +891,13 @@
 - 진단법: `getComputedStyle(chip).pointerEvents` + `document.elementFromPoint(칩 중앙)` — 부모가 반환되면 칩이 히트테스트에서 빠진 것.
 - 회귀: `/tmp/opencode/t652.py`(칩 탭→S.theme 변경→시작 클릭→전투 진입).
 
+### v653 (2026-11-30) 맵 테마 차별화 (js/g13-map-themes.js)
+- 단일 청크 `g13-map-themes.js`(index.html 최하단 로드, sw SHELL 등록). 구성: THEMES 3종 추가 → GT_IM 3종 지면 → startMatch 래퍼(다리 패턴) → drawStatic 래퍼(소품·강 연출) → drawTower 래퍼(바닥광) → #ra-amb 파티클 → 테마 존 스케줄러.
+- **주의 1**: `g9-wide.js`가 startMatch 내부에서 BRIDGES를 재설정한다 → 래퍼는 **원본 호출 뒤** 브리지 적용 + drawStatic 재도색.
+- **주의 2**: 신규 테마는 g13 로드 시점에야 THEMES에 등록되므로, 부팅 코드가 이미 자매 테마로 강등한 상태다 → g13에서 `ra_theme_v1` 재적용 필요.
+- 존은 기존 ZK 종류 재사용(신규 메커니즘 0). 로얄 클래식은 테마 존 없음(설계).
+- 보류: B2 타워 배치·B3 장애물.
+
 ## ⚠️ 필수 등록 — 전술연구소 스킬 15종 (v628 구성 확정, 새 세션에서도 절대 누락 금지)
 다음 세션은 아래 15종을 **기준 구성으로 필수 유지**한다(3계열×5티어, 열당 5개, id 고정 — 폐기·재배치 시 기존 유저 저장값 정합성 깨짐).
 | 티어 | ⚔️ 공격 | 🛡️ 방어 | 🧪 마법 |
