@@ -97,10 +97,10 @@ function updateProjs(dt){
     const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy), step=p.spd*dt;
     if(d<=step+0.05){ p.done=true;
       impactProj(p,tgt);
-      if(tgt&&!tgt.dead) dealDamage(tgt,p.dmg,p.team,false,p.source);
+      if(tgt&&!tgt.dead){ if(p.source&&p.source.key==='boss'&&window.__bossBd) window.__bossBd(tgt,p.dmg,p.source,null); else dealDamage(tgt,p.dmg,p.team,false,p.source); }   /* v656: 보스 탄 피해 계측 */
       if(p.splash){ fx.push({x:p.tx,y:p.ty,t:0,dur:0.3,kind:'ring',col:'#ffb14d'});
         for(const s2 of units){ if(s2.dead||s2.team===p.team||s2===tgt||(s2.flying&&!p.hitsAir)) continue;   /* v405: 탄환 스플래시 비행 필터 */
-          if(Math.hypot(s2.x-p.tx,s2.y-p.ty)<=p.splash) dealDamage(s2,Math.round(p.dmg*0.7),p.team,false,p.source); }
+          if(Math.hypot(s2.x-p.tx,s2.y-p.ty)<=p.splash){ if(p.source&&p.source.key==='boss'&&window.__bossBd) window.__bossBd(s2,Math.round(p.dmg*0.7),p.source,null); else dealDamage(s2,Math.round(p.dmg*0.7),p.team,false,p.source); } }
       if(p.slow){ for(const s2 of units){ if(s2.dead||s2.team===p.team||(s2.flying&&!p.hitsAir)) continue;   /* v405: 둔화 전파도 대공 여부 준수 */
         if(Math.hypot(s2.x-p.tx,s2.y-p.ty)<=p.splash){ s2.slowT=p.slow; floats.push({dx:(Math.random()*10-5),dy:0,x:s2.x,y:s2.y-1.2,txt:'❄ 둔화',t:0.7,col:'#7fe6ff',big:false}); } }
         if(tgt&&!tgt.dead&&Math.random()<0.25){ tgt.frozenT=1.2; fx.push({x:tgt.x,y:tgt.y,t:0,dur:0.5,kind:'ring',col:'rgba(180,235,255,.9)'}); addParts(tgt.x,tgt.y,5,'#b4ebff',2.0,0.4,-40); }   /* v138: 빙결 확정 부여(직격 25%) */ } } }
