@@ -28,7 +28,7 @@
     try{ fn(JSON.parse(key)); }catch(e){}
     return ()=>listeners.delete(entry);
   }
-  const state={mode:'auto',intensity:'normal',mapOpen:false,targetX:W/2,targetY:H/2,targetZ:1,
+  const state={autoResume:0,mode:'auto',intensity:'normal',mapOpen:false,targetX:W/2,targetY:H/2,targetZ:1,
     time:0,focus:null,pending:null,quietUntil:0,hits:new Map(),lastStamp:null,mapStamp:-Infinity,
     cam:null,active:false,manualZ:1.6,points:new Map(),gesture:null,suppressed:false,manualIdle:0};   // v535: manualIdle — 수동관전 무조작 경과(3초 후 자동 복귀)
   const profile=()=>profiles[state.intensity];
@@ -94,7 +94,7 @@
     if(state.mode!=='manual') setMode('manual');
     const c=camera(); c.z=bound(c.z*factor,1,3);
     const p=limits(c.z,c.x,c.y); c.x=p.x; c.y=p.y;
-    state.manualZ=c.z; aim(c.x,c.y,c.z);
+    state.manualZ=c.z; state.autoResume=0; aim(c.x,c.y,c.z);
     return snapshot();
   }
   function jumpTo(nx,ny){
@@ -264,7 +264,8 @@
     state.active=true;
     if(raw>0.5||gap>1||gap<0){ clearFocus(); cancelInput(); state.hits.clear(); dt=0; }
     else dt=Math.min(raw,0.05);
-    state.time+=dt; S._now=(finite(S._now)?S._now:0)+dt;
+    state.time+=dt;
+    if(state.autoResume>0){ state.autoResume-=dt; if(state.autoResume<=0){ state.autoResume=0; if(state.mode==='manual') setMode('auto'); } }   /* v660: 자동→수동 터치 후 2초 뒤 자동 복귀 */ S._now=(finite(S._now)?S._now:0)+dt;
     if(state.mode==='manual'&&state.active){ if(state.points.size) state.manualIdle=0; else{ state.manualIdle+=dt; if(state.manualIdle>=3) setMode('auto'); } }   // v535: 수동관전 3초 무조작 시 자동관전 복귀(사용자 지시)
     if(S.focusGap>0) S.focusGap=Math.max(0,S.focusGap-dt);
     if(S.spellQuiet>0) S.spellQuiet=Math.max(0,S.spellQuiet-dt);
@@ -328,7 +329,7 @@
     }
     if(Math.hypot(p.x-p.startX,p.y-p.startY)>8) p.moved=true;
     if(p.moved){
-      state.suppressed=true; cancelCardDrag(); if(state.mode!=='manual') setMode('manual');
+      state.suppressed=true; cancelCardDrag(); state.autoResume=0; if(state.mode!=='manual') setMode('manual');
       const r=canvas.getBoundingClientRect(),c=camera();
       const q=limits(c.z,c.x-dx*VW/Math.max(1,r.width)/c.z,c.y-dy*VH/Math.max(1,r.height)/c.z);
       c.x=q.x; c.y=q.y; aim(c.x,c.y,c.z); e.preventDefault();
@@ -343,8 +344,8 @@
     if(!cancelled&&!p.moved&&state.points.size===1&&!(typeof P!=='undefined'&&P&&P.sel!=null)){
       if(camera().z>1.05){ var __tw2=clientToWorld({clientX:e.clientX,clientY:e.clientY});
         if(__tw2&&__tw2.y<ROWS*0.5){ setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 상대 진영 터치 — 줌 해제',1500); }catch(__e){} }   /* v647: 줌 상태에서 상대(적) 진영 터치 → 줌 해제(전체 보기) */
-        else if(state.mode==='manual'){ const c=camera(); c.z=1; const q=limits(1,c.x,c.y); c.x=q.x; c.y=q.y; aim(c.x,c.y,1); } }   /* v598: 그 외 탭 → 즉시 1.0 */
-      else if(state.mode==='auto'&&state.focus){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('manual'); const c=camera(); c.z=1; const q=limits(1,c.x,c.y); c.x=q.x; c.y=q.y; aim(c.x,c.y,1); }   /* v598: 추적 탭 → 수동 전환+즉시 1.0 */
+        else if(state.mode==='manual'){ const c=camera(); c.z=1; const q=limits(1,c.x,c.y); c.x=q.x; c.y=q.y; aim(c.x,c.y,1); state.autoResume=2; }   /* v660: 수동 중 탭도 1.0+2초 뒤 자동 복귀 */ }   /* v598: 그 외 탭 → 즉시 1.0 */
+      else if(state.mode==='auto'){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('manual'); const c=camera(); c.z=1; const q=limits(1,c.x,c.y); c.x=q.x; c.y=q.y; aim(c.x,c.y,1); state.autoResume=2; }   /* v660: 자동 중 화면 터치 → 수동 전환+배율 1.0, 2초 뒤 자동 복귀 → 수동 전환+즉시 1.0 */
     }
     state.points.delete(e.pointerId);
     try{ if(canvas.hasPointerCapture&&canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); }catch(err){}
@@ -362,7 +363,8 @@
     state.suppressed=state.points.size>0; cancelCardDrag();
     anchorZoom(Math.exp(bound(-e.deltaY*unit*0.0015,-0.5,0.5)),anchor,e); e.preventDefault();
   }
-  window.RACamera=Object.freeze({setMode,zoomBy,setIntensity,toggleMap,jumpTo,snapshot,reset,update,subscribe,
+  window.__camState=state; window.__camCanvas=canvas;   /* v660: 검증용 상태 노출 */
+window.RACamera=Object.freeze({setMode,zoomBy,setIntensity,toggleMap,jumpTo,snapshot,reset,update,subscribe,
     // 엔진 전용 어댑터. UI는 위 공개 메서드 + snapshot만 사용한다.
     _onDamage:onDamage,_focus:legacyFocus,_bossDefeated:bossDefeated,_matchEnd:matchEnd,_resize:resize,
     _clientToWorld:clientToWorld,_pointerDown:pointerDown,_pointerMove:pointerMove,_pointerUp:pointerUp,

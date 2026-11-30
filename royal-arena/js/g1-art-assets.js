@@ -641,7 +641,7 @@ function moveUnit(u,dt){
   if(!u.c.flying&&u.y>RIVER_Y0-1.2&&u.y<RIVER_Y1+1.2){
     u._stk=(u._stk||0)+dt; if(u._lx===undefined) u._lx=u.x;
     if(Math.abs(u.x-u._lx)>0.15){ u._stk=0; u._lx=u.x; }
-    else if(u._stk>1.2){ const bb=Math.abs(u.x-BRIDGES[0])<Math.abs(u.x-BRIDGES[1])?BRIDGES[0]:BRIDGES[1]; u.x+=(bb>u.x?1:-1)*0.3; u._stk=0; }
+    else if(u._stk>1.2){ const bb=Math.abs(u.x-BRIDGES[0])<Math.abs(u.x-BRIDGES[1])?BRIDGES[0]:BRIDGES[1]; u.x+=(bb>u.x?1:-1)*0.12; u._stk=0.6; }   /* v660: 정체 탈출 넛지 0.3→0.12(순간이동 완화) */
   } else { u._stk=0; u._lx=undefined; }
 }
 
@@ -790,7 +790,7 @@ function updateUnit(u,dt){
   if(!u.target||u.target.dead) u.target=acquire(u);
   if(!u.target) return;
   if(u.target.isTower&&u.c.targets!=='buildings'){ // 타워 행군 중 근접 적 우회 전환
-    const near=nearestUnitInRange(u,3.5); if(near) u.target=near;
+    const near=nearestUnitInRange(u,3.5); if(near&&(!u._tgtAt||performance.now()-u._tgtAt>900)){ u.target=near; u._tgtAt=performance.now(); }   /* v660: 타겟 전환 0.9초 쿨다운 — 매 프레임 재선택으로 위치·타겟이 튀는 현상 방지 */
   }
   const d=dist(u,u.target);
   if(d<=u.c.range+(u.target.r||((u.target.c&&u.target.c.r)||0.5))){
@@ -1208,13 +1208,17 @@ function update(dt){
     if(a.c.flying!==b.c.flying) continue;
     const dx=b.x-a.x, dy=b.y-a.y, dd=Math.hypot(dx,dy)||0.01, min=(a.c.r+b.c.r)*0.92;
     if(dd<min){ const push=(min-dd)*0.5, ux=dx/dd, uy=dy/dd;
-      a.x=clamp(a.x-ux*push,0.6,COLS-0.6); b.x=clamp(b.x+ux*push,0.6,COLS-0.6);
-      if(a.c.flying){ a.y=clamp(a.y-uy*push,0.6,ROWS-0.6); b.y=clamp(b.y+uy*push,0.6,ROWS-0.6); } } }
+      const aF=!!(a.building||a.c.kind==='building'), bF=!!(b.building||b.c.kind==='building');
+      if(aF&&bF) continue;   /* v660: 건물끼리는 서로 밀지 않음 */
+      if(aF){ var __q=Math.min(0.1,push*2); b.x=clamp(b.x+ux*__q,0.6,COLS-0.6); if(b.c.flying) b.y=clamp(b.y+uy*__q,0.6,ROWS-0.6); }
+      else if(bF){ var __q2=Math.min(0.1,push*2); a.x=clamp(a.x-ux*__q2,0.6,COLS-0.6); if(a.c.flying) a.y=clamp(a.y-uy*__q2,0.6,ROWS-0.6); }
+      else { a.x=clamp(a.x-ux*push,0.6,COLS-0.6); b.x=clamp(b.x+ux*push,0.6,COLS-0.6);
+        if(a.c.flying){ a.y=clamp(a.y-uy*push,0.6,ROWS-0.6); b.y=clamp(b.y+uy*push,0.6,ROWS-0.6); } } } }   /* v660: 요새 등 건물은 고정 — 움직이는 쪽만 밀어냄(건물 좌표 드리프트·유닛 순간이동 방지) */
   for(const u of units){ // 밀어내기 후 강 복귀 방지: 지상 유닛은 다리 밖 밴드 진입 시 X축으로만 재정렬
     if(u.c.flying||u.building) continue;
     if(u.y>RIVER_Y0-0.25&&u.y<RIVER_Y1+0.25){
       const bx=Math.abs(u.x-BRIDGES[0])<Math.abs(u.x-BRIDGES[1])?BRIDGES[0]:BRIDGES[1];
-      if(Math.abs(u.x-bx)>=0.75) u.y=u.y>=RIVER_MID?RIVER_Y1+0.25:RIVER_Y0-0.25; } }
+      if(Math.abs(u.x-bx)>=0.75){ var __ty=(u.y>=RIVER_MID)?(RIVER_Y1+0.3):(RIVER_Y0-0.3); u.y+=Math.sign(__ty-u.y)*Math.min(0.14,Math.abs(__ty-u.y)); } } }   /* v660: 강 밴드 스냅(최대 1.5타일=30타일/초 순간이동) → 프레임당 0.14타일 보정 */
   for(const t of towers) if(!t.dead) updateTower(t,dt);
   updateProjs(dt); updateFx(dt);
   units=units.filter(u=>!u.dead);
