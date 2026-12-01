@@ -69,5 +69,35 @@
       for(const t of towers){ if(t.team==='blue'&&!t.__rl){ t.__rl=1; t.maxHp=Math.round(t.maxHp*1.1); t.hp=Math.min(t.maxHp,Math.round(t.hp*1.1)); } }
     }catch(e){}
   },500);
+
+  /* v679: 바람 깃털 — 아군 유닛 이동속도 +6% (스폰 시 카드 사본에 반영) */
+  try{
+    var _sc=spawnCard;
+    spawnCard=function(key,team,x,y){
+      var n0=units.length, r=_sc.apply(this,arguments);
+      try{ if(team==='blue'&&has('relic_speed')){ for(var i=n0;i<units.length;i++){ var u=units[i];
+        if(u&&!u.isTower&&u.c){ u.c=Object.assign({},u.c,{spd:(u.c.spd||1)*1.06}); } } } }catch(e){}
+      return r;
+    };
+  }catch(e){}
+
+  /* v679: 기계공의 망치 — 수리 쿨 −2초 · 수리량 +15% */
+  try{
+    var _rp=repairTower;
+    repairTower=function(){
+      var before=null; try{ before=towers.map(function(t){ return t.hp; }); }catch(e){}
+      var ok=_rp.apply(this,arguments);
+      if(ok&&has('relic_repair')){
+        try{
+          S.repCd=Math.max(0,(S.repCd||5)-2);
+          var best=-1,bd=0; for(var i=0;i<towers.length;i++){ var t=towers[i]; if(t.team!=='blue'||t.dead) continue;
+            var d=t.hp-(before&&before[i]!=null?before[i]:t.hp); if(d>bd){ bd=d; best=i; } }
+          if(best>=0){ var tw=towers[best], ex=Math.min(tw.maxHp-tw.hp,Math.round(tw.maxHp*0.15));
+            if(ex>0){ tw.hp+=ex; floats.push({x:tw.x,y:tw.y-1.4,txt:'+'+ex,t:0.9,col:'#8fe6a8',big:false}); } }
+        }catch(e){}
+      }
+      return ok;
+    };
+  }catch(e){}
   try{ if(document.getElementById('relic-list')) renderRelicList(); }catch(e){}
 })();

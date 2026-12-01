@@ -1,0 +1,102 @@
+/* ================= v679: 전장 이벤트 3택1 + 덱 시너지 태그 =================
+   - 180초/120초에 하단 인라인 3택1(팝업 아님, 6초 자동 소멸, 게임 정지 없음)
+   - 덱 구성에서 같은 태그 3장 이상이면 세트 보너스 */
+(function(){
+'use strict';
+  function ST(){ try{ return (typeof S!=='undefined'&&S)||window.S||null; }catch(e){ return window.S||null; } }
+  function tagOf(key){
+    try{ var c=CARDS[key]; if(!c) return null;
+      if(c.kind==='spell') return 'spell';
+      if(c.kind==='building') return 'building';
+      return (c.range!==undefined&&c.range<=1.6)?'melee':(c.hp&&c.hp>900&&!(c.range>3))?'melee':'ranged';
+    }catch(e){ return null; }
+  }
+  /* ---------- 덱 시너지 ---------- */
+  window.__synOf=function(deck){
+    var n={melee:0,ranged:0,spell:0,building:0};
+    (deck||[]).forEach(function(k){ var t=tagOf(k); if(t) n[t]=(n[t]||0)+1; });
+    var on=[];
+    if(n.melee>=3) on.push('melee');
+    if(n.ranged>=3) on.push('ranged');
+    if(n.spell>=3) on.push('spell');
+    return {counts:n,on:on};
+  };
+  function applySyn(){
+    var s=ST(); if(!s) return;
+    var deck=null;
+    try{ deck=(typeof getActiveDeck==='function'?getActiveDeck():null)||DECK; }catch(e){ deck=null; }
+    s.__syn=window.__synOf(deck);
+    try{ if(s.__syn.on.length) banner('🧩 덱 시너지 — '+s.__syn.on.map(function(t){
+      return {melee:'근접 3 (받는 피해 −8%)',ranged:'원거리 3 (공격력 +6%)',spell:'주문 3 (주문 피해 +15%)'}[t]; }).join(' · '),2200); }catch(e){}
+  }
+  try{ var _sm=startMatch; startMatch=function(){ var r=_sm.apply(this,arguments); try{ applySyn(); }catch(e){} return r; }; }catch(e){}
+  try{
+    var _dd=dealDamage;
+    dealDamage=function(e,dmg,fromTeam,fromSpell,source){
+      try{
+        var s=ST();
+        if(s&&s.__syn&&s.__syn.on){
+          if(fromTeam==='blue'&&e&&e.team==='red'&&(!e.isTower)&&s.__syn.on.indexOf('ranged')>=0&&!fromSpell) dmg=Math.round(dmg*1.06);
+          if(fromTeam==='red'&&e&&e.team==='blue'&&s.__syn.on.indexOf('melee')>=0) dmg=Math.round(dmg*0.92);
+        }
+        if(s&&s.__evAtk&&source&&source.team==='blue'&&e&&e.team==='red'&&!e.isTower) dmg=Math.round(dmg*1.2);
+      }catch(_e){}
+      return _dd.call(this,e,dmg,fromTeam,fromSpell,source);
+    };
+  }catch(e){}
+  try{
+    var _sd=spellDmg;
+    spellDmg=function(d){ var r=_sd.apply(this,arguments); try{ var s=ST(); if(s&&s.__syn&&s.__syn.on.indexOf('spell')>=0) r=Math.round(r*1.15); }catch(e){} return r; };
+  }catch(e){}
+
+  /* ---------- 전장 이벤트 ---------- */
+  var OPS=[
+    {id:'atk',  label:'총공세', desc:'60초 아군 공격 +20%',  ic:'⚔'},
+    {id:'elx',  label:'엘릭서', desc:'즉시 엘릭서 +8',        ic:'💧'},
+    {id:'fix',  label:'보수',   desc:'아군 타워 완전 수리',    ic:'🔨'}
+  ];
+  var box=null, tHide=0;
+  function ensureBox(){
+    if(box&&document.body.contains(box)) return box;
+    box=document.createElement('div'); box.id='ev-choice';
+    box.style.cssText='position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:9500;display:none;justify-content:center;gap:8px;padding:0 10px;pointer-events:none;';
+    document.body.appendChild(box);
+    return box;
+  }
+  function hide(){ try{ if(box) box.style.display='none'; }catch(e){} }
+  function show(){
+    var b=ensureBox(); b.innerHTML='';
+    OPS.forEach(function(o,i){
+      var d=document.createElement('button');
+      d.style.cssText='pointer-events:auto;flex:1;max-width:150px;min-width:96px;background:linear-gradient(180deg,rgba(24,34,58,.97),rgba(10,16,30,.97));border:2px solid #ffd54f;border-radius:12px;color:#fff;padding:8px 6px;font-family:Jua,sans-serif;font-size:12px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.5);';
+      d.innerHTML='<div style="font-size:19px">'+o.ic+'</div><b style="color:#ffd54f">'+o.label+'</b><div style="opacity:.85;font-size:10.5px">'+o.desc+'</div>';
+      d.onclick=function(){ pick(o); };
+      b.appendChild(d);
+    });
+    b.style.display='flex';
+    tHide=performance.now()+6000;
+    try{ banner('⚡ 전장 이벤트 — 6초 안에 선택!',1600); sfx('crown'); }catch(e){}
+  }
+  function pick(o){
+    var s=ST(); if(!s) return;
+    try{
+      if(o.id==='atk'){ s.__evAtk=1; setTimeout(function(){ try{ s.__evAtk=0; }catch(e){} },60000); banner('⚔ 총공세 — 60초간 공격 +20%',1800); }
+      else if(o.id==='elx'){ if(typeof P!=='undefined'&&P) P.elixir=Math.min(ELX_MAX,P.elixir+8); banner('💧 엘릭서 +8',1500); }
+      else if(o.id==='fix'){ for(var i=0;i<towers.length;i++){ var t=towers[i]; if(t.team==='blue'&&!t.dead) t.hp=t.maxHp; } banner('🔨 아군 타워 완전 수리',1800); }
+      fx.push({x:COLS/2,y:ROWS/2,t:0,dur:0.6,kind:'ring',col:'rgba(255,213,79,.85)'});
+      sfx('cast');
+    }catch(e){}
+    hide();
+  }
+  var fired={};
+  setInterval(function(){
+    try{
+      var s=ST(); if(!s||s.scene!=='battle'||s.over){ hide(); return; }
+      if(s.t<=180&&!fired.e1){ fired.e1=1; show(); }
+      else if(s.t<=120&&!fired.e2){ fired.e2=1; show(); }
+      if(box&&box.style.display!=='none'&&tHide&&performance.now()>tHide) hide();
+      var hp=document.getElementById('ev-hud');
+    }catch(e){}
+  },400);
+  try{ var _rs=startMatch; startMatch=function(){ var r=_rs.apply(this,arguments); fired={}; hide(); return r; }; }catch(e){}
+})();
