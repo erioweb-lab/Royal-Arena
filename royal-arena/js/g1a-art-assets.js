@@ -357,7 +357,8 @@ const DECOC=[{x:1.9,y:12.6,k:'t1',s:1.05,rot:0.06,f:0},{x:16.1,y:19.3,k:'t1',s:1
   {x:8.9,y:14.5,k:'bs',s:0.50,rot:0,f:0},{x:5.2,y:14.3,k:'bs',s:0.45,rot:0,f:1},{x:12.8,y:17.7,k:'bs',s:0.45,rot:0,f:0}];
 const S={scene:'title', over:false, shown:false, winner:null, t:300, overtime:false, double:false,
          crowns:{blue:0,red:0}, kills:{blue:0,red:0}, endTimer:0, slow:0, muted:(function(){ try{ return localStorage.getItem('ra_muted')==='1'; }catch(e){ return false; } })(), shake:0, theme:(function(){ try{ var t=localStorage.getItem('ra_theme_v1'); return (t&&window.THEMES&&THEMES[t])?t:'classic'; }catch(e){ return 'classic'; } })(), pre:0};   /* v222: 테마 선택 기억 */
-const ELX_MAX=10;   /* v326: 엘릭서 맥스 상수화 — 확장 시 이 값 1곳만 변경(게이지·AI·만원 UX 전파) */
+const ELX_MAX=15;   /* v676: A안 — 상한 15(회복률 2.8 유지, 경기 총량 107 불변) */
+const HAND_N=5;      /* v676: 손패 4→5 */   /* v326: 엘릭서 맥스 상수화 — 확장 시 이 값 1곳만 변경(게이지·AI·만원 UX 전파) */
 const P={elixir:5, hand:[], queue:[], sel:null};        // 플레이어(파랑)
 const A={elixir:5, hand:[], queue:[], timer:2.0};       // AI(빨강)
 let units=[], towers=[], projs=[], fx=[], floats=[], parts=[];
@@ -511,11 +512,11 @@ function loadDeckSlot(n){ try{ if(typeof localStorage==='undefined') return null
 function activeSlot(){ try{ if(typeof localStorage==='undefined') return 0;
   return parseInt(localStorage.getItem('ra_deck_active')||'0',10)===1?1:0; }catch(e){ return 0; } }
 function getActiveDeck(){ if(typeof localStorage==='undefined') return null; return loadDeckSlot(activeSlot()); }
-function initDeck(p,rd){ if(!rd){ const q=shuffle([...(getActiveDeck()||DECK)]); p.hand=q.slice(0,4); p.queue=q.slice(4); return; }
+function initDeck(p,rd){ if(!rd){ const q=shuffle([...(getActiveDeck()||DECK)]); p.hand=q.slice(0,HAND_N); p.queue=q.slice(HAND_N); return; }
   var __df=0; try{ __df=parseInt(localStorage.getItem('ra_diff_v1')||'0',10)||0; }catch(e){}
   var __bias=1+0.35*__df, __pool=DECK.slice(), __q=[];
   while(__q.length<10&&__pool.length){   /* v414: 잔여 8리밋 수복 — 전투 랜덤 덱도 10장 */ var __bi=0,__bsc=-1; for(var __i=0;__i<__pool.length;__i++){ var __sc=Math.random()+CARDS[__pool[__i]].cost*0.09*__bias; if(__sc>__bsc){__bsc=__sc;__bi=__i;} } __q.push(__pool.splice(__bi,1)[0]); }
-  p.hand=__q.slice(0,4); p.queue=__q.slice(4); }   /* v192 랜덤 → v218: 난이도 고코스트 가중치 */
+  p.hand=__q.slice(0,HAND_N); p.queue=__q.slice(HAND_N); }   /* v192 랜덤 → v218: 난이도 고코스트 가중치 */
 /* v72: 덱 편성 오버레이 — 덱 슬롯 2개 + 카드 교체 */
 function openDeckEditor(){
   if(document.getElementById('deck-edit')) return;
@@ -677,7 +678,7 @@ try{ (function(){ var iv3=setInterval(function(){
 /* v221 긴급: 엘릭서 실시간 카드 상태 — 흐림 고착 수복(회복 시 즉시 해제) */
 try{ setInterval(function(){ try{
   if(typeof P==='undefined'||!P||!window.cardEls) return;
-  for(var __di=0;__di<4;__di++){ var __de=cardEls[__di], __dk=P.hand?P.hand[__di]:null, __dc=__dk?CARDS[__dk]:null;
+  for(var __di=0;__di<HAND_N;__di++){ var __de=cardEls[__di], __dk=P.hand?P.hand[__di]:null, __dc=__dk?CARDS[__dk]:null;
     if(__de) __de.classList.toggle('ra-noelx', !!(__dc&&__dc.cost>P.elixir)); }
  }catch(e){} },300); }catch(e){}
 

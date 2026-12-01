@@ -589,3 +589,32 @@
 | `royal-arena-qa-gates` | 「v669~v675 실전 함정」 — ① 오버레이 형제 레이어 때문에 flex·패딩 중앙정렬 실패(절대배치+반복실측이 유일해) ② 인라인 `!important`가 `.hidden`을 이겨 버튼 무반응으로 보임 ③ "유닛 순간이동"은 setter로 상태를 지우고 렌더 lunge 팝을 의심 ④ 인라인 스크립트는 기존 `var` 전역 접근 불가(DOM append 주입) |
 | `royal-arena-dev-pipeline` | 「오버레이/UI 수정 배포 절차」 — 레이아웃 수치·버튼 실동작(클릭 후 computed display까지)·라이브 재검증 3종 게이트 + **레거시 `js/g1-art-assets.js`는 로드되지 않으므로 미러 동기화 불필요** |
 | `headless-render-verify` | 「오버레이 가시영역 계측」 — `min(visualViewport.offsetTop+height, innerHeight)` 공식, `inset:0`은 레이아웃 뷰포트라 툴바 포함, 헤드리스로 검증 가능한 것/불가능한 것 경계 명시 |
+
+## v676 (2026-12-01) — A안: 엘릭서 상한 15 · 손패 5장 · AI 임계값 비율화
+
+### 설계 근거
+회복률 2.8초/1을 유지하므로 300초 경기 총 엘릭서는 **107로 불변**(107÷평균코스트 4.18≈25회 배치). 상한 15는 총량이 아니라 **버스트 상한**만 올린다(만충 28초→42초).
+
+### 변경
+| 항목 | 이전 | 이후 | 파일 |
+|---|---|---|---|
+| 엘릭서 상한 | 10 | **15** | `g1a:360` |
+| 손패 | 4 | **5** (`HAND_N`) | `g1a` initDeck 2곳 · `g1c` buildHandUI/syncHand/탭가드 |
+| 만충 판정 | `>=9.999` 하드코딩 | `>=ELX_MAX-0.001` | `g1c:762` |
+| 게이지 눈금 | `repeat(9)` 고정 | `repeat(ELX_MAX-1)` = 14칸 | `g1c:1241` |
+| 숫자 폭 | 22px | 28px (실측 scrollWidth 28 = 잘림 0) | `index.html:166` |
+| `#cards` gap / 카드 폭 | 8px / 86px | 6px / 70px | `index.html:142-143` |
+| AI 카운터푸시 임계 | `ELX_MAX-1-2*meta` | `ELX_MAX*(0.9-0.2*meta)` | `g1b:602` |
+| AI 일반 공격 임계 | `>=6` | `>=ELX_MAX*0.6` | `g1b:605` |
+| AI 보스전 스폰 임계 | `ELX_MAX-1` | `ELX_MAX*0.9` | `g1b:612` |
+| 튜토리얼 엘릭서 하한 | 6 | `ELX_MAX*0.6` | `g1b:475` |
+
+### 검증 (3해상도, headless)
+| 뷰포트 | 눈금 | 손패 | 카드 폭 | 우측 넘침 |
+|---|---|---|---|---|
+| 360×780 | 14 | **5** | 54px | 0 |
+| 390×844 | 14 | **5** | 60px | 0 |
+| 412×915 | 14 | **5** | 65px | 0 |
+
+- `P.elixir=15` → 숫자 `15`, `#elixir-num` width 28 = scrollWidth 28(잘림 0), fill 100%, `.full` 클래스 정상.
+- `RUN_GATES:ALL_OK`, pageerror 0.

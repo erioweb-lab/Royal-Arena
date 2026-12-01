@@ -718,7 +718,7 @@ function buildHandUI(){
   try{ if(box&&!box.dataset.dlg310){ box.dataset.dlg310='1'; box.addEventListener('pointerdown',function(ev){   /* v310: 이벤트 위임 — 카드 DOM 재생성과 무관하게 탭 보장 */
     try{ var __t=ev.target&&ev.target.closest?ev.target.closest('.card'):null; if(!__t) return;
       var __list=box.querySelectorAll('.card'), __idx=-1; for(var __i2=0;__i2<__list.length;__i2++){ if(__list[__i2]===__t){ __idx=__i2; break; } }
-      if(__idx<0||__idx>3) return;
+      if(__idx<0||__idx>HAND_N-1) return;   /* v676: 5번째 카드 탭 허용 */
       try{ ensureAudio(); }catch(e1){}
       if(S.over) return;
       P.sel=__idx; dragFrom=__idx; dragPointerId=ev.pointerId;
@@ -726,7 +726,7 @@ function buildHandUI(){
       try{ tutCardTap(__idx); }catch(e4){}
     }catch(e){}
   }); } }catch(e){}
-  for(let i=0;i<4;i++){
+  for(let i=0;i<HAND_N;i++){
     const d=document.createElement('div'); d.className='card';
     d.innerHTML='<div class="cost"><span></span></div><div class="emoji"></div><div class="nm"></div>';
     d.addEventListener('pointerdown',ev=>{ try{ ensureAudio(); if(S.over) return; }catch(e){}
@@ -740,7 +740,7 @@ function syncHand(){
   try{ __raZoneHL(dragFrom>=0||P.sel!=null||(TUT.on&&TUT.step===2)); }catch(e){}   /* v208 P13 + v212: 튜토리얼 배치 단계 상시 */
   try{ var __px2=(typeof P!=='undefined'&&P)?P.elixir:0, __tr=document.getElementById('elixir-track'); if(__tr){ var __full=__px2>=ELX_MAX-0.1; __tr.classList.toggle('ra-full',__full); if(__full&&!S.__elxFull){ S.__elxFull=1; toast('엘릭서 만원 — 카드를 배치하세요'); } if(!__full) S.__elxFull=0; } }catch(e){}   /* v214: 엘릭서 만원 UX(게이지 펄스+1회 토스트) */
   try{ if(TUT.on&&(TUT.step===1||TUT.step===4)) setTimeout(tutShow,0); }catch(e){}   /* v147: 핸드 재구성 후 링·디밍 재적용(buildHandUI가 카드 DOM을 재생성하는 결함 수복) */
-  for(let i=0;i<4;i++){
+  for(let i=0;i<HAND_N;i++){
     const d=cardEls[i]; if(!d) continue;
     const k=P.hand[i], c=CARDS[k]; if(!c){ continue; }   /* v310: 공백 슬롯 가드 */
     d.classList.remove('rar-c','rar-r','rar-e'); d.classList.add('rar-'+((k&&RAR[k])||'c'));
@@ -759,7 +759,7 @@ function syncHand(){
 function syncHUD(){
   $('#elixir-fill').style.width=(P.elixir/ELX_MAX*100)+'%';
   $('#elixir-num').textContent=Math.floor(P.elixir);
-  var __full=P.elixir>=9.999;
+  var __full=P.elixir>=ELX_MAX-0.001;   /* v676: 상한 의존 만충 판정(9.999 하드코딩 제거) */
   var __ef=document.getElementById('elixir-fill');
   if(__ef){ var __fw=__ef.classList.toggle('exl-full',__full&&!S.over); try{ if(__fw&&!P._warned){ P._warned=true; toast('엘릭서 만땅 — 카드를 사용해 주세요'); } }catch(e2){} if(!__full) P._warned=false; }   /* v139: 만원 낭비 방지 펄스 */
   $('#elixir-fill').classList.toggle('full',__full);
@@ -794,7 +794,7 @@ window.__exSync=function(){ try{   /* v319: 재구현 — ex-off 클래스 하�
 try{ (function(){   /* v310: 핸드 공백 슬롯 자동 치유 — 사이클 불량이 손 전체 동결로 가지 않는다 */
   setInterval(function(){ try{
     if(typeof S==='undefined'||!S||S.scene!=='battle'||typeof P==='undefined'||!P||!P.hand) return;
-    for(var __hi=0;__hi<4;__hi++){ if(!P.hand[__hi]||!CARDS[P.hand[__hi]]){ P.hand[__hi]=(P.queue&&P.queue.length)?P.queue.shift():Object.keys(CARDS)[Math.floor(Math.random()*Object.keys(CARDS).length)]; try{ syncHand(); }catch(e2){} } }
+    for(var __hi=0;__hi<HAND_N;__hi++){ if(!P.hand[__hi]||!CARDS[P.hand[__hi]]){ P.hand[__hi]=(P.queue&&P.queue.length)?P.queue.shift():Object.keys(CARDS)[Math.floor(Math.random()*Object.keys(CARDS).length)]; try{ syncHand(); }catch(e2){} } }
   }catch(e){} },800);
 })(); }catch(e){}
 
@@ -1238,7 +1238,7 @@ function loop(t){
 buildCodex();   /* v194: 스탯·레벨 변경 시 도감 강제 동기화 */
 function __syncCodex(){ try{ var sig=JSON.stringify(CARDS); for(const k of DECK) sig+='|'+k+':'+(window.__CARD_LV&&__CARD_LV[k]||0); if(window.__cxSig===sig) return; window.__cxSig=sig; var box=document.getElementById('codex'); if(box){ box.innerHTML=''; buildCodex(); } }catch(e){ } }
 window.__syncCodex=__syncCodex; window.__qaCodex=function(){ try{ return DECK.length+':'+document.querySelectorAll('#codex .cx').length; }catch(e){ return 'n/a'; } };
-$('#elixir-ticks').innerHTML='<i></i>'.repeat(9);
+$('#elixir-ticks').innerHTML='<i></i>'.repeat(Math.max(1,ELX_MAX-1));   /* v676: 눈금 수 상한 연동 */
 try{ var __st0=localStorage.getItem('ra_theme_v1'); if(__st0){   /* v488: 부팅 시 선택 테마 복원 — .sel 칩만 복원하던 결함(S.theme은 classic으로 시작 → 간헐적 클래식 바닥) */
     var __map={tomb:'abyss',dusk:'lava',divine:'classic'}, __th=(typeof THEMES!=='undefined'&&THEMES[__st0])?__st0:(__map[__st0]||__st0);   /* v505: sky 전용 지면 보유 — 부팅 sky→ice 강등 폐지 */
     if(typeof THEMES!=='undefined'&&THEMES[__th]) S.theme=__th;

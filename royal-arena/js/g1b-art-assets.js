@@ -472,7 +472,7 @@ if(f.kind==='rotzone'){ f._acc=(f._acc||0)+dt; if(f._acc>=0.5){ f._acc=0;   /* v
   floats=floats.filter(f=>f.t>0);
 }
 function update(dt){
-  try{ if(TUT.on&&P.elixir<6) P.elixir=6; }catch(e){}   /* v147: 튜토리얼 중 엘릭서 하한 보장(플로어 6) */
+  try{ if(TUT.on&&P.elixir<ELX_MAX*0.6) P.elixir=ELX_MAX*0.6;   /* v676: 튜토 하한 비율화 */ }catch(e){}   /* v147: 튜토리얼 중 엘릭서 하한 보장(플로어 6) */
   try{ if(S.pre===0&&!S.over){ DPSW.time+=dt; DPSW._c++; if(DPSW._c%30===0) dpswRender(); } }catch(e){}   /* v148: 경과 가산·위젯 갱신(0.5초) */
   if(S.scene!=='battle') return;
   if(S.over){
@@ -599,17 +599,17 @@ function aiTick(dt){
     const cl=bestCluster(units.filter(u=>u.team==='blue'),1.9);
     if(cl&&cl.hp>=330&&hand.includes('fireball')){ pick='fireball'; px=cl.x; py=cl.y; }
     else if(cl&&cl.n>=4&&cl.hp<=620&&hand.includes('zap')){ pick='zap'; px=cl.x; py=cl.y; }
-    else if(A.elixir>=ELX_MAX-1-2*Math.max(0,aiMeta())){   /* v143: 카운터푸시 강도 — 연승·상위 등급일수록 낮은 엘릭서에서 선제 푸시 */
+    else if(A.elixir>=ELX_MAX*(0.9-0.2*Math.max(0,aiMeta()))){   /* v676: 절대값→비율(AI 리듬 유지) */   /* v143: 카운터푸시 강도 — 연승·상위 등급일수록 낮은 엘릭서에서 선제 푸시 */
       pick=firstIn(hand,['giant','prince','knight','wizard','musketeer','archers','minions','skarmy'])||hand[0];
       px=Math.random()<0.5?BRIDGES[0]:BRIDGES[1]; py=3.2;
-    } else if(A.elixir>=6&&Math.random()<0.55){
+    } else if(A.elixir>=ELX_MAX*0.6&&Math.random()<0.55){   /* v676: 6→비율 */
       pick=firstIn(hand,['musketeer','wizard','sniper','archers','minions','knight','skarmy']);
       const pusher=units.find(u=>u.team==='red'&&!u.dead&&u.y>16.5);
       if(pusher){ px=clamp(pusher.x,2,16); py=clamp(pusher.y-2.5,2.5,14.5); } // 카운터푸시 합류
       else { px=9+(Math.random()*6-3); py=5+Math.random()*4; }
     }
   }
-  if(!pick&&S.boss&&!S.boss.dead&&A.elixir>=ELX_MAX-1){ pick=firstIn(hand,['knight','archers','musketeer','skarmy','minions'])||hand[0]; px=Math.random()<0.5?BRIDGES[0]:BRIDGES[1]; py=3.2; }   /* v402: 보스 중 스폰 보장 — 엘릭서 만접이면 교전 무관 배치 */
+  if(!pick&&S.boss&&!S.boss.dead&&A.elixir>=ELX_MAX*0.9){   /* v676 */ pick=firstIn(hand,['knight','archers','musketeer','skarmy','minions'])||hand[0]; px=Math.random()<0.5?BRIDGES[0]:BRIDGES[1]; py=3.2; }   /* v402: 보스 중 스폰 보장 — 엘릭서 만접이면 교전 무관 배치 */
   if(!pick) return;
   playCard(A,hand.indexOf(pick),px,py);
 }

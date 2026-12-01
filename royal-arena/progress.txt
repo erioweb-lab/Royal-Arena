@@ -166,3 +166,4 @@ v673: 재중앙 3회 반복 수렴 → 전 뷰포트 상하 여백 차 ≤1px (S
 v674: 요새 교전 인접 유닛 순간이동 — 상태·카메라 이상 0 계측 후 렌더 lunge 1프레임 팝(10px)을 감쇠(1.98px/프레임)로 교체.
 v675: 결과화면 버튼 무반응 — 인라인 display!important가 .hidden을 이겨 오버레이가 안 사라짐. 숨김 시 인라인 해제+MutationObserver.
 스킬반영: qa-gates/dev-pipeline/headless-render-verify 3종에 v669~v675 교훈 추가, saved:true.
+v676: A안 — ELX_MAX 15, 손패 5(HAND_N), AI 임계 비율화, 눈금 14·숫자폭 28px. 3해상도 실측 넘침 0.
