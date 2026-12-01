@@ -131,7 +131,7 @@
 
 /* v686: '다음 카드' 배지를 손패 좌하단으로 옮기고, 손패를 오른쪽으로 밀어 공간 확보 */
 (function(){
-  var PAD=1, GAP=4;
+  var PAD=1, GAP=5;
   function place(){
     try{
       var slot=document.getElementById('next-slot'), hand=document.getElementById('cards');
