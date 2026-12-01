@@ -239,7 +239,8 @@ if(b&&!b.dead&&!b.__bp2&&b.hp<=b.maxHp*0.5){
 function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처를 전달해 공격자·대상 프레이밍 */
   try{ if(e&&!e.isTower) tutCombat(); }catch(e2){}   /* v147: 첫 교전 관전 훅 */
    // v114: fromSpell — 주문(파이어볼·자패) 피해는 줌인 유발 없음, 일반 유닛 교전만 줌인
-  if(S&&S.relic==='relic_atk'&&fromTeam==='blue'&&e&&e.team==='red'&&!e.isTower) dmg=Math.round(dmg*1.1);   // v109 #13: 유물 — 전투 문장
+  if(S&&S.relic==='relic_atk'&&fromTeam==='blue'&&e&&e.team==='red'&&!e.isTower) dmg=Math.round(dmg*1.1);   /* v678: 다중 */
+  if(typeof __rlHas==='function'&&__rlHas('relic_guard')&&fromTeam==='red'&&e&&e.team==='blue') dmg=Math.round(dmg*0.92);   // v109 #13: 유물 — 전투 문장
   if(fromTeam==='blue'&&e&&e.team==='red'&&!e.isTower&&fromSpell!==true) dmg=Math.round(dmg*(1+0.08*((S._sk&&S._sk.off1)||0)+0.06*((S._sk&&S._sk.off2)||0)+0.12*((S._sk&&S._sk.off3)||0)));   // v119: 스킬트리 공세 계통 — 일반 유닛 공격만(주문 제외)
   if(fromTeam==='blue'&&S.theme==='lava'&&!e.isTower) dmg=Math.round(dmg*1.02); if(e.rotT>0&&!e.isTower) dmg=Math.round(dmg*1.10);   /* v521: 부패 취약 */   /* v220: 용암 테마 보너스 — 아군 공격 +2% */
   var __rinM=1; if(S.__rin==='relic_frenzy') __rinM*=1.15*(S.__rinMul||1);   /* v218 증폭 */ if(S.__rin==='relic_bulwark') __rinM*=0.9; if(S.__rin==='relic_gamble') __rinM*=(S.__rinRoll||1); if(fromTeam==='blue'&&e&&!e.isTower&&__rinM!==1) dmg=Math.round(dmg*__rinM); if(fromTeam==='red'&&S.__rin==='relic_guard') dmg=Math.round(dmg*0.92);   /* v297: 수호 룬 */   /* v212: 인런 렐릭 — 공세·방벽·도박 */

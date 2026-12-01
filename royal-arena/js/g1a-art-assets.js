@@ -359,6 +359,11 @@ const S={scene:'title', over:false, shown:false, winner:null, t:300, overtime:fa
          crowns:{blue:0,red:0}, kills:{blue:0,red:0}, endTimer:0, slow:0, muted:(function(){ try{ return localStorage.getItem('ra_muted')==='1'; }catch(e){ return false; } })(), shake:0, theme:(function(){ try{ var t=localStorage.getItem('ra_theme_v1'); return (t&&window.THEMES&&THEMES[t])?t:'classic'; }catch(e){ return 'classic'; } })(), pre:0};   /* v222: 테마 선택 기억 */
 const ELX_MAX=15;   /* v676: A안 — 상한 15(회복률 2.8 유지, 경기 총량 107 불변) */
 const HAND_N=5;      /* v676: 손패 4→5 */
+/* v678: 유물 다중 착용(승수에 따라 1~2칸) + 8종 헬퍼 — 모든 적용 지점은 이 함수만 참조 */
+function __rlList(){ try{ return String(localStorage.getItem('ra_relic_v1')||'').split(',').filter(Boolean); }catch(e){ return []; } }
+function __rlHas(id){ try{ if(typeof S!=='undefined'&&S&&S.relicList&&S.relicList.length) return S.relicList.indexOf(id)>=0; return __rlList().indexOf(id)>=0; }catch(e){ return false; } }
+function __rlSlots(){ try{ var w=Math.max(0,parseInt(localStorage.getItem('ra_wins_v1')||'0',10)||0); return w>=6?2:1; }catch(e){ return 1; } }
+
 const OVC_MIN=12;    /* v677: 과충전 — 엘릭서 12 이상이면 배치 코스트 -1(최소 2코 카드부터) */
 function __effCost(side,key){ try{ var c=CARDS[key]; if(!c) return 0; var e=side&&typeof side.elixir==='number'?side.elixir:0; return (e>=OVC_MIN-1e-9&&c.cost>=2)?c.cost-1:c.cost; }catch(e){ return 0; } }      /* v676: 손패 4→5 */   /* v326: 엘릭서 맥스 상수화 — 확장 시 이 값 1곳만 변경(게이지·AI·만원 UX 전파) */
 const P={elixir:5, hand:[], queue:[], sel:null};        // 플레이어(파랑)
