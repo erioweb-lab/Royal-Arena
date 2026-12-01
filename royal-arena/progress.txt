@@ -168,3 +168,4 @@ v675: 결과화면 버튼 무반응 — 인라인 display!important가 .hidden�
 스킬반영: qa-gates/dev-pipeline/headless-render-verify 3종에 v669~v675 교훈 추가, saved:true.
 v676: A안 — ELX_MAX 15, 손패 5(HAND_N), AI 임계 비율화, 눈금 14·숫자폭 28px. 3해상도 실측 넘침 0.
 v676측정: 무소비시 15 도달(약30초) 확인 / 저축형 봇(9에서 소비)은 15 미도달(최대 9.1) → 총량 불변 설계상 체감차 작음.
+v677: 과충전(12이상 코스트-1)·적 스폰 0.42s 예고 적용. 손패 즉시보충은 이미 충족. 게이트 ALL_OK.

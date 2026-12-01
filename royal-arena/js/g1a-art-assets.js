@@ -358,7 +358,9 @@ const DECOC=[{x:1.9,y:12.6,k:'t1',s:1.05,rot:0.06,f:0},{x:16.1,y:19.3,k:'t1',s:1
 const S={scene:'title', over:false, shown:false, winner:null, t:300, overtime:false, double:false,
          crowns:{blue:0,red:0}, kills:{blue:0,red:0}, endTimer:0, slow:0, muted:(function(){ try{ return localStorage.getItem('ra_muted')==='1'; }catch(e){ return false; } })(), shake:0, theme:(function(){ try{ var t=localStorage.getItem('ra_theme_v1'); return (t&&window.THEMES&&THEMES[t])?t:'classic'; }catch(e){ return 'classic'; } })(), pre:0};   /* v222: 테마 선택 기억 */
 const ELX_MAX=15;   /* v676: A안 — 상한 15(회복률 2.8 유지, 경기 총량 107 불변) */
-const HAND_N=5;      /* v676: 손패 4→5 */   /* v326: 엘릭서 맥스 상수화 — 확장 시 이 값 1곳만 변경(게이지·AI·만원 UX 전파) */
+const HAND_N=5;      /* v676: 손패 4→5 */
+const OVC_MIN=12;    /* v677: 과충전 — 엘릭서 12 이상이면 배치 코스트 -1(최소 2코 카드부터) */
+function __effCost(side,key){ try{ var c=CARDS[key]; if(!c) return 0; var e=side&&typeof side.elixir==='number'?side.elixir:0; return (e>=OVC_MIN-1e-9&&c.cost>=2)?c.cost-1:c.cost; }catch(e){ return 0; } }      /* v676: 손패 4→5 */   /* v326: 엘릭서 맥스 상수화 — 확장 시 이 값 1곳만 변경(게이지·AI·만원 UX 전파) */
 const P={elixir:5, hand:[], queue:[], sel:null};        // 플레이어(파랑)
 const A={elixir:5, hand:[], queue:[], timer:2.0};       // AI(빨강)
 let units=[], towers=[], projs=[], fx=[], floats=[], parts=[];
@@ -679,7 +681,7 @@ try{ (function(){ var iv3=setInterval(function(){
 try{ setInterval(function(){ try{
   if(typeof P==='undefined'||!P||!window.cardEls) return;
   for(var __di=0;__di<HAND_N;__di++){ var __de=cardEls[__di], __dk=P.hand?P.hand[__di]:null, __dc=__dk?CARDS[__dk]:null;
-    if(__de) __de.classList.toggle('ra-noelx', !!(__dc&&__dc.cost>P.elixir)); }
+    if(__de) __de.classList.toggle('ra-noelx', !!(__dc&&__dc.cost>(typeof __effCost==='function'?__effCost(P,__dk):__dc.cost)));   /* v677: 과충전 반영 */ }
  }catch(e){} },300); }catch(e){}
 
 /* v505: 선택형 이벤트 노드(보물 상자·서리 주술사 등 오버레이 팝업) 폐기 — 사용자 요청. 인런 렐릭은 전술연구소 경로로만 */

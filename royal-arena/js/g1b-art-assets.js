@@ -615,9 +615,15 @@ function aiTick(dt){
 }
 function playCard(side,idx,x,y){
   const key=side.hand[idx]; if(!key) return false;
-  const c=CARDS[key]; if(c.cost>side.elixir) return false;
-  side.elixir-=c.cost; try{ __raApplyLv(); }catch(e){}
-  spawnCard(key, side===P?'blue':'red', x, y);
+  const c=CARDS[key]; var __ec=(typeof __effCost==='function')?__effCost(side,key):c.cost; if(__ec>side.elixir) return false;
+  side.elixir-=__ec; try{ __raApplyLv(); }catch(e){}
+  var __tm=(side===P)?'blue':'red';
+  if(__tm==='red'&&c.kind!=='spell'){   /* v677: 적 스폰 0.42초 예고 — 게이트 표시 후 실제 스폰 */
+    try{ fx.push({x:x,y:y,t:0,dur:0.42,kind:'pillar',col:'#ff9d9d'});
+         fx.push({x:x,y:y,t:0,dur:0.42,kind:'ring',col:'rgba(255,157,157,.85)'});
+         if(!window.__tg) window.__tg={shown:0,fired:0}; window.__tg.shown++; }catch(__tge){}
+    setTimeout(function(){ try{ if(typeof S!=='undefined'&&S&&S.over) return; if(window.__tg) window.__tg.fired++; spawnCard(key,'red',x,y); }catch(__tse){} },420);
+  } else { spawnCard(key,__tm,x,y); if(window.__tg) window.__tg.shown++; }
   if(key==='tover'){ var __tt=side===P?'blue':'red';   /* v559: 시간 지배자 — 반경 2.4 아군 공속 2배 4s */
     for(const a2 of units){ if(!a2.dead&&!a2.isTower&&a2.team===__tt&&Math.hypot(a2.x-x,a2.y-y)<=2.4) a2._hasteT=4; }
     fx.push({x,y,t:0,dur:0.6,kind:'ring',col:'rgba(255,215,94,.9)'}); sfx('cast'); }

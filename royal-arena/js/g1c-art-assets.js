@@ -671,7 +671,7 @@ function tryDeploy(e){
   if(P.sel==null){ toast('아래 카드를 먼저 선택하세요'); return; }
   const key=P.hand[P.sel], c=CARDS[key];
   if(c.kind!=='spell'&&p.y<BLUE_DEPLOY_MIN){ toast('아군 진영(아래쪽)에만 배치할 수 있어요'); return; }
-  if(c.cost>P.elixir){ toast('엘릭서가 부족해요'); return; }
+  if((typeof __effCost==='function'?__effCost(P,key):c.cost)>P.elixir){ toast('엘릭서가 부족해요'); return; }   /* v677: 과충전 반영 */
   playCard(P,P.sel,clamp(p.x,0.7,COLS-0.7), c.kind==='spell'?clamp(p.y,0.7,ROWS-0.7):Math.max(p.y,BLUE_DEPLOY_MIN));
   P.sel=null; dragFrom=-1; syncHand();
 }
@@ -759,6 +759,7 @@ function syncHand(){
 function syncHUD(){
   $('#elixir-fill').style.width=(P.elixir/ELX_MAX*100)+'%';
   $('#elixir-num').textContent=Math.floor(P.elixir);
+  try{ var __ov=document.getElementById('elixir-track'); if(__ov&&typeof OVC_MIN!=='undefined') __ov.classList.toggle('ra-ovc', P.elixir>=OVC_MIN); }catch(__ove){}   /* v677: 과충전 게이지 표시 */
   var __full=P.elixir>=ELX_MAX-0.001;   /* v676: 상한 의존 만충 판정(9.999 하드코딩 제거) */
   var __ef=document.getElementById('elixir-fill');
   if(__ef){ var __fw=__ef.classList.toggle('exl-full',__full&&!S.over); try{ if(__fw&&!P._warned){ P._warned=true; toast('엘릭서 만땅 — 카드를 사용해 주세요'); } }catch(e2){} if(!__full) P._warned=false; }   /* v139: 만원 낭비 방지 펄스 */
@@ -788,7 +789,7 @@ window.__exSync=function(){ try{   /* v319: 재구현 — ex-off 클래스 하�
   var __cs=document.querySelectorAll('#cards .card');
   for(var __i=0;__i<__cs.length;__i++){
     var __k=P.hand[__i], __c=__k?CARDS[__k]:null;
-    __cs[__i].classList.toggle('ex-off',!( __c&&__c.cost<=P.elixir ));
+    __cs[__i].classList.toggle('ex-off',!( __c&&(typeof __effCost==='function'?__effCost(P,__k):__c.cost)<=P.elixir ));
   }
 }catch(e){} };
 try{ (function(){   /* v310: 핸드 공백 슬롯 자동 치유 — 사이클 불량이 손 전체 동결로 가지 않는다 */
