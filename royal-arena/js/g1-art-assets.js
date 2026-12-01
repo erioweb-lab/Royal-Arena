@@ -1580,7 +1580,11 @@ function drawUnit(u){try{
   const r=Math.max(8,(u.c.r*TILE*0.92+9)*scale);
   const la=u.target?Math.atan2(u.target.y-u.y,u.target.x-u.x):u.dir;
   const sx=Math.cos(la)>=0?1:-1;
-  const lunge=(u.swing>0&&!u.building&&u.c.kind!=='building')?u.swing*34:0;   /* v662: 건물 발사 전진(lunge) 제거 — 요새가 탄 발사마다 앞으로 튀어 보이던 원인 */
+  /* v674: 공격 전진(lunge)을 즉시값→프레임 감쇠값으로 — swing=0.3이 순간 세팅돼 10px 튀었다가 선형 복귀하던 '인접 유닛 순간이동' 제거 */
+  const __lungeT=(u.swing>0&&!u.building&&u.c.kind!=='building')?Math.min(9,u.swing*30):0;
+  u._lg=(u._lg||0)+((__lungeT-(u._lg||0))*0.22);
+  if(u._lg<0.02) u._lg=0;
+  const lunge=u._lg;   /* v662: 건물 발사 전진(lunge) 제거 — 요새가 탄 발사마다 앞으로 튀어 보이던 원인 */
   const cx0=px+Math.cos(la)*lunge, cy0=py+dy+Math.sin(la)*lunge*0.5;
   ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(px,py+5,r*0.8,r*0.36,0,0,7); ctx.fill();
   if(u.team!=='blue'){ ctx.fillStyle='rgba(255,45,45,.18)'; ctx.beginPath(); ctx.ellipse(px,py+5,r*0.95,r*0.45,0,0,7); ctx.fill(); }   /* v181: 적군 지상 링 강화 */
