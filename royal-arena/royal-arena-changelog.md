@@ -558,3 +558,25 @@
 `lunge`를 즉시값 → **프레임 감쇠값**(`u._lg += (target-u._lg)*0.22`, 상한 9px)으로 교체. 0.02 미만은 0으로 스냅.
 - 실측 프레임 변위: **최대 1.98px/프레임(기존 10px)**, p95 1.21px → 5프레임에 걸쳐 부드럽게 전진.
 - 렌더 전용 변경(게임 상태·밸런스 불변), g1b + 미러 g1-art 양쪽 적용. `RUN_GATES:ALL_OK`, `node --check` 통과.
+
+## v675 (2026-12-01) — '다시 배틀'/'메인으로' 버튼 무반응: 인라인 `display:block!important`가 `.hidden`을 이김
+사용자 보고: 결과 화면에서 두 버튼이 **눌러도 실행 안 됨**(레이아웃은 정상, 버튼도 온전히 보임 — 첨부 스크린숏 확인).
+
+### 원인 (헤드리스로 특정)
+- 버튼 핸들러 자체는 정상: 클릭 시 `#overlay-result`에 `.hidden`이 붙고 `S.scene`이 `battle`/`title`로 정상 전환됐다.
+- 그런데 **computed `display`가 계속 `block`** 이었다 → 오버레이가 화면에서 사라지지 않고 결과 화면이 그대로 덮고 있어, 사용자에게는 "버튼이 안 눌린 것"으로 보였다.
+- 이유: v669부터 결과 화면 크기 고정용으로 `ov.style.setProperty('display','block','important')`를 인라인으로 걸었는데, **CSS 명세상 author `!important`(`.hidden{display:none!important}`)보다 인라인 `!important`가 우선**한다. `.hidden`이 붙어도 지워지지 않음.
+
+### 수정
+- 숨김 상태(`.hidden` 또는 `display:none`)면 **인라인 속성 전면 해제**(`removeProperty`) 후 종료 — 인라인 important가 사라져 `.hidden`이 실제로 먹는다.
+- `MutationObserver`(class 속성)로 숨김 전환 순간 즉시 해제, 350ms 폴링·재계산 경로에서도 동일 처리. 절대배치 중앙정렬(v673)은 표시 상태에서 그대로 유지.
+
+### 검증
+| 동작 | 이전 | 이후 |
+|---|---|---|
+| 다시 배틀 클릭 | `.hidden` 붙지만 `display:block`(화면 그대로) | `display:none` · `S.scene=battle` |
+| 메인으로 클릭 | 동일 | `display:none` · `S.scene=title` · 타이틀 표시 |
+| 재표시 시 여백 | — | 상 68 / 하 67 (대칭 유지) |
+
+`RUN_GATES:ALL_OK`, pageerror 0.
+- **교훈**: 오버레이 제어에 인라인 `!important`를 쓰면 `!important` 숨김 클래스를 이긴다. 인라인을 걸었으면 **해제 경로를 반드시 같이** 만든다.
