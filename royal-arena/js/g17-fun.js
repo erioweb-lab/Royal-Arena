@@ -128,3 +128,42 @@
   },400);
   try{ var _rs=startMatch; startMatch=function(){ var r=_rs.apply(this,arguments); fired={}; hide(); return r; }; }catch(e){}
 })();
+
+/* v685: '다음 카드' 배지를 손패 바로 위로 고정(겹침·가림 방지) */
+(function(){
+  function place(){
+    try{
+      var slot=document.getElementById('next-slot'), hand=document.getElementById('cards');
+      if(!slot||!hand) return;
+      var hr=hand.getBoundingClientRect();
+      if(!hr.height) return;
+      var sh=slot.getBoundingClientRect().height||42;
+      slot.style.top=Math.round(hr.top-sh-8)+'px';
+      slot.style.bottom='auto';
+      slot.style.right='8px';
+    }catch(e){}
+  }
+  setInterval(place,500);
+  ['resize','orientationchange'].forEach(function(ev){ window.addEventListener(ev,place,{passive:true}); });
+})();
+/* v685b: 덱 편집기 카드 그리드를 5열×2행으로 강제(어느 구현이 렌더링하든 적용) */
+(function(){
+  function fixDeck(){
+    try{
+      var ov=document.getElementById('deck-edit'); if(!ov) return;
+      var grids=ov.querySelectorAll('div[style*="grid"]');
+      for(var i=0;i<grids.length;i++){
+        var g=grids[i];
+        g.style.setProperty('display','grid','important');
+        g.style.setProperty('grid-template-columns','repeat(5,minmax(0,1fr))','important');
+        g.style.setProperty('gap','4px','important');
+        g.style.setProperty('width','100%','important');
+        g.style.setProperty('max-width','430px','important');
+        var kids=g.children;
+        for(var j=0;j<kids.length;j++){ kids[j].style.setProperty('min-width','0','important'); kids[j].style.setProperty('margin','0','important'); }
+      }
+      window.__deckGridCols=grids.length?getComputedStyle(grids[0]).gridTemplateColumns.split(' ').length:0;
+    }catch(e){}
+  }
+  setInterval(fixDeck,300);
+})();
