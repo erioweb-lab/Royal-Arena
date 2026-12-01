@@ -88,6 +88,34 @@
     }catch(e){}
     hide();
   }
+
+  /* ---------- v684: 덱 편집기 시너지 패널 ---------- */
+  var SYN_INFO={melee:'근접 3 — 받는 피해 −8%',ranged:'원거리 3 — 공격력 +6%',spell:'주문 3 — 주문 피해 +15%'};
+  function deckPanel(){
+    var ov=document.getElementById('deck-edit'); if(!ov){ return; }
+    var keys=[].slice.call(ov.querySelectorAll('[data-rm]')).map(function(e){ return e.dataset.rm; });
+    if(!keys.length) return;
+    var syn=window.__synOf(keys), box=document.getElementById('deck-syn');
+    if(!box){
+      box=document.createElement('div'); box.id='deck-syn';
+      box.style.cssText='width:100%;max-width:430px;margin-top:6px;padding:7px 9px;border-radius:10px;background:rgba(20,16,40,.86);border:1px solid rgba(199,125,255,.32);text-align:left;font-family:Jua,sans-serif';
+      var diag=document.getElementById('deck-diag');
+      if(diag&&diag.parentNode) diag.parentNode.insertBefore(box,diag.nextSibling); else ov.appendChild(box);
+    }
+    var c=syn.counts, chips=['melee','ranged','spell'].map(function(t){
+      var n=c[t]||0, on=syn.on.indexOf(t)>=0;
+      var col=on?'#67d98a':(n?'#8fa8d8':'#6b7a99');
+      return '<span style="display:inline-block;margin:2px 4px 0 0;padding:2px 7px;border-radius:8px;font-size:10.5px;border:1px solid '+col+';color:'+col+';'+(on?'background:rgba(103,217,138,.14)':'')+'">'
+        +{melee:'근접',ranged:'원거리',spell:'주문'}[t]+' '+n+(on?' ✔':'')+'</span>';
+    }).join('');
+    var line=syn.on.length?syn.on.map(function(t){ return SYN_INFO[t]; }).join(' · '):'같은 태그 3장을 모으면 시너지가 켜집니다';
+    var html='<div style="font-size:12px;color:#c77dff;margin-bottom:2px">🧩 덱 시너지</div>'
+      +'<div>'+chips+'</div>'
+      +'<div style="margin-top:4px;font-size:10.5px;line-height:1.35;color:'+(syn.on.length?'#8fe0a8':'#9fb0d0')+'">'+line+'</div>';
+    if(box.__h!==html){ box.innerHTML=html; box.__h=html; }
+  }
+  setInterval(deckPanel,400);
+
   var fired={};
   setInterval(function(){
     try{
