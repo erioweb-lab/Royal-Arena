@@ -1,3 +1,54 @@
+# ROYAL ARENA — 인수인계 (2026-12-02 · v706)
+
+## 30초 요약
+브라우저 카드배틀 PWA. 라이브: `https://erioweb-lab.github.io/Royal-Arena/royal-arena/index.html`
+현재 칩 **v707**. 손패 5장 + 다음카드(실제 카드 50% 축소), 유물·이벤트 일부 삭제, 악몽/지옥 난이도 상향, 지옥 다중 보스 순차 등장.
+
+## 필수 규칙 (위반 시 배포 사고)
+1. **버전 범프는 2곳**: `index.html`의 `#verchip` 텍스트(`>vNNN<`) + `sw.js`의 `CACHE='royal-arena-vNNN'`. **한쪽만 올리면 라이브가 이전 버전에 머문다**(v705에서 실제 발생).
+2. **푸시 경로는 하나**: `bash /home/user/.opencode/skills/github-push/scripts/push.sh /home/user/workspace/ra main` → `PUSH:REAL_OK` 출력 확인.
+3. **게이트**: `cd /home/user/workspace/ra/royal-arena && bash ../run_gates.sh` → `RUN_GATES:ALL_OK`.
+4. **로컬 서버**: `python3 -m http.server 8777 --bind 127.0.0.1` (`/home/user/workspace/ra`). `pkill -f http.server` 금지.
+5. **한국어 UI는 소스에 literal 한글**. `\uXXXX` 이스케이프 금지.
+6. `js/g7-ui-systems.js` · `js/g8-boot.js`는 strict 중복 선언으로 `node --check` 불가 → **편집 금지**. 새 동작은 신규 모듈(g18)로.
+7. `js/g1-art-assets.js`는 레거시 미러(로드 안 됨) → 동기화 불필요.
+8. 게이트 하네스는 g1a~g1c만 로드 → 신규 전역 호출은 `typeof X==='function'?...:기본값` 방어.
+9. `S`/`ST()`는 렉시컬 바인딩 → g18에서 직접 접근 불가. 경과 시간은 `#timer` 텍스트 파싱.
+10. **`ra_diff_v1`은 배틀 시작 루틴이 0으로 리셋** → 난이도 검증은 배틀 진입 후 설정.
+
+## 이번 세션에서 바뀐 것 (v690~v706)
+| 버전 | 내용 |
+|---|---|
+| v690 | 뷰포트 진단(`debug-viewport.html`)·`window.__vp`. 98px 오차는 캡처 크롬 오독으로 종결 |
+| v691 | 배틀 세로 캡 600→760 |
+| v692~v703 | 손패 카드 확대(47.7→61.4px), 다음카드 = **실제 카드 마크업 `#next-mini` + scale(.5)** |
+| v704 | 일일보상·전장이벤트·첫승보너스 삭제, 보스 처치 엘릭서 10 회복, 악몽/지옥 상향 |
+| v705 | 후반 가속 삭제, `__waveDelay/__waveCap` 훅 — 지도별 간격 60→44/54→30/46→14초, 상한 5/6/**8** |
+| v706~707 | 최전방 요새 카드 삭제(43종), 덱 화면 5열 2행(→v707에서 셀 58px·2행 124px로 확정) |
+
+## 핵심 구현 위치
+- `js/g1a-art-assets.js` — CARDS/DECK(43종), ELX_MAX=15, HAND_N=5, OVC_MIN=12, `__effCost`, 덱 편집기 `openDeckEditor()`
+- `js/g1b-art-assets.js` — playCard, dealDamage, 보스 사망/재등장(`__waveDelay` 호출), AI
+- `js/g1c-art-assets.js` — `buildHandUI`/`syncHand`(다음카드 갱신 `#next-mini`)
+- `js/g16-relics.js` — 유물 8종
+- `js/g17-fun.js` — 시너지, `#next-slot` 위치 계산 `place()`
+- `js/g18-tension.js` — **난이도·웨이브 규칙·보스 처치 보상·삭제 UI**(이번 세션 신규)
+- `index.html` 말미 `<style id="ui-vNNN">` — 최신 CSS 블록이 최후방이라 우선
+
+## 다음카드 구조 (되돌리지 말 것)
+`#next-mini`는 `class="card"` 실제 카드. `#next-slot` = 50% 크기 박스(위치·예약 기준), 카드는 1:1 + `transform:scale(.5)` `origin:0 0`.
+슬롯에 scale을 걸면 위치 계산이 깨진다(v701 실패 사례). 크기 변경은 `scale` 값만.
+
+## 대기 항목
+1. 실기기에서 v706 확인 — 덱 5열 2행 스크롤 체감, 지옥 8웨이브 난이도
+2. 지옥 마지막 지도 14초 간격이 과하면 `지도당 −4초` 또는 상한 8 조정
+3. 벡터 유닛 재현 이슈(어떤 유닛인지 확대 캡처 필요)
+4. 카드 아트가 풀블리드라 확대 시 "잘림" 인상 — 여백 있는 아트 리소스 생성이 정공법
+
+## 검증 프로토콜
+`node --check` → `RUN_GATES:ALL_OK` → 로컬 playwright 실측(360×601/390×844/412×915) → commit → push → 라이브 칩 폴링 → `royal-arena-changelog.md`·`progress.txt`·`HANDOFF.md` 기록
+
+<!-- 이하 기존 상세 기록 -->
 ### v550 (2026-11-22)
 - 눈보라·번개 지속 시간 오버레이 아트화(사용자 지시): ①ra_fx_snowfall.png(낙설 시트 — snowzone에 2장 세로 스크롤 루프, 지속 시간 내내 눈이 내림·끝나기 전 페이드아웃) ②ra_fx_boltstrike.png(stormzone에 위상 3점 번갈아 낙뢰 펄스 스트라이크 — 청백 발광). 키잉·투명 검증 후 drawFx 통합, 기존 캔버스 눈송이·지그재그는 폴백 유지, __FXIMG 로더 10키 확장. 추가 감사: 부패 거품·화상 불티·회복 반짝임 등 잔여 오버레이는 v328 원칙(순간 파티클=캔버스)에 따라 기존 동적 파티클 유지가 정석 — 추가 생성 불필요 판정. RUN_GATES:ALL_OK, 라이브 칩·sw v550 확인.
 

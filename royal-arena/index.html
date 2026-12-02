@@ -1275,7 +1275,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v705</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v707</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -2877,6 +2877,24 @@ html body #next-mini.rar-c,html body #next-mini.rar-r,html body #next-mini.rar-e
 html body #next-slot{transform:none !important;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;pointer-events:none !important;display:block !important;overflow:visible !important}
 html body #next-mini{flex:0 0 auto !important;max-width:none !important;min-width:0 !important;transform:scale(.5) !important;transform-origin:0 0 !important;position:absolute !important;left:0 !important;top:0 !important;box-shadow:0 3px 8px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.16), inset 0 -8px 14px rgba(0,0,0,.38) !important}
 html body #next-mini.rar-c,html body #next-mini.rar-r,html body #next-mini.rar-e{background-size:cover !important;background-repeat:no-repeat !important}
+</style>
+<style id="ui-v706">/* v706: 덱 편집/선택 화면을 5개씩 2열로 통일 — 모든 카드 그리드 5열 강제, 보유 카드 영역은 2행 높이(약 132px)에서 스크롤, 셀 최소폭 확보로 360px에서도 5열 유지 */
+html body #deck-edit .dkw,html body #deck-edit [style*="grid-template-columns"]{grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:4px !important;width:100% !important;max-width:430px !important;box-sizing:border-box !important}
+html body #deck-edit .dkw{grid-auto-rows:minmax(0,auto) !important;align-content:start !important}
+html body #deck-edit .dk,html body #deck-edit .dkw>*{min-width:0 !important;width:100% !important;box-sizing:border-box !important}
+html body #deck-edit .dk .dke{font-size:clamp(14px,4.6vw,22px) !important;line-height:1.1 !important}
+html body #deck-edit .dk .dkn{font-size:clamp(8px,2.4vw,11px) !important;line-height:1.15 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+html body #deck-edit .dk .dkc{font-size:clamp(8px,2.2vw,10px) !important}
+/* 보유 카드 목록: 2행(약 132px)만 보이고 나머지는 스크롤 */
+html body #deck-edit .dkw{max-height:132px !important;overflow-y:auto !important;overscroll-behavior:contain !important}
+</style>
+<style id="ui-v707">/* v707: 덱 편집 카드 그리드 5열 2행 최종 — .dk를 자식으로 가진 모든 그리드에 5열 강제(인라인 repeat() 포함), 셀 높이 58px 고정으로 2행=124px */
+html body #deck-edit div[class*="dkw"]{display:grid !important;grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:4px !important;width:100% !important;max-width:430px !important;max-height:124px !important;overflow-y:auto !important;box-sizing:border-box !important}
+html body #deck-edit div[style*="repeat("]:has(> div > .dke),html body #deck-edit div[style*="repeat("]:has(.dk){grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:4px !important}
+html body #deck-edit .dk{min-width:0 !important;width:100% !important;height:58px !important;box-sizing:border-box !important;overflow:hidden !important}
+html body #deck-edit .dk .dke{font-size:clamp(13px,4.2vw,20px) !important;line-height:1 !important}
+html body #deck-edit .dk .dkn{font-size:clamp(7.5px,2.2vw,10px) !important;line-height:1.1 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+html body #deck-edit .dk .dkc{font-size:clamp(7.5px,2vw,9.5px) !important}
 </style>
 </body>
 </html>

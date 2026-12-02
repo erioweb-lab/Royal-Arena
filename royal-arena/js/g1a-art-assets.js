@@ -146,7 +146,7 @@ function __raBattleXp(win){   /* 사용 카드 육성 XP — §6.3 */
     for(var k in used){ if(!used[k]) continue; __raAddXp(k,(win?10:4)+cb*3); }
   }catch(e){}
 }
-const DECK=['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon','wizard','sniper','prince','zap','valk','bomber','babyd','cleric','boar','icem','meteor','blizzard','greed','glass','fort','lordknight','xbow','healwind','flamer','golem','scarecrow','plasma','venom','shock','netter','buzzer','batqueen','catapult'];   /* v411: 신규 4종 — 그물·자폭·소환사·투석 */   /* v214: 29종 — 화염방사병·수정 골렘·허수아비 */   /* v324: 주문 3종 추가 — 32종 */
+const DECK=['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon','wizard','sniper','prince','zap','valk','bomber','babyd','cleric','boar','icem','meteor','blizzard','greed','glass','lordknight','xbow','healwind','flamer','golem','scarecrow','plasma','venom','shock','netter','buzzer','batqueen','catapult'];   /* v411: 신규 4종 — 그물·자폭·소환사·투석 */   /* v214: 29종 — 화염방사병·수정 골렘·허수아비 */   /* v324: 주문 3종 추가 — 32종 */
 ['campfire','arrowrain','nseed','mtamer','slassin','golemm','phoenix','tover'].forEach(function(k){ if(DECK.indexOf(k)<0) DECK.push(k); });
 const __ch2=document.getElementById('cards-h2'); if(__ch2) __ch2.textContent='🃏 카드 도감 ('+DECK.length+'종)';
 const __cs=document.getElementById('cards-sub'); if(__cs) __cs.textContent=DECK.length+'종 카드로 승부하는 실시간 아레나 배틀';
@@ -515,7 +515,9 @@ function loadDeckSlot(n){ try{ if(typeof localStorage==='undefined') return null
   const s=JSON.parse(localStorage.getItem(DECK_SLOTS[n])||'null');
   if(!Array.isArray(s)) return DECK_DEFAULTS[n];
   const ok=s.filter(k=>CARDS[k]);
-  return (ok.length>=8&&ok.length<=10)?ok:DECK_DEFAULTS[n];   /* v414: 8~10장 모두 수용 — 10장 저장이 검증 실패로 기본 8장 폴백하던 근원 수복 */ }catch(e){ return DECK_DEFAULTS[n]; } }
+  ok=ok.filter(function(k){ return k!=='fort'; });   /* v706: 최전방 요새 카드 삭제 — 저장된 덱에서도 제거 */
+  if(ok.length<8){ DECK_DEFAULTS[n].forEach(function(k){ if(ok.length<8&&ok.indexOf(k)<0) ok.push(k); }); }
+  return (ok.length>=8&&ok.length<=10)?ok:DECK_DEFAULTS[n];   /* v414: 8~10장 모두 수용 */ }catch(e){ return DECK_DEFAULTS[n]; } }
 function activeSlot(){ try{ if(typeof localStorage==='undefined') return 0;
   return parseInt(localStorage.getItem('ra_deck_active')||'0',10)===1?1:0; }catch(e){ return 0; } }
 function getActiveDeck(){ if(typeof localStorage==='undefined') return null; return loadDeckSlot(activeSlot()); }
