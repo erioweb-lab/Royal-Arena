@@ -136,17 +136,18 @@
       var slot=document.getElementById('next-slot'), hand=document.getElementById('cards');
       if(!slot||!hand) return;
       var hr=hand.getBoundingClientRect(); if(!hr.height) return;
-      var sh=slot.getBoundingClientRect().height||32;
-      var sw=slot.getBoundingClientRect().width||32;
-      slot.style.left='6px'; slot.style.right='auto';
+      var sr=slot.getBoundingClientRect();
+      var sh=sr.height||32, sw=sr.width||32;
+      slot.style.left='2px'; slot.style.right='auto';
       slot.style.top=Math.round(hr.bottom-sh)+'px'; slot.style.bottom='auto';
-      var want=Math.round(sw+4);
+      /* v692: 예약 폭 = 손패 컨테이너 좌변을 넘는 실제 겹침만 (구버전 sw+4 고정은 30px 낭비) */
+      var want=Math.max(0, Math.round(sr.right - hr.left + 4));
       if(hand.dataset.padl!==String(want)){
         hand.dataset.padl=String(want);
         hand.style.setProperty('padding-left',want+'px','important');
         hand.style.setProperty('padding-right','0','important');
       }
-      window.__nextGeo={slot:[Math.round(slot.getBoundingClientRect().left),Math.round(slot.getBoundingClientRect().top),Math.round(sw),Math.round(sh)],
+      window.__nextGeo={slot:[Math.round(slot.getBoundingClientRect().left),Math.round(slot.getBoundingClientRect().top),Math.round(sw),Math.round(sh)],padL:want,
                         hand:[Math.round(hr.left),Math.round(hr.top),Math.round(hr.bottom)]};
     }catch(e){}
   }

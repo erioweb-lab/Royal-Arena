@@ -1275,7 +1275,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v691</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v692</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -2814,6 +2814,16 @@ window.__vvh=vv;setInterval(vv,1200);})();
 (function(){try{var f=function(){var vv=window.visualViewport;window.__vp={ih:innerHeight,iw:innerWidth,vvh:vv?Math.round(vv.height*100)/100:0,off:vv?vv.offsetTop:0,svh:(function(){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:-9999px;height:100svh;width:1px';document.documentElement.appendChild(d);var h=d.getBoundingClientRect().height;d.remove();return Math.round(h*10)/10;})(),dvh:(function(){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:-9999px;height:100dvh;width:1px';document.documentElement.appendChild(d);var h=d.getBoundingClientRect().height;d.remove();return Math.round(h*10)/10;})(),sb:(function(){var e=document.getElementById('screen-battle');if(!e)return 0;return Math.round(e.getBoundingClientRect().height);})(),chip:(document.getElementById('verchip')||{}).textContent||''};};f();addEventListener('resize',f,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',f);}catch(e){}})();</script>
 <style id="ui-v691">/* v691: 배틀 세로 600px 캡 해제(760) — 주소창이 숨겨지거나 세로가 긴 기기에서 전장 캔버스가 600에 갇혀 아래 180~315px가 비던 문제. 601 이하 뷰포트는 기존 svh-12 그대로(작은 화면 무스크롤 보장 유지). 상한 760은 780 이상 뷰포트에서 #app(100svh) 안에 수납되는 최대치 */
 html body #screen-battle,html body #screen-battle:not(.hidden){height:min(calc(100svh - 12px),760px) !important;max-height:760px !important}
+</style>
+<style id="ui-v692">/* v692: (1) 다음 카드 2배(26x30→52x60) (2) 손패 5장 가로 확대 — #hud를 화면 전폭으로(52dvh 캡 해제)·좌우 패딩 10→6·카드 간격 6→4, 다음카드 예약 폭은 실제 겹침만큼만 */
+html body #hud{max-width:min(640px,100%) !important;padding-left:6px !important;padding-right:6px !important}
+html body #cards{gap:4px !important}
+html body #cards .card{max-width:clamp(76px,26vw,108px) !important}
+html body #cards .card .nm{font-size:10.5px !important}
+html body #next-card{width:52px !important;height:60px !important;border-radius:8px !important;gap:2px !important;border-width:2px !important}
+html body #next-card .art{width:36px !important;height:36px !important}
+html body #next-card .emoji{font-size:26px !important}
+html body #next-card .nm{font-size:9.5px !important;line-height:1.1 !important;max-height:2.2em !important;padding:0 2px !important;text-align:center !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important}
 </style>
 </body>
 </html>
