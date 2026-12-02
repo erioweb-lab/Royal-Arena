@@ -1275,7 +1275,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v700</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v703</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -1335,7 +1335,7 @@ html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:
         </div>
       </nav>
       <div id="hand-row">
-        <div id="next-slot"><div id="next-card"></div></div>   <!-- v687: 라벨 제거 -->
+        <div id="next-slot"><div id="next-mini" class="card"></div></div>   <!-- v687: 라벨 제거 -->
         <div id="cards"></div>
       </div>
       <div id="elixir-row">
@@ -2866,6 +2866,16 @@ html body #next-card{justify-content:center !important;gap:2px !important;paddin
 html body #next-card .emoji{width:42px !important;height:42px !important;flex:0 0 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;line-height:0 !important;background:none !important;box-shadow:none !important;border-radius:0 !important;overflow:visible !important}
 html body #next-card .art{width:42px !important;height:42px !important;padding:0 !important;box-sizing:border-box !important;object-fit:contain !important;object-position:50% 50% !important;border-radius:8px !important;box-shadow:0 0 0 1.5px rgba(255,255,255,.30), 0 3px 7px rgba(0,0,0,.55) !important;background:none !important;border:none !important}
 html body #next-card .nm{font-size:9px !important;line-height:1.15 !important;max-height:2.3em !important;flex:0 0 auto !important;color:#c8d8f5 !important}
+</style>
+<style id="ui-v701">/* v701: 다음카드 = 손패 카드 그림 그대로 50% 축소 — 기존 점선 플레이트/표시창 삭제. #next-mini는 class="card"라 손패 카드와 완전히 동일한 배경·테두리·아트·코스트 배지를 쓰고, #next-slot을 scale(.5)로 줄여 실제 표시 크기는 카드의 절반 */
+html body #next-slot{transform:scale(.5) !important;transform-origin:0 100% !important;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;pointer-events:none !important;display:block !important}
+html body #next-mini{flex:0 0 auto !important;max-width:none !important;min-width:0 !important;transform:none !important;box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.16), inset 0 -8px 14px rgba(0,0,0,.38), inset 0 3px 6px rgba(255,255,255,.14) !important}
+html body #next-mini.rar-c,html body #next-mini.rar-r,html body #next-mini.rar-e{background-size:cover !important;background-repeat:no-repeat !important}
+</style>
+<style id="ui-v702">/* v702: v701 구조 보정 — #next-slot은 50% 크기 박스(위치·예약용, JS가 실측 설정), 카드는 자기 크기 그대로 두고 transform:scale(.5)로만 축소. 스케일이 absolute 위치 계산과 간섭하지 않는다 */
+html body #next-slot{transform:none !important;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;pointer-events:none !important;display:block !important;overflow:visible !important}
+html body #next-mini{flex:0 0 auto !important;max-width:none !important;min-width:0 !important;transform:scale(.5) !important;transform-origin:0 0 !important;position:absolute !important;left:0 !important;top:0 !important;box-shadow:0 3px 8px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.16), inset 0 -8px 14px rgba(0,0,0,.38) !important}
+html body #next-mini.rar-c,html body #next-mini.rar-r,html body #next-mini.rar-e{background-size:cover !important;background-repeat:no-repeat !important}
 </style>
 </body>
 </html>

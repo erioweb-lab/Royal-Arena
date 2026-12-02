@@ -754,7 +754,21 @@ function syncHand(){
   }
   try{ window.__exSync(); }catch(e){}   /* v319 */
   const nk=P.queue[0];
-  $('#next-card').innerHTML= nk?`<span class="emoji">${ART[nk]?`<img class="art" src="${ART[nk]}" alt="">`:CARDS[nk].emoji}</span><span class="nm">${CARDS[nk].name}</span>`:'';
+  /* v701: 다음카드 = 실제 카드와 동일한 마크업(코스트 배지·아트·이름·등급 배경) — 표시창은 #next-slot scale(.5) */
+  try{ var __nm2=document.getElementById('next-mini');
+    if(__nm2){
+      if(!nk){ __nm2.innerHTML=''; __nm2.className='card'; }
+      else if(__nm2.dataset.nk!==nk){
+        __nm2.dataset.nk=nk;
+        var __rc=CARDS[nk], __rr3=RARC[RKEY[nk]||'c'];
+        __nm2.className='card rar-'+((typeof RAR!=='undefined'&&RAR[nk])||'c');
+        __nm2.style.setProperty('--c-top',__rr3[0]); __nm2.style.setProperty('--c-mid',__rr3[1]); __nm2.style.setProperty('--c-bot',__rr3[2]);
+        __nm2.innerHTML='<div class="cost"><span>'+__rc.cost+'</span></div>'
+          +'<div class="emoji">'+(ART[nk]?'<img class="art" src="'+ART[nk]+'" alt="">':__rc.emoji)+'</div>'
+          +'<div class="nm">'+__rc.name+'</div>';
+      }
+    }
+  }catch(__nme){}
 }
 function syncHUD(){
   $('#elixir-fill').style.width=(P.elixir/ELX_MAX*100)+'%';

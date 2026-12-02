@@ -136,8 +136,13 @@
       var slot=document.getElementById('next-slot'), hand=document.getElementById('cards');
       if(!slot||!hand) return;
       var hr=hand.getBoundingClientRect(); if(!hr.height) return;
+      try{ var c0=document.querySelector('#cards .card'), mini=document.getElementById('next-mini');
+        if(c0&&mini){ var cr0=c0.getBoundingClientRect();
+          if(cr0.width>10){ mini.style.width=cr0.width+'px'; mini.style.height=cr0.height+'px';
+            slot.style.width=(cr0.width/2)+'px'; slot.style.height=(cr0.height/2)+'px'; } } }catch(e){}   /* v702: 카드는 1:1 크기+scale(.5) / 슬롯 박스는 50% 크기(위치·예약 기준) */
       var sr=slot.getBoundingClientRect();
       var sh=sr.height||32, sw=sr.width||32;
+      try{ var __mi=document.getElementById('next-mini'); if(__mi){ var __mr=__mi.getBoundingClientRect(); if(__mr.height>4){ sh=__mr.height; } } }catch(e){}   /* v703: 슬롯 박스가 아닌 실제 미니 카드 높이 기준으로 하단 정렬(3px 어긋남 수복) */
       slot.style.left='0px'; slot.style.right='auto';
       slot.style.top=Math.round(hr.bottom-sh)+'px'; slot.style.bottom='auto';
       /* v692: 예약 폭 = 손패 컨테이너 좌변을 넘는 실제 겹침만 (구버전 sw+4 고정은 30px 낭비) */
