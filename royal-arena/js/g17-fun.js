@@ -141,7 +141,7 @@
       slot.style.left='2px'; slot.style.right='auto';
       slot.style.top=Math.round(hr.bottom-sh)+'px'; slot.style.bottom='auto';
       /* v692: 예약 폭 = 손패 컨테이너 좌변을 넘는 실제 겹침만 (구버전 sw+4 고정은 30px 낭비) */
-      var want=Math.max(0, Math.round(sr.right - hr.left + 4));
+      var want=Math.max(0, Math.round(sr.right - hr.left + 8));  /* v693: +4→+8 — 다음카드 우변과 첫 카드 사이 4px 시각 간격 */
       if(hand.dataset.padl!==String(want)){
         hand.dataset.padl=String(want);
         hand.style.setProperty('padding-left',want+'px','important');
