@@ -32,23 +32,7 @@
         window.__tensionOn=1;
         var oh=window.__raDiffHp, od=window.__raDiffDmg, oa=window.__raAel;
         window.__raDiffHp=function(){ var v=oh?oh.apply(null,arguments):1; try{ var d=parseInt(localStorage.getItem('ra_diff_v1')||'0',10)||0; if(d>=1) v*=1.0; }catch(e){} return v; };
-        /* 후반 가속: 60초 경과부터 최대 +40% 적 엘릭서(스폰) */
-        window.__raAel=function(){
-          var v=oa?oa.apply(null,arguments):1;
-          try{
-            var d=parseInt(localStorage.getItem('ra_diff_v1')||'0',10)||0;
-            if(d>=1){
-              /* 진행 시간은 HUD 타이머(#timer)에서 읽는다 — S/ST는 페이지 전역이 아니라 렉시컬 바인딩 */
-              var elapsed=0;
-              var el=document.getElementById('timer');
-              if(el){ var mm=String(el.textContent||'').match(/(\d+)\s*:\s*(\d+)/);
-                if(mm){ var rem=parseInt(mm[1],10)*60+parseInt(mm[2],10); if(rem>=0&&rem<=180) elapsed=180-rem; } }
-              var k=Math.max(0,Math.min(1,(elapsed-50)/100));
-              v*=(1+0.40*k);   /* 악몽·지옥: 150초 시점 +40% */
-            }
-          }catch(e){}
-          return v;
-        };
+        /* v705: 후반 가속 삭제(사용자 지시) — 난이도는 고정 배율만 적용 */
       }
     }catch(e){}
   }
@@ -78,5 +62,22 @@
       if(seen.length>40) seen=seen.slice(-20);
     }catch(e){}
   };
+
+  /* ---- v705: 웨이브 규칙 — 지옥은 한 지도에서 보스가 순차 등장, 지도가 뒤로 갈수록 간격 단축 ---- */
+  function mapIdx0(){
+    try{ var v=parseInt(localStorage.getItem('ra_map_v1')||'0',10)||0; return Math.max(0,Math.min(8,v)); }catch(e){ return 0; }
+  }
+  function diff0(){ try{ return Math.max(0,Math.min(2,parseInt(localStorage.getItem('ra_diff_v1')||'0',10)||0)); }catch(e){ return 0; } }
+  /* 지도 0→8 : 간격 4초씩 단축(60→28초). 보통은 완만(2초씩), 악몽 3초, 지옥 4초 + 기본 −6초 */
+  window.__waveDelay=function(){
+    var d=diff0(), m=mapIdx0();
+    var base=[60,54,46][d]||60;      /* 난이도 기본 간격 */
+    var step=[2,3,4][d]||2;
+    return Math.max(12, base - step*m);
+  };
+  /* 최대 웨이브: 보통 5 · 악몽 6 · 지옥 8 (한 번에 한 마리씩 순차 등장) */
+  window.__waveCap=function(){ return [5,6,8][diff0()]||5; };
+  window.__waveInfo=function(){ return {d:diff0(),m:mapIdx0(),delay:window.__waveDelay(),cap:window.__waveCap()}; };
+
   setInterval(window.__raTensionTick,200);
 })();

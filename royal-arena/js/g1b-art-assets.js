@@ -509,7 +509,8 @@ function update(dt){
   if(S.boss&&S.boss.dead){ S.kills.blue+=5; P.elixir=ELX_MAX; P._full=false;
     if(window.RACamera) window.RACamera._bossDefeated();   /* v508-camera: 보스 격파 줌인 금지 유지, 수동·전체보기 불간섭 */
     banner('💀 보스 토벌! 엘릭서 만땅 · 킬 +5',2200); sfx('crown');
-    if((S.__bossWave||0)<5){ S.__bossWave=(S.__bossWave||0)+1;   /* v220 P9: 5웨이브 확장 */ setTimeout(function(){ try{ if(S.over) return; S.bossSpawned=false; spawnBossNow(); banner('💀 보스 웨이브 '+(S.__bossWave+1)+' 강림!',2200); }catch(e){} },60000); }   /* v214 P9: 보스 레이드 — 최대 4웨이브·60s 주기 */
+    var __wcap=(typeof window.__waveCap==='function')?window.__waveCap():5, __wdel=(typeof window.__waveDelay==='function')?window.__waveDelay():(S.__bossWave||0);   /* v705: 난이도·지도별 웨이브 규칙(g18)에 위임 */
+    if((S.__bossWave||0)<__wcap){ S.__bossWave=(S.__bossWave||0)+1; setTimeout(function(){ try{ if(S.over) return; S.bossSpawned=false; spawnBossNow(); banner('💀 보스 '+(S.__bossWave+1)+'/'+__wcap+' 강림!',2200); }catch(e){} },(__wdel||60)*1000); }
     fx.push({x:S.boss.x,y:S.boss.y,t:0,dur:0.9,kind:'ring',col:'rgba(247,197,49,.95)'});
     S.boss=null; const kb=document.getElementById('ks-btn'); if(kb) kb.classList.add('hidden'); }
   for(const u of units) if(!u.dead){ try{ updateUnit(u,dt); }catch(err){ u.target=null; } }
