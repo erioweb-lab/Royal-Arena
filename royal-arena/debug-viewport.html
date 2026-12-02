@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RA 뷰포트 진단 v689</title>
+<style>
+  html,body{margin:0;padding:0;background:#05070e;color:#e8f0ff;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #panel{position:fixed;left:0;right:0;top:0;padding:10px 12px;background:rgba(8,14,26,.94);border-bottom:1px solid #2a3f6e;z-index:99999;font-size:12px;line-height:1.6}
+  .k{color:#7fb0ff;display:inline-block;min-width:150px}
+  .v{color:#ffd54f;font-weight:700}
+  .ok{color:#67d98a}.bad{color:#ff6b6b}
+  #copy{background:#1c3357;color:#ffe9b8;border:1px solid #6a7ea8;border-radius:8px;padding:7px 12px;font-family:inherit;font-size:12px;margin-top:6px}
+  #raw{white-space:pre-wrap;word-break:break-all;font-size:11px;color:#9fb0d0;margin-top:6px;max-height:38vh;overflow:auto}
+  #box{position:absolute;left:0;right:0;border:2px dashed #ff6b6b;}
+  #box span{position:absolute;right:4px;top:-16px;font-size:10px;color:#ff6b6b;background:#05070e;padding:0 3px}
+  #box2{position:absolute;left:0;right:0;border:2px solid #67d98a;}
+  #box2 span{position:absolute;right:4px;top:-16px;font-size:10px;color:#67d98a;background:#05070e;padding:0 3px}
+  #box3{position:fixed;left:0;right:0;border:2px solid #ff9d3c;}
+  #box3 span{position:absolute;right:4px;top:-16px;font-size:10px;color:#ff9d3c;background:#05070e;padding:0 3px}
+</style></head>
+<body>
+<div id="panel">
+  <div><span class="k">innerWidth × innerHeight</span><span class="v" id="a">-</span></div>
+  <div><span class="k">dpr</span><span class="v" id="b">-</span></div>
+  <div><span class="k">screen W×H</span><span class="v" id="c">-</span></div>
+  <div><span class="k">visualViewport.h</span><span class="v" id="d">-</span></div>
+  <div><span class="k">vv.offsetTop</span><span class="v" id="e">-</span></div>
+  <div><span class="k">vv.pageTop</span><span class="v" id="f">-</span></div>
+  <div><span class="k">documentElement.clientH</span><span class="v" id="g">-</span></div>
+  <div><span class="k">safe-area top/bottom</span><span class="v" id="h">-</span></div>
+  <div><span class="k">(vh - vv.h) 하단차</span><span class="v" id="i">-</span></div>
+  <div><span class="k">주소창 포함?</span><span class="v" id="j">-</span></div>
+  <button id="copy">값 복사</button>
+  <div id="raw"></div>
+</div>
+<div id="box2"><span>innerHeight 끝(Y)</span></div>
+<div id="box3"><span>visualViewport 끝(Y)</span></div>
+<div id="box"><span>screen.height 환산</span></div>
+<script>
+function px(n){return Math.round(n*100)/100;}
+function sa(prop){ var d=document.createElement('div'); d.style.cssText='position:fixed;top:0;left:0;height:env('+prop+');width:0'; document.body.appendChild(d);
+  var v=d.getBoundingClientRect().height; d.remove(); return v; }
+function render(){
+  var vv=window.visualViewport||{};
+  var de=document.documentElement;
+  var ih=window.innerHeight, iw=window.innerWidth;
+  var vh=vv.height||ih, ot=vv.offsetTop||0;
+  var saT=sa('safe-area-inset-top'), saB=sa('safe-area-inset-bottom');
+  document.getElementById('a').textContent=iw+' × '+ih;
+  document.getElementById('b').textContent=window.devicePixelRatio;
+  document.getElementById('c').textContent=screen.width+' × '+screen.height+' (avail '+screen.availWidth+'×'+screen.availHeight+')';
+  document.getElementById('d').textContent=px(vh);
+  document.getElementById('e').textContent=px(ot);
+  document.getElementById('f').textContent=px(vv.pageTop||0);
+  document.getElementById('g').textContent=de.clientHeight;
+  document.getElementById('h').textContent=px(saT)+' / '+px(saB);
+  var diff=px(ih-vh);
+  document.getElementById('i').textContent=diff+'  ('+(diff>40?'툴바 있음':'툴바 없음/작음')+')';
+  var full=(screen.height-window.devicePixelRatio*saT);
+  document.getElementById('j').textContent=(ih<screen.height/2?'':'' )+((ih*1) < (screen.height-(window.devicePixelRatio?0:0))?'innerHeight < screen.height → 주소창/툴바 제외':'동일');
+  // 시각화
+  var b2=document.getElementById('box2'); b2.style.top=ih+'px'; b2.style.height='0px';
+  b2.style.top=(ih-1)+'px';
+  var b3=document.getElementById('box3'); b3.style.top=(ot+vh-2)+'px'; b3.style.height='0px';
+  var b1=document.getElementById('box'); b1.style.top='0px'; b1.style.height=(screen.height/window.devicePixelRatio)+'px';
+  document.getElementById('raw').textContent=JSON.stringify({
+    innerWidth:iw,innerHeight:ih,dpr:window.devicePixelRatio,
+    vvH:px(vh),vvOffsetTop:px(ot),vvPageTop:px(vv.pageTop||0),vvScale:vv.scale||1,
+    docClientH:de.clientHeight,docScrollH:de.scrollHeight,
+    screenW:screen.width,screenH:screen.height,availW:screen.availWidth,availH:screen.availHeight,
+    safeTop:px(saT),safeBottom:px(saB),orientation:screen.orientation?screen.orientation.type:'n/a',
+    ua:navigator.userAgent.slice(0,90)
+  },null,1);
+}
+render();
+addEventListener('resize',render,{passive:true});
+addEventListener('orientationchange',()=>setTimeout(render,300),{passive:true});
+if(window.visualViewport){ visualViewport.addEventListener('resize',render); visualViewport.addEventListener('scroll',render); }
+document.getElementById('copy').onclick=function(){
+  var t=document.getElementById('raw').textContent;
+  var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy'); this.textContent='복사됨!'; }catch(e){}
+  ta.remove(); setTimeout(()=>{this.textContent='값 복사';},1500);
+};
+</script>
+</body></html>
