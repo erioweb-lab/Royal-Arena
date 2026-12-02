@@ -80,4 +80,31 @@
   window.__waveInfo=function(){ return {d:diff0(),m:mapIdx0(),delay:window.__waveDelay(),cap:window.__waveCap()}; };
 
   setInterval(window.__raTensionTick,200);
+
+  /* ---- v708: 덱 편집 그리드 5열 2행 강제(JS) — CSS 우선순위·인라인 스타일 충돌을 우회 ---- */
+  function deckGrid(){
+    try{
+      var ov=document.getElementById('deck-edit'); if(!ov) return;
+      var dks=ov.querySelectorAll('.dk'); if(!dks.length) return;
+      var seen=[]; for(var i=0;i<dks.length;i++){ var pa=dks[i].parentNode; if(pa&&seen.indexOf(pa)<0) seen.push(pa); }
+      seen.forEach(function(g){
+        var n=0; for(var c=g.firstElementChild;c;c=c.nextElementSibling){ if(c.className&&String(c.className).indexOf('dk')>=0) n++; }
+        if(n<4) return;   /* 카드 그리드만 */
+        g.style.setProperty('display','grid','important');
+        g.style.setProperty('grid-template-columns','repeat(5,minmax(0,1fr))','important');
+        g.style.setProperty('gap','4px','important');
+        g.style.setProperty('max-height','124px','important');
+        g.style.setProperty('overflow-y','auto','important');
+        g.style.setProperty('max-width','430px','important');
+        g.style.setProperty('width','100%','important');
+      });
+      for(var j=0;j<dks.length;j++){
+        dks[j].style.setProperty('height','58px','important');
+        dks[j].style.setProperty('min-width','0','important');
+        dks[j].style.setProperty('width','100%','important');
+      }
+    }catch(e){}
+  }
+  window.__deckGrid=deckGrid;
+  setInterval(deckGrid,300);
 })();
