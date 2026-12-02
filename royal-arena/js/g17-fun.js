@@ -129,22 +129,25 @@
   try{ var _rs=startMatch; startMatch=function(){ var r=_rs.apply(this,arguments); fired={}; hide(); return r; }; }catch(e){}
 })();
 
-/* v688: '다음 카드'를 손패 행 **밖**(엘릭서 줄 왼쪽)으로 → 손패가 화면 전체 폭 사용 */
+/* v689: '다음 카드'를 손패 좌하단(손패 행 안)으로 복원 — 카드 하단과 같은 기준선 */
 (function(){
   function place(){
     try{
-      var slot=document.getElementById('next-slot'), hand=document.getElementById('cards'), elx=document.getElementById('elixir-row');
+      var slot=document.getElementById('next-slot'), hand=document.getElementById('cards');
       if(!slot||!hand) return;
       var hr=hand.getBoundingClientRect(); if(!hr.height) return;
-      var er=elx?elx.getBoundingClientRect():null;
       var sh=slot.getBoundingClientRect().height||32;
-      /* 엘릭서 줄이 있으면 그 줄의 세로 중앙에, 없으면 손패 바로 아래에 붙인다 */
-      var top=Math.round(hr.bottom+1);   /* v688: 카드 바로 아래 — 카드와 절대 겹치지 않음 */
+      var sw=slot.getBoundingClientRect().width||32;
       slot.style.left='6px'; slot.style.right='auto';
-      slot.style.top=top+'px'; slot.style.bottom='auto';
-      if(hand.style.paddingLeft!=='0px'){ hand.style.setProperty('padding-left','0','important'); hand.style.setProperty('padding-right','0','important'); }
-      window.__nextGeo={slot:[Math.round(slot.getBoundingClientRect().left),Math.round(slot.getBoundingClientRect().top)],
-        hand:[Math.round(hr.left),Math.round(hr.top),Math.round(hr.width)]};
+      slot.style.top=Math.round(hr.bottom-sh)+'px'; slot.style.bottom='auto';
+      var want=Math.round(sw+4);
+      if(hand.dataset.padl!==String(want)){
+        hand.dataset.padl=String(want);
+        hand.style.setProperty('padding-left',want+'px','important');
+        hand.style.setProperty('padding-right','0','important');
+      }
+      window.__nextGeo={slot:[Math.round(slot.getBoundingClientRect().left),Math.round(slot.getBoundingClientRect().top),Math.round(sw),Math.round(sh)],
+                        hand:[Math.round(hr.left),Math.round(hr.top),Math.round(hr.bottom)]};
     }catch(e){}
   }
   setInterval(place,300);
