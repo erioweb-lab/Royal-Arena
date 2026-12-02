@@ -1275,7 +1275,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v696</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v697</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -2844,6 +2844,11 @@ html body #cards .card .nm{font-size:10.2px !important}
 html body #next-card .emoji{width:34px !important;height:34px !important;flex:0 0 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;line-height:0 !important;overflow:visible !important}
 html body #next-card .art{width:34px !important;height:34px !important;object-fit:contain !important;border-radius:7px !important}
 html body #next-card .nm{font-size:9px !important;line-height:1.15 !important;max-height:2.3em !important}
+</style>
+<style id="ui-v697">/* v697: 다음카드 그래픽이 위아래 끝에 붙어 '짤림'으로 읽히던 문제 — 아트를 플레이트 안쪽으로 3px 인셋(패딩+object-fit contain), 흰 링/모서리 크롭 제거, 플레이트 배경 분리로 그림 자체의 여백 확보 */
+html body #next-card{overflow:visible !important}
+html body #next-card .emoji{width:36px !important;height:36px !important;flex:0 0 auto !important;display:flex !important;align-items:center !important;justify-content:center !important;line-height:0 !important}
+html body #next-card .art{width:36px !important;height:36px !important;padding:3px !important;box-sizing:border-box !important;object-fit:contain !important;object-position:50% 50% !important;border-radius:7px !important;background:radial-gradient(circle at 50% 35%, rgba(120,150,220,.30), rgba(12,22,42,.92) 72%) !important;box-shadow:inset 0 0 0 1px rgba(201,161,59,.55) !important;border:none !important;overflow:hidden !important}
 </style>
 </body>
 </html>
