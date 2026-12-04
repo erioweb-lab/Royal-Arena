@@ -108,7 +108,7 @@
    + '#deck-edit .sec small{font-size:11px;color:#a9bce6}'
    + '#deck-edit .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:430px;align-content:start}'
    + '#dk-deck{flex:0 0 auto;margin-top:3px}'
-   + '#dk-pool{flex:1 1 auto;min-height:64px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-top:3px}'
+   + '#dk-pool{flex:1 1 0%;min-height:64px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-top:3px}'
    + '#deck-edit .card{height:56px;min-height:56px;border-radius:11px;border:2px solid #2a3f6e;background:#101a30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;cursor:pointer;padding:2px}'
    + '#deck-edit .card img{width:28px;height:28px;object-fit:contain;display:block}'
    + '#deck-edit .card .em{font-size:21px;line-height:1}'
@@ -116,10 +116,10 @@
    + '#deck-edit .card .cost{position:absolute;right:3px;bottom:2px;font-size:8.5px;color:#c77dff;line-height:1}'
    + '#deck-edit .card{position:relative}'
    + '#deck-edit .card.dim{opacity:.32;filter:grayscale(1);pointer-events:none}'
-   + '#dk-foot{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:302px;margin-top:6px;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(9,15,28,0),rgba(9,15,28,.985) 30%)}'
+   + '#dk-foot{flex:0 0 auto;margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:302px;margin-top:6px;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(9,15,28,0),rgba(9,15,28,.985) 30%)}'
    + '#dk-foot button{height:40px;min-height:40px;border-radius:12px;font-family:Jua,sans-serif;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}'
    + '#dk-save{background:linear-gradient(180deg,#ffcc00,#ff9500);border:1px solid #ffe082;color:#221100}'
-   + '#dk-rand,#dk-close{background:linear-gradient(180deg,#2f3a58,#1b2338);border:1px solid #c89b3c;color:#ffe9b8}'
+   + '#btn-deck-random,#dk-close{background:linear-gradient(180deg,#2f3a58,#1b2338);border:1px solid #c89b3c;color:#ffe9b8}'
    + '#deck-syn{display:none !important}';
 
   var foldOpen = false;
@@ -189,7 +189,7 @@
             var c=C[k]||{}; var owned = (typeof window.__raOwned==='function')? window.__raOwned(k) : true;
             return '<div class="card'+(owned?'':' dim')+'" data-add="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
           }).join('')+'</div>'
-        + '<div id="dk-foot"><button id="dk-save" type="button">💾 저장</button><button id="dk-rand" type="button">🎲 랜덤</button><button id="dk-close" type="button">닫기</button></div>';
+        + '<div id="dk-foot"><button id="dk-save" type="button">💾 저장</button><button id="btn-deck-random" type="button">🎲 랜덤</button><button id="dk-close" type="button">닫기</button></div>';
       bind();
     }
 
@@ -228,7 +228,7 @@
       if(sv){ sv.onclick = function(ev){ if(ev) ev.preventDefault(); doSave(); };
               sv.onpointerup = function(ev){ if(!ev || ev.pointerType!=='mouse') doSave(); };
               sv.ontouchend = function(ev){ if(ev) ev.preventDefault(); doSave(); }; }
-      var rd = ov.querySelector('#dk-rand');
+      var rd = ov.querySelector('#btn-deck-random');
       if(rd) rd.onclick = function(){ deck = shuffleArr(poolAll().slice()).slice(0, DECK_SIZE); paint(); autosave(); try{ toast('덱을 랜덤으로 구성했어요'); }catch(e){} };
       var cl = ov.querySelector('#dk-close'); if(cl) cl.onclick = function(){ close(); };
       var fd = ov.querySelector('#dk-fold');
