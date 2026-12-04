@@ -168,3 +168,25 @@
   setInterval(check,60000);
   setTimeout(check,2000);
 })();
+
+
+/* ===== v717: 덱 편성 — 보유 카드 풀이 남는 세로 공간을 채우도록 인라인 강제 =====
+   CSS 규칙이 다른 시트의 flex:0 0 auto !important 에 밀려 적용되지 않았다(실측 poolH 124px 고정).
+   인라인은 !important 시트도 이기므로 JS로 직접 넣는다. 버튼 바는 margin-top:auto로 하단 고정. */
+(function(){
+  if(window.__deckFill) return; window.__deckFill=1;
+  setInterval(function(){
+    var ov=document.getElementById('deck-edit'); if(!ov) return;
+    var pool=null, foot=null, ch=ov.children;
+    for(var i=0;i<ch.length;i++){
+      if(ch[i].querySelector && ch[i].querySelector('[data-add]')) pool=ch[i];
+      if(ch[i].querySelector && ch[i].querySelector('#dk-save')) foot=ch[i];
+    }
+    if(!pool) return;
+    var ps=pool.style;
+    if(ps.flex!=='1 1 0%'){ ps.flex='1 1 0%'; ps.minHeight='0'; ps.height='auto'; ps.maxHeight='none'; ps.overflowY='auto'; ps.overflowX='hidden'; ps.alignContent='start'; ps.setProperty('grid-auto-rows','56px'); ps.setProperty('padding-bottom','6px'); ps.webkitOverflowScrolling='touch'; }
+    if(foot){ var fs=foot.style;
+      if(fs.marginTop!=='auto'){ fs.marginTop='auto'; fs.position='sticky'; fs.bottom='0'; fs.zIndex='9'; fs.width='100%'; fs.maxWidth='302px'; fs.background='linear-gradient(180deg,rgba(9,15,28,0),rgba(9,15,28,.98) 32%)'; fs.padding='6px 0 calc(6px + env(safe-area-inset-bottom,0px))'; }
+    }
+  }, 250);
+})();

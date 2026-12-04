@@ -650,6 +650,34 @@ function openDeckEditor(){
         try{ if(typeof updateDeckChip==='function') updateDeckChip(); }catch(e4){}
       }catch(e){ try{ toast('저장 실패 — 저장 공간을 확인하세요'); }catch(e2){} }
     };
+    /* v716: 저장 3중 바인딩(클릭·포인터업·터치엔드) + 10장 자동 패딩 + 편집 자동저장 — render()마다 재바인딩되므로 innerHTML 재생성에도 살아남는다 */
+    function __persist(){ try{ localStorage.setItem(DECK_SLOTS[slot],JSON.stringify(deck)); localStorage.setItem('ra_deck_active',String(slot)); return true; }catch(e){ return false; } }
+    function __pad10(){ var pool=Object.keys(CARDS).filter(function(k){ return deck.indexOf(k)<0; }); while(deck.length<10 && pool.length) deck.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); return deck.length; }
+    function __autoSave(){ try{ __pad10(); __persist(); }catch(e){} }
+    function __doSave(){
+      if(window.__raSaveAt && Date.now()-window.__raSaveAt<450) return; window.__raSaveAt=Date.now();
+      __pad10();
+      var ok=__persist(), chk=null; try{ chk=JSON.parse(localStorage.getItem(DECK_SLOTS[slot])||'null'); }catch(e){}
+      if(ok && Array.isArray(chk) && chk.length===deck.length){
+        try{ toast('덱 슬롯 '+(slot+1)+'에 '+deck.length+'장 저장했어요'); }catch(e){}
+        try{ banner('덱 슬롯 '+(slot+1)+' · '+deck.length+'장 저장 완료',1800); }catch(e){}
+        try{ if(typeof window.__deckPick==='function') window.__deckPick(); }catch(e){}
+        try{ document.dispatchEvent(new CustomEvent('ra:deck-saved',{detail:{slot:slot,deck:deck.slice()}})); }catch(e){}
+        ov.remove(); style.remove();
+      } else { try{ toast('저장 실패'); }catch(e){} }
+    }
+    window.__raDeckSaveNow=__doSave;
+    (function(){
+      var sv=ov.querySelector('#dk-save');
+      if(sv){ sv.onclick=function(){ __doSave(); };
+        sv.onpointerup=function(ev){ if(!ev||ev.pointerType!=='mouse') __doSave(); };
+        sv.ontouchend=function(){ __doSave(); }; }
+      var cv=ov.querySelector('#dk-close'); if(cv) cv.onclick=function(){ __autoSave(); ov.remove(); style.remove(); };
+      ov.querySelectorAll('[data-rm]').forEach(function(b){ var old=b.onclick; b.onclick=function(){ if(old) old.call(b); __autoSave(); }; });
+      ov.querySelectorAll('[data-add]').forEach(function(b){ var old=b.onclick; b.onclick=function(){ if(old) old.call(b); __autoSave(); }; });
+      ov.querySelectorAll('[data-slot]').forEach(function(b){ var old=b.onclick; b.onclick=function(){ if(old) old.call(b); try{ sfx('tap'); }catch(e){} }; });
+    })();
+
   }
   render(); document.body.appendChild(ov);
 }

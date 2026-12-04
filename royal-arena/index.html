@@ -1275,7 +1275,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v715</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v718</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -2929,6 +2929,14 @@ html body #deck-edit .dkw .dk{height:58px !important; min-height:58px !important
 html body #deck-edit .dkw .dk > div[title], html body #deck-edit .dkw .dk > div:not([class]){display:none !important}
 html body #deck-edit .dkw .dk .art{width:30px !important; max-height:30px !important}
 html body #deck-edit > div:last-child{margin-top:auto !important}
+</style>
+<style id="ui-v716">/* v716: 하단 빈 공간 제거 — 보유 카드 풀이 남는 세로를 채우고 스크롤량 감소, 버튼 바 하단 고정 */
+html body #deck-edit{padding:6px 10px 4px !important}
+html body #deck-edit > div:has(> [data-add]){flex:1 1 auto !important; min-height:0 !important; max-height:none !important; overflow-y:auto !important; align-content:start !important; grid-auto-rows:56px !important; width:100% !important; max-width:430px !important; padding:2px 0 6px !important; overscroll-behavior:contain !important; -webkit-overflow-scrolling:touch !important}
+html body #deck-edit > div:has(> #dk-save){margin-top:auto !important; position:sticky !important; bottom:0 !important; padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px)) !important; background:linear-gradient(180deg,rgba(9,15,28,0),rgba(9,15,28,.98) 32%) !important; width:100% !important; max-width:302px !important; z-index:9 !important}
+html body #deck-edit .dkw .dk{height:58px !important; min-height:58px !important}
+html body #deck-edit button.dk[data-slot]{height:40px !important; min-height:40px !important; max-height:40px !important}
+html body #deck-edit #dk-save, html body #deck-edit #btn-deck-random, html body #deck-edit #dk-close{touch-action:manipulation !important; -webkit-tap-highlight-color:transparent !important}
 </style>
 </body>
 </html>
