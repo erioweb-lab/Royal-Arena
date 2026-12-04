@@ -88,8 +88,10 @@
       var dks=ov.querySelectorAll('.dk'); if(!dks.length) return;
       var seen=[]; for(var i=0;i<dks.length;i++){ var pa=dks[i].parentNode; if(pa&&seen.indexOf(pa)<0) seen.push(pa); }
       seen.forEach(function(g){
-        var n=0; for(var c=g.firstElementChild;c;c=c.nextElementSibling){ if(c.className&&String(c.className).indexOf('dk')>=0) n++; }
-        if(n<4) return;   /* 카드 그리드만 */
+        var n=0, btns=0; for(var c=g.firstElementChild;c;c=c.nextElementSibling){
+          if(c.className&&String(c.className).indexOf('dk')>=0) n++;
+          if(c.tagName==='BUTTON'||c.hasAttribute&&c.hasAttribute('data-slot')) btns++; }
+        if(n<4||btns>0) return;   /* v712: 카드 그리드만 — 덱 슬롯 버튼(2개)은 카드 그리드가 아니다 */
         g.style.setProperty('display','grid','important');
         g.style.setProperty('grid-template-columns','repeat(5,minmax(0,1fr))','important');
         g.style.setProperty('gap','4px','important');
@@ -104,6 +106,7 @@
         g.style.setProperty('width','100%','important');
       });
       for(var j=0;j<dks.length;j++){
+        if(dks[j].hasAttribute&&dks[j].hasAttribute('data-slot')) continue;   /* v712: 슬롯 버튼은 카드 셀 규격 제외 */
         dks[j].style.setProperty('height','58px','important');
         dks[j].style.setProperty('align-self','start','important');
         dks[j].style.setProperty('flex','0 0 auto','important');
