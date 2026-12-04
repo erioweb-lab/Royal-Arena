@@ -120,7 +120,11 @@
    + '#dk-foot button{height:40px;min-height:40px;border-radius:12px;font-family:Jua,sans-serif;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}'
    + '#dk-save{background:linear-gradient(180deg,#ffcc00,#ff9500);border:1px solid #ffe082;color:#221100}'
    + '#btn-deck-random,#dk-close{background:linear-gradient(180deg,#2f3a58,#1b2338);border:1px solid #c89b3c;color:#ffe9b8}'
-   + '#deck-syn{display:none !important}';
+   + '#deck-syn{display:none !important}'
+   /* v719b: 구버전 시트(ui-v712~716)의 nth-last-child 규칙을 이긴다 — foot이 늘어나 버튼 아래 90px 공백이 생기던 원인 */
+   + 'html body #deck-edit > #dk-foot{flex:0 0 auto !important;margin-top:auto !important;height:auto !important;position:static !important}'
+   + 'html body #deck-edit > #dk-pool{flex:1 1 0% !important;min-height:64px !important}'
+   + 'html body #deck-edit #deck-syn{display:none !important}';
 
   var foldOpen = false;
 
