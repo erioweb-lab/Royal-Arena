@@ -84,7 +84,7 @@
 
   /* ---- 편집기 (단일 구현 · 타이머 없음 · 렌더는 사용자 조작 시에만) ---- */
   var CSS = ''
-   + '#deck-edit{position:fixed;inset:0;z-index:80;background:rgba(5,8,18,.965);display:flex;flex-direction:column;align-items:center;padding:6px 10px 0;overflow:hidden;font-family:Jua,sans-serif;-webkit-tap-highlight-color:transparent}'
+   + '#deck-edit{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-height:100dvh;z-index:80;background:rgba(5,8,18,.965);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 10px 0;overflow:hidden;font-family:Jua,sans-serif;-webkit-tap-highlight-color:transparent}'
    + '#deck-edit *{box-sizing:border-box}'
    + '#dk-head{font-size:20px;color:#f7c531;line-height:1.25;margin-top:1px;white-space:nowrap}'
    + '#dk-fold{margin:3px 0 0;background:rgba(20,32,56,.9);border:1px solid #4a6fa5;color:#c3d2f2;border-radius:10px;padding:3px 13px;font-family:Jua,sans-serif;font-size:12px}'
