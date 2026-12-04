@@ -859,6 +859,12 @@ v679 시너지가 경기 시작 배너로만 보이던 문제를 해결. 덱 편
 
 기존(물리 145px) 대비 **물리 184~208px로 +27~43%**. `RUN_GATES:ALL_OK`, pageerror 0.
 
+## v710 (2026-12-02) — 덱 편성 화면 카드 겹침 수복
+- 증상: 360×601에서 덱 카드가 세로로 45px씩 겹쳐 그림(원인: `#deck-edit`가 flex 컬럼이라 세로 공간이 부족할 때 그리드가 **flex-shrink로 압축**되어 58px 카드가 13px 행에 들어가 다음 행과 겹침). 844 이상에서는 여유가 있어 증상 없음 → 작은 화면에서만 발생.
+- 조치: 그리드에 `grid-auto-rows:58px` · `align-content:start` · `flex:0 0 auto` · `min-height:0`, 카드에 `align-self:start` · `flex:0 0 auto` · `height/max-height:58px`를 JS(g18 `__deckGrid`)와 CSS(`style#ui-v710`) **양쪽**에서 강제. 오버레이(`#deck-edit`)가 스크롤을 담당.
+- 실측(360×601 · 360×700 · 390×844 · 412×915): 카드 겹침 **0쌍**, 행 높이 58px 고정, 덱 슬롯 8장 그리드 h=120, 보유 35장 그리드 h=124(내부 스크롤 431→124), 저장/랜덤/닫기 버튼이 360×601에서도 화면 안(542~580), 에러 0 → `V710_VERIFY:ALL_OK`.
+- 칩 `v710` · SW `royal-arena-v710`.
+
 ## v708~v709 (2026-12-02) — 덱 그리드 5열 확정 · 요새 카드 완전 삭제
 - v707까지 CSS(`!important`)로 5열을 강제했으나 **인라인 그리드에 밀려 미적용** → v708에서 JS 후처리(`window.__deckGrid`, 300ms)로 `.dk` 직계 부모에 `display:grid`+`repeat(5,minmax(0,1fr))`를 직접 설정.
 - v709: v708의 `:scope > .dk` 개수 판정이 실패해 그리드가 적용되지 않던 것을 **`firstElementChild` 순회 카운트**로 교체.

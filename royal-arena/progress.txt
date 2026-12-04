@@ -207,3 +207,5 @@ v689: 다음카드 손패 좌하단 복원. 실기기 캡처와 내부검증 세
 [v707 2026-12-02] 덱 그리드 5열 2행 최종(.dk 자식 그리드 강제·셀 58px·2행 124px). LIVE_V707.
 
 [v708~709 2026-12-02] 덱 그리드 5열 JS 강제(__deckGrid), 요새 CARDS까지 삭제(35종 표시). V709_VERIFY ALL_OK. HANDOFF/PROMPT 갱신.
+
+[v710 2026-12-02] 덱 편성 카드 겹침 수복 — flex-shrink 압축 차단(flex:0 0 auto, grid-auto-rows 58px, align-content start). 4뷰포트 겹침 0쌍. GATES OK.

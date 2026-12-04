@@ -95,11 +95,18 @@
         g.style.setProperty('gap','4px','important');
         g.style.setProperty('max-height','124px','important');
         g.style.setProperty('overflow-y','auto','important');
+        /* v710: flex 부모가 그리드를 눌러 행이 겹치던 문제 — 고정 행 높이 + 축소 금지 */
+        g.style.setProperty('grid-auto-rows','58px','important');
+        g.style.setProperty('align-content','start','important');
+        g.style.setProperty('flex','0 0 auto','important');
+        g.style.setProperty('min-height','0','important');
         g.style.setProperty('max-width','430px','important');
         g.style.setProperty('width','100%','important');
       });
       for(var j=0;j<dks.length;j++){
         dks[j].style.setProperty('height','58px','important');
+        dks[j].style.setProperty('align-self','start','important');
+        dks[j].style.setProperty('flex','0 0 auto','important');
         dks[j].style.setProperty('min-width','0','important');
         dks[j].style.setProperty('width','100%','important');
       }
