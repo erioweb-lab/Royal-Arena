@@ -130,7 +130,14 @@
 
   function art(k){
     var C = cards(), c = C[k]||{};
-    try{ if(window.ART && ART[k]) return '<img src="'+ART[k]+'" alt="">'; }catch(e){}
+    /* v720: ART/ART_NEW 는 const 전역 렉시컬 바인딩 — window.ART 로는 잡히지 않는다(g19 초기 구현 실수).
+       bare 식별자로 참조하고, 없을 때만 이모지로 폴백. */
+    try{
+      if(typeof ART!=='undefined' && ART[k]) return '<img src="'+ART[k]+'" alt="" loading="eager" decoding="sync">';
+    }catch(e){}
+    try{
+      if(typeof ART_NEW!=='undefined' && ART_NEW[k]) return '<img src="'+ART_NEW[k]+'" alt="" loading="eager" decoding="sync">';
+    }catch(e){}
     return '<span class="em">'+(c.emoji||'?')+'</span>';
   }
   function diagHTML(deckArr){

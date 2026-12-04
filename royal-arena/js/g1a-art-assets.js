@@ -511,6 +511,7 @@ const DECK_SLOTS=['ra_deck_slot1','ra_deck_slot2'];   /* v262: 슬롯 3 제거 �
 const DECK_DEFAULTS=[['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon'],
                      ['prince','wizard','sniper','valk','boar','bomber','babyd','cleric']];
 function loadDeckSlot(n){ try{ if(typeof localStorage==='undefined') return null;
+  if(window.__RA_DECK_OWNER) return window.__raDeckLoad(n);   /* v720: g19 단일 소유 */
   const s=JSON.parse(localStorage.getItem(DECK_SLOTS[n])||'null');
   if(!Array.isArray(s)) return DECK_DEFAULTS[n];
   const ok=s.filter(k=>CARDS[k]);
