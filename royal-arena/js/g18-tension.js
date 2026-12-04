@@ -84,6 +84,7 @@
   /* ---- v708: 덱 편집 그리드 5열 2행 강제(JS) — CSS 우선순위·인라인 스타일 충돌을 우회 ---- */
   function deckGrid(){
     try{
+      if(window.__RA_DECK_OWNER) return;
       var ov=document.getElementById('deck-edit'); if(!ov) return;
       var dks=ov.querySelectorAll('.dk'); if(!dks.length) return;
       var seen=[]; for(var i=0;i<dks.length;i++){ var pa=dks[i].parentNode; if(pa&&seen.indexOf(pa)<0) seen.push(pa); }
@@ -176,6 +177,7 @@
 (function(){
   if(window.__deckFill) return; window.__deckFill=1;
   setInterval(function(){
+    if(window.__RA_DECK_OWNER) return;
     var ov=document.getElementById('deck-edit'); if(!ov) return;
     var pool=null, foot=null, ch=ov.children;
     for(var i=0;i<ch.length;i++){

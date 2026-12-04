@@ -1,0 +1,245 @@
+/* =====================================================================
+   v719: 덱 단일 소유 모듈 (Deck Owner)
+   배경 — 덱 관련 코드가 g1a(편집기)·g1c(랜덤버튼 주입)·g17(시너지 패널)·
+          g18(그리드 강제)에 흩어져 서로 덮어쓰며 다음 결함을 만들었다.
+   ① 저장 버그: loadDeckSlot()이 `const ok` 에 재할당 → TypeError → catch가
+      기본 덱을 반환. 저장은 되지만 다시 읽으면 항상 기본 덱 = "저장 안 됨".
+   ② 깜빡임: g18이 300ms마다 모든 .dk 그리드에 max-height:124px !important를
+      걸어, 보유 카드 풀(수십 장)까지 잘렸다/풀렸다 반복.
+   이 파일이 덱 상태·저장·로드·편집기를 단독으로 소유한다. 로드 순서는 맨 마지막.
+   ===================================================================== */
+(function(){
+  if(window.__RA_DECK_OWNER) return;
+  window.__RA_DECK_OWNER = 1;
+
+  var SLOTS = ['ra_deck_slot1','ra_deck_slot2'];
+  var DEFAULTS = [
+    ['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon'],
+    ['prince','wizard','sniper','valk','boar','bomber','babyd','cleric']
+  ];
+  var HAND_N = 5;
+  var DECK_SIZE = 10;
+
+  function cards(){ try{ return CARDS; }catch(e){ return window.CARDS||{}; } }
+  function poolAll(){ return Object.keys(cards()); }
+  function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  /* ---- 저장소 (단일 구현) ---- */
+  function slotIdx(){
+    try{ return parseInt(localStorage.getItem('ra_deck_active')||'0',10)===1?1:0; }catch(e){ return 0; }
+  }
+  /* 저장된 덱을 항상 "유효한 10장"으로 돌려준다. 실패 시 기본 덱(8장 유지). */
+  function load(n){
+    n = (n===1)?1:0;
+    var def = DEFAULTS[n].slice();
+    try{
+      var raw = localStorage.getItem(SLOTS[n]);
+      if(!raw) return def;
+      var arr = JSON.parse(raw);
+      if(!Array.isArray(arr)) return def;
+      var C = cards();
+      var out = [];
+      for(var i=0;i<arr.length;i++){
+        var k = arr[i];
+        if(!C[k]) continue;                 /* 존재하지 않는 카드 제거 */
+        if(k==='fort') continue;            /* v706 삭제 카드 */
+        if(out.indexOf(k)>=0) continue;     /* 중복 제거 */
+        out.push(k);
+      }
+      if(out.length < 8) return def;        /* v414: 8장 미만이면 기본 덱 */
+      if(out.length > DECK_SIZE) out = out.slice(0, DECK_SIZE);
+      return out;                           /* v719: 8~10장 그대로 반환 (const 재할당 버그 제거) */
+    }catch(e){ return def; }
+  }
+  function save(n, deckArr){
+    n = (n===1)?1:0;
+    var d = deckArr.slice(0, DECK_SIZE);
+    try{ localStorage.setItem(SLOTS[n], JSON.stringify(d)); localStorage.setItem('ra_deck_active', String(n)); }catch(e){ return false; }
+    try{
+      var back = JSON.parse(localStorage.getItem(SLOTS[n])||'null');
+      if(!Array.isArray(back) || back.length !== d.length) return false;
+      for(var i=0;i<d.length;i++){ if(back[i] !== d[i]) return false; }
+      return true;
+    }catch(e){ return false; }
+  }
+  /* 10장 자동 패딩 — 부족분을 보유 풀에서 무작위로 채운다(사용자 요청: 10장 기본) */
+  function pad10(deckArr){
+    var d = deckArr.slice();
+    var rest = poolAll().filter(function(k){ return d.indexOf(k)<0; });
+    shuffleArr(rest);
+    while(d.length < DECK_SIZE && rest.length) d.push(rest.pop());
+    return d.slice(0, DECK_SIZE);
+  }
+
+  /* 전역 노출 — 기존 코드(initDeck·__deckPick·g1c)가 이 함수들을 그대로 호출한다 */
+  window.loadDeckSlot = load;
+  window.activeSlot = slotIdx;
+  window.getActiveDeck = function(){ return load(slotIdx()); };
+  window.__raDeckLoad = load;
+  window.__raDeckSave = save;
+  window.__raDeckPad = pad10;
+  window.__raDeckState = function(){
+    return { slot: slotIdx(), stored: [load(0), load(1)], active: window.getActiveDeck() };
+  };
+
+  /* ---- 편집기 (단일 구현 · 타이머 없음 · 렌더는 사용자 조작 시에만) ---- */
+  var CSS = ''
+   + '#deck-edit{position:fixed;inset:0;z-index:80;background:rgba(5,8,18,.965);display:flex;flex-direction:column;align-items:center;padding:6px 10px 0;overflow:hidden;font-family:Jua,sans-serif;-webkit-tap-highlight-color:transparent}'
+   + '#deck-edit *{box-sizing:border-box}'
+   + '#dk-head{font-size:20px;color:#f7c531;line-height:1.25;margin-top:1px;white-space:nowrap}'
+   + '#dk-fold{margin:3px 0 0;background:rgba(20,32,56,.9);border:1px solid #4a6fa5;color:#c3d2f2;border-radius:10px;padding:3px 13px;font-family:Jua,sans-serif;font-size:12px}'
+   + '#dk-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px;margin-top:5px}'
+   + '#dk-slots button{height:40px;padding:2px 6px;border-radius:12px;border:2px solid #3d4c73;background:#101a30;color:#dfe8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Jua,sans-serif;line-height:1.1}'
+   + '#dk-slots button .e{font-size:16px}#dk-slots button .n{font-size:11px;color:#cfd8ea}'
+   + '#dk-slots button.on{border-color:#f7c531;box-shadow:0 0 10px rgba(247,197,49,.5)}'
+   + '#dk-stat{font-size:12px;color:#c3d2f2;margin-top:4px;text-align:center;line-height:1.4}'
+   + '#dk-diag-wrap{width:100%;max-width:430px;max-height:34vh;overflow-y:auto;margin-top:4px}'
+   + '#dk-diag-wrap.hide{display:none}'
+   + '#dk-diag{width:100%;padding:6px 8px;border-radius:10px;background:rgba(14,22,40,.86);border:1px solid rgba(255,179,0,.28);text-align:left}'
+   + '#dk-diag .t{font-size:12px;color:#f7c531;margin-bottom:2px}'
+   + '#dk-diag .r{display:flex;align-items:center;gap:6px;font-size:11px;margin-top:3px}'
+   + '#dk-diag .r .lbl{width:52px;white-space:nowrap}'
+   + '#dk-diag .r .bar{flex:1;height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}'
+   + '#dk-diag .r .bar i{display:block;height:100%}'
+   + '#dk-diag .r b{width:22px;text-align:right}'
+   + '#dk-diag .w{font-size:10.5px;line-height:1.35;color:#ffd7a0;background:rgba(224,92,110,.14);border:1px solid rgba(224,92,110,.4);border-radius:6px;padding:3px 6px;margin-top:3px}'
+   + '#dk-diag .ok{font-size:10.5px;color:#8fe0a8;background:rgba(103,217,138,.12);border:1px solid rgba(103,217,138,.35);border-radius:6px;padding:3px 6px}'
+   + '#deck-edit .sec{font-size:13px;color:#dfe8ff;margin-top:6px;line-height:1.35;text-align:center;flex:0 0 auto}'
+   + '#deck-edit .sec small{font-size:11px;color:#a9bce6}'
+   + '#deck-edit .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:430px;align-content:start}'
+   + '#dk-deck{flex:0 0 auto;margin-top:3px}'
+   + '#dk-pool{flex:1 1 auto;min-height:64px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-top:3px}'
+   + '#deck-edit .card{height:56px;min-height:56px;border-radius:11px;border:2px solid #2a3f6e;background:#101a30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;cursor:pointer;padding:2px}'
+   + '#deck-edit .card img{width:28px;height:28px;object-fit:contain;display:block}'
+   + '#deck-edit .card .em{font-size:21px;line-height:1}'
+   + '#deck-edit .card .nm{font-size:10px;color:#e6eeff;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}'
+   + '#deck-edit .card .cost{position:absolute;right:3px;bottom:2px;font-size:8.5px;color:#c77dff;line-height:1}'
+   + '#deck-edit .card{position:relative}'
+   + '#deck-edit .card.dim{opacity:.32;filter:grayscale(1);pointer-events:none}'
+   + '#dk-foot{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:302px;margin-top:6px;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(9,15,28,0),rgba(9,15,28,.985) 30%)}'
+   + '#dk-foot button{height:40px;min-height:40px;border-radius:12px;font-family:Jua,sans-serif;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}'
+   + '#dk-save{background:linear-gradient(180deg,#ffcc00,#ff9500);border:1px solid #ffe082;color:#221100}'
+   + '#dk-rand,#dk-close{background:linear-gradient(180deg,#2f3a58,#1b2338);border:1px solid #c89b3c;color:#ffe9b8}'
+   + '#deck-syn{display:none !important}';
+
+  var foldOpen = false;
+
+  function art(k){
+    var C = cards(), c = C[k]||{};
+    try{ if(window.ART && ART[k]) return '<img src="'+ART[k]+'" alt="">'; }catch(e){}
+    return '<span class="em">'+(c.emoji||'?')+'</span>';
+  }
+  function diagHTML(deckArr){
+    var C = cards();
+    var ax = {tank:0,air:0,splash:0,spell:0,build:0};
+    var cost=0, dps=0;
+    for(var i=0;i<deckArr.length;i++){
+      var k=deckArr[i], c=C[k]||{}; cost += (c.cost||0); if(c.dmg&&c.hs) dps += c.dmg/c.hs;
+      if(c.kind==='spell'){ ax.spell++; continue; }
+      if(c.kind==='building'){ ax.build++; if(c.splash) ax.splash++; continue; }
+      if((c.hitsAir||c.flying)&&c.targets!=='buildings') ax.air++;
+    }
+    var n = Math.max(1, deckArr.length);
+    var rows = [['tank','탱커',3],['air','대공',3],['splash','광역',3],['spell','주문',2],['build','건물',2]];
+    var bars = rows.map(function(r){
+      var v = ax[r[0]]||0, pct = Math.min(100, Math.round(v/r[2]*100)), col = v? '#67d98a':'#e05c6e';
+      return '<div class="r"><span class="lbl" style="color:'+col+'">'+r[1]+'</span><span class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></span><b style="color:'+(v?'#dfe8ff':'#ff8f8f')+'">'+v+'/'+r[2]+'</b></div>';
+    }).join('');
+    var warn = [];
+    if(!ax.tank) warn.push('탱커 없음 — 방어선 유지 약함');
+    if(!ax.air) warn.push('대공 없음 — 비행 유닛 취약');
+    if(!ax.spell) warn.push('주문 없음 — 광역 대응 불가');
+    if(cost/n >= 5.2) warn.push('평균 코스트 높음('+(Math.round(cost/n*10)/10)+')');
+    var w = warn.length? warn.map(function(w){ return '<div class="w">'+w+'</div>'; }).join('') : '<div class="ok">5축 균형 — 결점 없음</div>';
+    return '<div id="dk-diag"><div class="t">덱 진단 · 평균 코스트 '+(Math.round(cost/n*10)/10)+'</div>'+bars+'<div style="margin-top:5px">'+w+'</div></div>';
+  }
+
+  function openEditor(){
+    var old = document.getElementById('deck-edit'); if(old) old.remove();
+    var st = document.getElementById('dk-style'); if(!st){ st=document.createElement('style'); st.id='dk-style'; st.textContent=CSS; document.head.appendChild(st); }
+
+    var slot = slotIdx();
+    var deck = load(slot).slice();
+    var ov = document.createElement('div'); ov.id='deck-edit';
+    document.body.appendChild(ov);
+
+    function paint(){
+      var C = cards();
+      var cost=0,dps=0;
+      deck.forEach(function(k){ var c=C[k]||{}; cost+=(c.cost||0); if(c.dmg&&c.hs) dps+=c.dmg/c.hs; });
+      var n = Math.max(1, deck.length);
+      var rest = poolAll().filter(function(k){ return deck.indexOf(k)<0; });
+      ov.innerHTML = ''
+        + '<div id="dk-head">🃏 덱 편성</div>'
+        + '<button id="dk-fold" type="button">'+(foldOpen?'📊 덱 진단·시너지 접기 ▴':'📊 덱 진단·시너지 보기 ▾')+'</button>'
+        + '<div id="dk-slots">'
+          + [0,1].map(function(i){
+              return '<button data-slot="'+i+'" class="'+(i===slot?'on':'')+'"><span class="e">'+(i===0?'🅰':'🅱')+'</span><span class="n">덱 슬롯 '+(i+1)+'</span></button>';
+            }).join('')
+        + '</div>'
+        + '<div id="dk-stat">평균 엘릭서 '+(Math.round(cost/n*10)/10)+' · 평균 DPS '+Math.round(dps/n)+' · 슬롯 '+(slot+1)+' 편집 중</div>'
+        + '<div id="dk-diag-wrap" class="'+(foldOpen?'':'hide')+'">'+diagHTML(deck)+'</div>'
+        + '<div class="sec">전투 덱 '+deck.length+'/'+DECK_SIZE+' — 카드를 누르면 빠짐</div>'
+        + '<div id="dk-deck" class="grid">'+deck.map(function(k){
+            var c=C[k]||{};
+            return '<div class="card" data-rm="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
+          }).join('')+'</div>'
+        + '<div class="sec">보유 카드 풀 <small>(누르면 추가 · '+DECK_SIZE+'장이면 마지막 카드와 교체)</small></div>'
+        + '<div id="dk-pool" class="grid">'+rest.map(function(k){
+            var c=C[k]||{}; var owned = (typeof window.__raOwned==='function')? window.__raOwned(k) : true;
+            return '<div class="card'+(owned?'':' dim')+'" data-add="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
+          }).join('')+'</div>'
+        + '<div id="dk-foot"><button id="dk-save" type="button">💾 저장</button><button id="dk-rand" type="button">🎲 랜덤</button><button id="dk-close" type="button">닫기</button></div>';
+      bind();
+    }
+
+    function autosave(){ try{ save(slot, pad10(deck)); }catch(e){} }
+
+    function doSave(){
+      if(window.__raSaveAt && Date.now()-window.__raSaveAt < 400) return; window.__raSaveAt = Date.now();
+      deck = pad10(deck);
+      var ok = save(slot, deck);
+      if(ok){
+        try{ toast('덱 슬롯 '+(slot+1)+'에 '+deck.length+'장 저장했어요'); }catch(e){}
+        try{ banner('덱 슬롯 '+(slot+1)+' · '+deck.length+'장 저장 완료',1600); }catch(e){}
+        try{ sfx('crown'); }catch(e){}
+        try{ if(typeof window.__deckPick==='function') window.__deckPick(); }catch(e){}
+        try{ document.dispatchEvent(new CustomEvent('ra:deck-saved',{detail:{slot:slot,deck:deck.slice()}})); }catch(e){}
+        close();
+      } else {
+        try{ toast('저장 실패 — 기기 저장 공간을 확인하세요'); }catch(e){}
+      }
+    }
+    function close(){ try{ autosave(); }catch(e){} var e1=document.getElementById('deck-edit'); if(e1) e1.remove(); }
+
+    function bind(){
+      var q = function(s){ return ov.querySelectorAll(s); };
+      Array.prototype.forEach.call(q('#dk-slots button'), function(b){
+        b.onclick = function(){ slot = parseInt(b.getAttribute('data-slot'),10)||0; deck = load(slot).slice(); paint(); try{ sfx('tap'); }catch(e){} };
+      });
+      Array.prototype.forEach.call(q('#dk-deck .card'), function(b){
+        b.onclick = function(){ deck = deck.filter(function(k){ return k!==b.getAttribute('data-rm'); }); paint(); autosave(); };
+      });
+      Array.prototype.forEach.call(q('#dk-pool .card'), function(b){
+        b.onclick = function(){ var k=b.getAttribute('data-add'); if(deck.indexOf(k)>=0) return;
+          if(deck.length>=DECK_SIZE) deck.shift(); deck.push(k); paint(); autosave(); };
+      });
+      var sv = ov.querySelector('#dk-save');
+      if(sv){ sv.onclick = function(ev){ if(ev) ev.preventDefault(); doSave(); };
+              sv.onpointerup = function(ev){ if(!ev || ev.pointerType!=='mouse') doSave(); };
+              sv.ontouchend = function(ev){ if(ev) ev.preventDefault(); doSave(); }; }
+      var rd = ov.querySelector('#dk-rand');
+      if(rd) rd.onclick = function(){ deck = shuffleArr(poolAll().slice()).slice(0, DECK_SIZE); paint(); autosave(); try{ toast('덱을 랜덤으로 구성했어요'); }catch(e){} };
+      var cl = ov.querySelector('#dk-close'); if(cl) cl.onclick = function(){ close(); };
+      var fd = ov.querySelector('#dk-fold');
+      if(fd) fd.onclick = function(){ foldOpen = !foldOpen; var w=ov.querySelector('#dk-diag-wrap'); if(w) w.className = foldOpen?'':'hide';
+        fd.textContent = foldOpen?'📊 덱 진단·시너지 접기 ▴':'📊 덱 진단·시너지 보기 ▾'; try{ sfx('tap'); }catch(e){} };
+    }
+
+    paint();
+    window.__dkPaint = paint;
+  }
+
+  window.openDeckEditor = openEditor;
+  window.__raDeckOwnerReady = true;
+})();
