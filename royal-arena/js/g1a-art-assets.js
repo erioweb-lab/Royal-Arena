@@ -598,11 +598,13 @@ function openDeckEditor(){
     const cost=Math.round(deck.reduce((a,k)=>a+CARDS[k].cost,0)/deck.length*10)/10; const dpsAvg=Math.round(deck.reduce((a,k)=>{const c2=CARDS[k]; return a+((c2.dmg&&c2.hs)?(c2.dmg/c2.hs):0);},0)/deck.length);
     ov.innerHTML=
    '<div style="text-align:center;margin-top:2px"><span style="font-family:Jua,sans-serif;font-size:21px;color:#f7c531;white-space:nowrap">🃏 덱 편성</span></div>'+
+   '<div style="display:flex;justify-content:center;margin-top:5px">'
+     +'<button id="dk-fold" type="button" style="background:rgba(20,32,56,.9);border:1px solid #4a6fa5;color:#c3d2f2;border-radius:10px;padding:4px 14px;font-family:Jua,sans-serif;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.35)">📊 덱 진단·시너지 보기 ▾</button></div>'+   /* v711: 상단 요약 접기 */
    '<div style="display:flex;gap:8px;align-items:stretch;justify-content:center;margin-top:4px">'+
       DECK_SLOTS.map((_,n)=>'<button class="dk'+(n===slot?' on':'')+'" data-slot="'+n+'"><div class="dke">'+(n===0?'🅰':(n===1?'🅱':'🅲'))+'</div><div class="dkn">덱 슬롯 '+(n+1)+'</div></button>').join('')+'</div>'+
 
    '<div style="font-family:Jua,sans-serif;color:#c3d2f2;font-size:13px;margin-top:6px;padding-bottom:3px;line-height:1.45;text-align:center">평균 엘릭서 '+cost+' · 평균 DPS '+dpsAvg+' · 슬롯 '+(slot+1)+' 편집 중</div>'+
-   __deckDiagHTML(__deckDiag(deck))+
+   '<div id="dk-diag-wrap">'+__deckDiagHTML(__deckDiag(deck))+'</div>'+
       
       
      '<div style="font-family:Jua,sans-serif;color:#dfe8ff;font-size:14px;margin-top:10px">전투 덱 '+deck.length+'/10 — 카드를 누르면 빠짐</div>'+
@@ -619,11 +621,34 @@ function openDeckEditor(){
     ov.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ deck=deck.filter(k=>k!==b.dataset.rm); render(); });
     ov.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(deck.includes(b.dataset.add)) return;
       if(deck.length>=10) deck.shift(); deck.push(b.dataset.add); render(); });
+    (function(){   /* v711: 접기 토글 — 기본 접힘으로 카드·버튼 공간 확보 */
+      var fb=ov.querySelector('#dk-fold'); var fold=true;
+      function paint(){
+        var dg=ov.querySelector('#dk-diag-wrap'), sy=document.getElementById('deck-syn');
+        [dg,sy].forEach(function(el){ if(!el) return; el.style.display=fold?'none':''; });
+        if(fb) fb.textContent=(fold?'📊 덱 진단·시너지 보기 ▾':'📊 덱 진단·시너지 접기 ▴');
+      }
+      if(fb) fb.onclick=function(){ fold=!fold; paint(); try{ sfx('tap'); }catch(e){} };
+      var t0=setInterval(function(){ if(!document.getElementById('deck-edit')){ clearInterval(t0); return; }
+        var sy=document.getElementById('deck-syn'); if(sy&&sy.dataset.foldSync!=='1'){ sy.dataset.foldSync='1'; paint(); } },400);
+      paint();
+      window.__dkFold=paint;
+    })();
     ov.querySelector('#dk-close').onclick=()=>{ ov.remove(); style.remove(); };
     var __rb=ov.querySelector('#btn-deck-random'); if(__rb) __rb.onclick=function(){ var q=shuffle([...DECK]).slice(0,10);   /* v414: 랜덤 버튼 10장 */ try{ localStorage.setItem(DECK_SLOTS[slot],JSON.stringify(q)); }catch(e){} deck=q.slice(); render(); try{ toast('덱을 랜덤으로 구성했어요'); }catch(e){} try{ sfx('tap'); }catch(e){} };   /* v267: 랜덤 버튼 빌더 내장 — 렌더 후에도 생존·편집 슬롯에 저장 */
-    ov.querySelector('#dk-save').onclick=()=>{ if(deck.length!==10) return;
-      try{ localStorage.setItem(DECK_SLOTS[slot],JSON.stringify(deck)); localStorage.setItem('ra_deck_active',String(slot)); }catch(e){}
-      sfx('crown'); toast('덱 슬롯 '+(slot+1)+'에 저장했어요'); ov.remove(); style.remove(); };
+    ov.querySelector('#dk-save').onclick=()=>{   /* v711: 8~10장 모두 저장(구버전은 10장 아니면 무반응 = "저장 안 됨" 원인) */
+      if(deck.length<8){ try{ toast('카드가 8장 이상이어야 저장됩니다 ('+deck.length+'/8)'); sfx('tap'); }catch(e){} return; }
+      try{
+        localStorage.setItem(DECK_SLOTS[slot],JSON.stringify(deck));
+        localStorage.setItem('ra_deck_active',String(slot));
+        var __chk=JSON.parse(localStorage.getItem(DECK_SLOTS[slot])||'null');
+        if(!Array.isArray(__chk)||__chk.length!==deck.length) throw new Error('verify');
+        sfx('crown'); try{ banner('💾 덱 슬롯 '+(slot+1)+' · '+deck.length+'장 저장 완료',1800); }catch(e2){}
+        try{ toast('덱 슬롯 '+(slot+1)+'에 저장했어요'); }catch(e3){}
+        ov.remove(); style.remove();
+        try{ if(typeof updateDeckChip==='function') updateDeckChip(); }catch(e4){}
+      }catch(e){ try{ toast('저장 실패 — 저장 공간을 확인하세요'); }catch(e2){} }
+    };
   }
   render(); document.body.appendChild(ov);
 }

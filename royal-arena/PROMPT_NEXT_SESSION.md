@@ -3,10 +3,10 @@
 ---
 Royal Arena(로열 아레나) 브라우저 카드배틀 PWA를 이어서 작업해줘.
 
-**먼저 읽을 것**: `/home/user/workspace/ra/royal-arena/HANDOFF.md` (맨 위 30초 요약 + 필수 규칙), 그다음 `royal-arena-changelog.md`의 v690~v709 항목.
+**먼저 읽을 것**: `/home/user/workspace/ra/royal-arena/HANDOFF.md` (맨 위 30초 요약 + 필수 규칙), 그다음 `royal-arena-changelog.md`의 v690~v711 항목.
 
 **현재 상태**
-- 라이브: https://erioweb-lab.github.io/Royal-Arena/royal-arena/index.html — 칩 **v709**
+- 라이브: https://erioweb-lab.github.io/Royal-Arena/royal-arena/index.html — 칩 **v711**
 - 손패 5장 + 다음카드(실제 카드 50% 축소 `#next-mini`), 유물 8종, 시너지
 - 난이도: 악몽 hp1.42/dmg1.38, 지옥 hp1.78/dmg1.60, 보스 최대 5/6/8 웨이브 순차 등장, 지도별 간격 60→44 / 54→30 / 46→14초
 - 삭제됨(되살리지 말 것): 일일보상·전장이벤트(총공세 3택1)·첫승보너스·후반 엘릭서 가속·최전방 요새 카드
@@ -22,6 +22,8 @@ Royal Arena(로열 아레나) 브라우저 카드배틀 PWA를 이어서 작업�
 8. UI 문자열은 literal 한글
 9. **CSS `!important`가 인라인 스타일에 밀리면 JS로 직접 인라인 설정**(v709 방식)
 10. 카드 삭제는 `DECK`과 `CARDS` **양쪽**에서 해야 편집기 목록에서 사라진다
+11. 덱 저장은 **8~10장 허용**(`deck.length<8`만 차단). 10장 강제로 되돌리면 8장 기본덱 저장이 무반응이 된다
+12. 덱 편집 상단 요약(진단·시너지)은 `#dk-fold` 토글로 접힌다(기본 접힘). 시너지는 g17이 400ms마다 재생성하므로 접힘 상태를 주기적으로 재적용해야 한다
 
 **이번에 할 일**
 <여기에 작업을 적으세요>
