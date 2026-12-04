@@ -644,6 +644,7 @@ function openDeckEditor(){
         var __chk=JSON.parse(localStorage.getItem(DECK_SLOTS[slot])||'null');
         if(!Array.isArray(__chk)||__chk.length!==deck.length) throw new Error('verify');
         sfx('crown'); try{ banner('💾 덱 슬롯 '+(slot+1)+' · '+deck.length+'장 저장 완료',1800); }catch(e2){}
+        try{ window.__raDeckSaved=(window.__raDeckSaved||0)+1; document.dispatchEvent(new CustomEvent('ra:deck-saved',{detail:{slot:slot,deck:deck.slice()}})); if(typeof window.__deckPick==='function') window.__deckPick(); }catch(e5){}
         try{ toast('덱 슬롯 '+(slot+1)+'에 저장했어요'); }catch(e3){}
         ov.remove(); style.remove();
         try{ if(typeof updateDeckChip==='function') updateDeckChip(); }catch(e4){}

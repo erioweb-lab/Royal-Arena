@@ -118,3 +118,53 @@
   window.__deckGrid=deckGrid;
   setInterval(deckGrid,300);
 })();
+/* ===== v713: 버전 감시·강제 새로고침 =====
+   배경: SW가 JS를 cache-first로 서빙해 index.html만 갱신되고 코드는 구버전에 고정되는 사고가 있었다.
+   (증상: 칩 v710 인데 서버는 v712 — "덱 저장 안 됨"이 계속 재현) 대책: sw.js 코드 네트워크 우선 + 이 감시기. */
+(function(){
+  if(window.__raVersionWatch) return; window.__raVersionWatch=1;
+  var chip=document.getElementById('verchip');
+  var cur=chip?String(chip.textContent).trim():'';
+  if(!cur) return;
+  var busy=false;
+  function hardReload(){
+    var done=false;
+    function go(){ if(done) return; done=true; location.reload(); }
+    try{
+      if(window.caches&&caches.keys){
+        caches.keys().then(function(ks){
+          return Promise.all(ks.map(function(k){ return caches.delete(k); }));
+        }).then(function(){
+          if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){
+            return navigator.serviceWorker.getRegistrations().then(function(rs){
+              return Promise.all(rs.map(function(r){ return r.unregister(); }));
+            });
+          }
+        }).then(go, go);
+        setTimeout(go, 2500);
+        return;
+      }
+    }catch(e){}
+    go();
+  }
+  window.__raHardReload=hardReload;
+  function paint(b){
+    var el=document.getElementById('ra-upd');
+    if(!el){
+      el=document.createElement('button'); el.id='ra-upd'; el.type='button';
+      el.onclick=function(){ el.textContent='업데이트 중…'; hardReload(); };
+      document.body.appendChild(el);
+    }
+    el.textContent='새 버전 '+b+' — 탭하여 새로고침';
+  }
+  function check(){
+    if(busy) return; busy=true;
+    fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+      busy=false;
+      if(j&&j.build&&String(j.build).trim()!==cur) paint(j.build);
+    }).catch(function(){ busy=false; });
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+  setInterval(check,60000);
+  setTimeout(check,2000);
+})();
