@@ -22,6 +22,13 @@
 
   function cards(){ try{ return CARDS; }catch(e){ return window.CARDS||{}; } }
   function poolAll(){ return Object.keys(cards()); }
+  /* v744: 소유(해금) 판정 — 잠금 카드가 덱에 들어가던 문제의 단일 기준 */
+  function owned(k){
+    try{ if(typeof __raOwned==='function') return !!__raOwned(k); }catch(e){}
+    try{ if(typeof window.__raOwned==='function') return !!window.__raOwned(k); }catch(e){}
+    return true;
+  }
+  function ownedPool(){ return poolAll().filter(owned); }
   function shuffleArr(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
   /* ---- 저장소 (단일 구현) ---- */
@@ -65,7 +72,7 @@
   /* 10장 자동 패딩 — 부족분을 보유 풀에서 무작위로 채운다(사용자 요청: 10장 기본) */
   function pad10(deckArr){
     var d = deckArr.slice();
-    var rest = poolAll().filter(function(k){ return d.indexOf(k)<0; });
+    var rest = ownedPool().filter(function(k){ return d.indexOf(k)<0; });   /* v744: 잠금 카드 제외 */
     shuffleArr(rest);
     while(d.length < DECK_SIZE && rest.length) d.push(rest.pop());
     return d.slice(0, DECK_SIZE);
@@ -159,6 +166,7 @@
    + 'html body #deck-edit .card .st{grid-row:3 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2;font-size:8.5px !important;line-height:12px !important;height:12px !important}'
    + 'html body #deck-edit .card .em{grid-row:1 !important}'
    + 'html body #deck-edit .card .cost{z-index:4 !important}'
+   + 'html body #deck-edit #dk-pool .card.dim{cursor:not-allowed !important}'
    /* v742: 겹침의 근본 원인 — 레거시 규칙(index.html)이 grid-auto-rows:56px/58px !important 로 행 트랙을
       카드 높이(72~80px)보다 작게 잡아 각 행 카드가 트랙을 20px 넘쳐 다음 행 카드를 덮었다.
       행 트랙을 카드 내용 높이(max-content)로 강제해 어떤 뷰포트에서도 행이 겹칠 수 없게 한다. */
@@ -329,7 +337,10 @@
         b.onclick = function(){ deck = deck.filter(function(k){ return k!==b.getAttribute('data-rm'); }); paint(); autosave(); };
       });
       Array.prototype.forEach.call(q('#dk-pool .card'), function(b){
-        b.onclick = function(){ var k=b.getAttribute('data-add'); if(deck.indexOf(k)>=0) return;
+        b.onclick = function(){
+          var k=b.getAttribute('data-add');
+          if(!owned(k)){ try{ toast('아직 해금되지 않은 카드예요 — 전투에서 획득하면 사용할 수 있어요'); }catch(e){} return; }   /* v744: 잠금 카드 선택 차단 */
+          if(deck.indexOf(k)>=0) return;
           if(deck.length>=DECK_SIZE) deck.shift(); deck.push(k); paint(); autosave(); };
       });
       var sv = ov.querySelector('#dk-save');
@@ -337,7 +348,7 @@
               sv.onpointerup = function(ev){ if(!ev || ev.pointerType!=='mouse') doSave(); };
               sv.ontouchend = function(ev){ if(ev) ev.preventDefault(); doSave(); }; }
       var rd = ov.querySelector('#btn-deck-random');
-      if(rd) rd.onclick = function(){ deck = shuffleArr(poolAll().slice()).slice(0, DECK_SIZE); paint(); autosave(); try{ toast('덱을 랜덤으로 구성했어요'); }catch(e){} };
+      if(rd) rd.onclick = function(){ deck = shuffleArr(ownedPool().slice()).slice(0, DECK_SIZE); paint(); autosave(); try{ toast('덱을 랜덤으로 구성했어요'); }catch(e){} };
       var cl = ov.querySelector('#dk-close'); if(cl) cl.onclick = function(){ close(); };
       var fd = ov.querySelector('#dk-fold');
       if(fd) fd.onclick = function(){ foldOpen = !foldOpen; var w=ov.querySelector('#dk-diag-wrap'); if(w) w.className = foldOpen?'':'hide';
