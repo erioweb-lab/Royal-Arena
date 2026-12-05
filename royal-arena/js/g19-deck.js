@@ -159,6 +159,12 @@
    + 'html body #deck-edit .card .st{grid-row:3 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2;font-size:8.5px !important;line-height:12px !important;height:12px !important}'
    + 'html body #deck-edit .card .em{grid-row:1 !important}'
    + 'html body #deck-edit .card .cost{z-index:4 !important}';
+   /* v741: 겹침의 근본 원인 — 레거시 규칙(index.html)이 grid-auto-rows:56px !important 로 행 트랙을
+      카드 높이(80px)보다 작게 잡아, 각 행 카드가 트랙을 24px 넘쳐 다음 행 카드를 덮었다.
+      행 트랙을 카드 내용 높이(max-content)로 강제해 어떤 뷰포트에서도 행이 겹칠 수 없게 한다. */
+   + 'html body #deck-edit #dk-pool,html body #deck-edit #dk-deck{grid-auto-rows:max-content !important;align-content:start !important;row-gap:6px !important}'
+   + 'html body #deck-edit > div:has(> [data-add]){grid-auto-rows:max-content !important;align-content:start !important;row-gap:6px !important}'
+   + 'html body #deck-edit .grid > .card{align-self:start !important;min-height:0 !important}';
 
   var foldOpen = true;   /* v735: 덱 진단·시너지 기본 표시 */
 
