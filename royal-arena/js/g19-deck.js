@@ -142,7 +142,8 @@
       — 풀 하단에 바 높이만큼 여백을 줘 마지막 줄까지 바 위로 스크롤되게 한다 */
    + 'html body #deck-edit > #dk-pool{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important}'
    /* v739: 덱 카드가 화면 상단에서 반쯤 잘려 '겹쳐 보이던' 문제 — 덱 블록을 상단 고정(sticky)해 풀을 훑는 동안에도 카드·이름·공격력이 항상 온전히 보이게 */
-   + 'html body #deck-edit > #dk-deck{position:sticky !important;top:0 !important;z-index:7 !important;background:linear-gradient(180deg,#0a1220 86%,rgba(10,18,32,.94)) !important;padding:3px 0 5px !important;margin-top:0 !important;box-shadow:0 6px 12px rgba(0,0,0,.5)}'
+   /* v740: 덱을 sticky로 고정하면 풀 카드가 덱 밑으로 미끄러져 들어가 '겹침'처럼 보인다 → 고정 해제(스크롤 정상) */
+   + 'html body #deck-edit > #dk-deck{position:relative !important;top:auto !important;z-index:1 !important;background:none !important;box-shadow:none !important;padding:0 !important}'
    /* v739: 공격력(DPS) 스트립 가독성 — 카드 하단에서 묻히지 않도록 배경 불투명·글자 확대 */
    + 'html body #deck-edit .card .st{background:#0b1322 !important;color:#9ff0b6 !important;font-size:8.5px !important;height:11px !important;flex:0 0 11px !important;line-height:11px !important}'
    + 'html body #deck-edit .card .st.hit{color:#ffd39a !important}'
