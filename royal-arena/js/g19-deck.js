@@ -134,6 +134,9 @@
 
   var foldOpen = false;
 
+
+  /* v726: 무프레임 아트(프레임·코스트 보석이 그려지지 않은 버전) — 있으면 우선 사용 */
+  var ART_NF = {valk:'assets/ra_card_valk_nf.webp', cleric:'assets/ra_card_cleric_nf.webp', icem:'assets/ra_card_icem_nf.webp', bomber:'assets/ra_card_bomber_nf.webp', babyd:'assets/ra_card_babyd_nf.webp'};
   /* v723: 카드 스탯 한 줄 — DPS/즉발/힐 (사용자 요청으로 복원. v715에서 잘림 때문에 뺐던 것) */
   function statOf(k){
     var c = cards()[k]||{};
@@ -150,6 +153,7 @@
     var C = cards(), c = C[k]||{};
     /* v720: ART/ART_NEW 는 const 전역 렉시컬 바인딩 — window.ART 로는 잡히지 않는다(g19 초기 구현 실수).
        bare 식별자로 참조하고, 없을 때만 이모지로 폴백. */
+    if(ART_NF[k]) return '<img src="'+ART_NF[k]+'" alt="" loading="eager" decoding="sync">';
     try{
       if(typeof ART!=='undefined' && ART[k]) return '<img src="'+ART[k]+'" alt="" loading="eager" decoding="sync">';
     }catch(e){}
