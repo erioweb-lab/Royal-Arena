@@ -1068,7 +1068,8 @@ function buildCodex(){
   const box=$('#codex');
   for(const k of DECK){ const c=CARDS[k];
     const d=document.createElement('div'); d.className='cx';
-    d.innerHTML=`<div class="e${(function(){try{var __l=(typeof __cardLv==='function'?__cardLv(k):(__CARD_LV&&__CARD_LV[k])||0);return __l>=9?' g3':__l>=6?' g2':__l>=3?' g1':''}catch(_){return ''}})()}"${ART[k]?`<img class="art" src="${ART[k]}" alt="">`:c.emoji}</div><div class="n">${c.name}</div><div class="s">${c.desc}</div><div class="c">💧${c.cost}</div>`;
+    var __dst=''; if(c.dmg&&c.hs) __dst='DPS '+Math.round(c.dmg/c.hs); else if(c.dmg) __dst='즉발 '+c.dmg; else if(c.heal) __dst='힐 '+c.heal;   /* v736: 도감 카드에 DPS·즉발·힐 한 줄 표기 */
+    d.innerHTML=`<div class="e${(function(){try{var __l=(typeof __cardLv==='function'?__cardLv(k):(__CARD_LV&&__CARD_LV[k])||0);return __l>=9?' g3':__l>=6?' g2':__l>=3?' g1':''}catch(_){return ''}})()}"${ART[k]?`<img class="art" src="${ART[k]}" alt="">`:c.emoji}</div><div class="n">${c.name}</div><div class="s">${c.desc}</div><div class="c">💧${c.cost}${__dst?" · "+__dst:""}</div>`;
     box.appendChild(d); }
 }
 $('#btn-start').addEventListener('click',()=>{ ensureAudio(); startMatch(); });
