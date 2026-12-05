@@ -84,7 +84,7 @@
 
   /* ---- 편집기 (단일 구현 · 타이머 없음 · 렌더는 사용자 조작 시에만) ---- */
   var CSS = ''
-   + '#deck-edit{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-height:100dvh;z-index:80;background:rgba(5,8,18,.965);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 10px 0;overflow:hidden;font-family:Jua,sans-serif;-webkit-tap-highlight-color:transparent}'
+   + '#deck-edit{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-height:100dvh;z-index:80;background:rgba(5,8,18,.965);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 10px 0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:Jua,sans-serif;-webkit-tap-highlight-color:transparent}'
    + '#deck-edit *{box-sizing:border-box}'
    + '#dk-head{font-size:20px;color:#f7c531;line-height:1.25;margin-top:1px;white-space:nowrap}'
    + '#dk-fold{margin:3px 0 0;background:rgba(20,32,56,.9);border:1px solid #4a6fa5;color:#c3d2f2;border-radius:10px;padding:3px 13px;font-family:Jua,sans-serif;font-size:12px}'
@@ -93,7 +93,7 @@
    + '#dk-slots button .e{font-size:16px}#dk-slots button .n{font-size:11px;color:#cfd8ea}'
    + '#dk-slots button.on{border-color:#f7c531;box-shadow:0 0 10px rgba(247,197,49,.5)}'
    + '#dk-stat{font-size:12px;color:#c3d2f2;margin-top:4px;text-align:center;line-height:1.4}'
-   + '#dk-diag-wrap{width:100%;max-width:430px;max-height:34vh;overflow-y:auto;margin-top:4px}'
+   + '#dk-diag-wrap{width:100%;max-width:430px;margin-top:4px}'
    + '#dk-diag-wrap.hide{display:none}'
    + '#dk-diag{width:100%;padding:6px 8px;border-radius:10px;background:rgba(14,22,40,.86);border:1px solid rgba(255,179,0,.28);text-align:left}'
    + '#dk-diag .t{font-size:12px;color:#f7c531;margin-bottom:2px}'
@@ -108,7 +108,7 @@
    + '#deck-edit .sec small{font-size:11px;color:#a9bce6}'
    + '#deck-edit .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:430px;align-content:start}'
    + '#dk-deck{flex:0 0 auto;margin-top:3px}'
-   + '#dk-pool{flex:1 1 0%;min-height:64px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-top:3px}'
+   + '#dk-pool{flex:0 0 auto;overflow:visible;padding-bottom:6px;margin-top:3px}'
    + '/* v730: 카드 원본 아트(512px)를 카드 면에 직접 사용 — 상단 풀폭 아트 + 하단 정보 스트립(B안) */'
    + 'html body #deck-edit .card{height:80px !important;min-height:80px !important;border-radius:11px;border:2px solid #2a3f6e;background:#0b1322;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0 !important;overflow:hidden;cursor:pointer;padding:0 !important}'
    /* v725: 전역 .card{touch-action:none} 때문에 활성 카드 위에서 스크롤이 막혔다 → pan-y 허용 */
@@ -136,10 +136,10 @@
    + '#deck-syn{display:none !important}'
    /* v719b: 구버전 시트(ui-v712~716)의 nth-last-child 규칙을 이긴다 — foot이 늘어나 버튼 아래 90px 공백이 생기던 원인 */
    + 'html body #deck-edit > #dk-foot{flex:0 0 auto !important;margin-top:auto !important;height:auto !important;position:static !important}'
-   + 'html body #deck-edit > #dk-pool{flex:1 1 0% !important;min-height:64px !important}'
+   + 'html body #deck-edit > #dk-pool{flex:0 0 auto !important;overflow:visible !important;max-height:none !important;min-height:0 !important}'
    + 'html body #deck-edit #deck-syn{display:none !important}';
 
-  var foldOpen = false;
+  var foldOpen = true;   /* v735: 덱 진단·시너지 기본 표시 */
 
 
   /* v727: 무프레임 아트 — ART 본체에 병합해 전투 손패·다음카드·도감·편집기 전부에 적용 */
