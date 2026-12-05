@@ -348,6 +348,86 @@
     window.__dkPaint = paint;
   }
 
+  /* ================= v743: 비활성(미설정) 덱 선택 차단 =================
+     증상 — 덱 2를 한 번도 저장하지 않았는데 타이틀 덱 선택에서 정상 버튼처럼 보이고,
+            누르면 그 기본 덱으로 전투가 시작됐다(사용자: "비활성화된 덱이 선택되는 오류").
+     규칙 — 한쪽 슬롯이라도 정상 저장된 덱이 있으면, 저장 이력이 없는 다른 슬롯은 '비활성'으로
+            표시하고 선택을 막는다. 둘 다 미설정(첫 실행)이면 잠그지 않는다(플레이 불가 방지). */
+  function slotSaved(n){
+    try{
+      var raw = localStorage.getItem(SLOTS[n]); if(!raw) return false;
+      var arr = JSON.parse(raw); if(!Array.isArray(arr)) return false;
+      var C = cards(), ok = 0, seen = {};
+      for(var i=0;i<arr.length;i++){ var k=arr[i]; if(!C[k] || k==='fort' || seen[k]) continue; seen[k]=1; ok++; }
+      return ok >= 8;
+    }catch(e){ return false; }
+  }
+  function slotUsable(n){
+    if(slotSaved(0) || slotSaved(1)) return !!slotSaved(n);   /* 하나라도 구성됐으면 미구성 슬롯은 비활성 */
+    return true;                                             /* 첫 실행 — 둘 다 기본 덱으로 플레이 가능 */
+  }
+  window.__raDeckSlotSaved = slotSaved;
+  window.__raDeckSlotUsable = slotUsable;
+
+  function guardActive(){
+    try{
+      var s = slotIdx();
+      if(slotUsable(s)) return;
+      var alt = slotUsable(0) ? 0 : (slotUsable(1) ? 1 : s);
+      if(alt !== s) localStorage.setItem('ra_deck_active', String(alt));
+    }catch(e){}
+  }
+
+  function paintPick(){
+    try{
+      var bs = document.querySelectorAll('.dkpick');
+      for(var i=0;i<bs.length;i++){
+        var b = bs[i], n = parseInt(b.getAttribute('data-slot'),10) || 0;
+        var bad = !slotUsable(n);
+        b.classList.toggle('ra-deck-off', bad);
+        b.setAttribute('aria-disabled', bad ? 'true' : 'false');
+        if(bad){
+          b.style.setProperty('pointer-events','none','important');
+          b.style.setProperty('filter','grayscale(.85) brightness(.62)','important');
+          b.style.setProperty('opacity','.88','important');
+          var lab = b.querySelector('.ra-offlab');
+          if(!lab){ lab = document.createElement('div'); lab.className='ra-offlab';
+            lab.style.cssText='font-size:9px;color:#ffb3b3;margin-top:1px;font-family:Jua,sans-serif'; b.appendChild(lab); }
+          lab.textContent = '비활성 · 덱 편성에서 설정';
+        } else {
+          b.style.removeProperty('pointer-events'); b.style.removeProperty('filter'); b.style.removeProperty('opacity');
+          var l2 = b.querySelector('.ra-offlab'); if(l2) l2.parentNode.removeChild(l2);
+        }
+      }
+    }catch(e){}
+  }
+
+  try{
+    var _pick = window.__deckPick;
+    if(typeof _pick === 'function'){
+      window.__deckPick = function(){
+        try{ _pick.apply(window, arguments); }catch(e){}
+        try{ guardActive(); }catch(e){}
+        paintPick();
+      };
+      try{ window.__deckPick(); }catch(e){}
+    }
+  }catch(e){}
+
+  /* 어떤 경로로 눌러도 비활성 슬롯은 선택되지 않게 캡처 단계에서 차단 */
+  document.addEventListener('click', function(e){
+    try{
+      var b = e.target && e.target.closest ? e.target.closest('.dkpick') : null; if(!b) return;
+      var n = parseInt(b.getAttribute('data-slot'),10) || 0;
+      if(slotUsable(n)) return;
+      e.preventDefault(); e.stopPropagation();
+      try{ toast('덱 '+(n+1)+'는 비어 있어요 — 덱 편성에서 먼저 구성하세요'); }catch(e2){}
+    }catch(e){}
+  }, true);
+
+  guardActive();
+  try{ setInterval(function(){ try{ if(!document.querySelector('.dkpick')) return; paintPick(); guardActive(); }catch(e){} }, 900); }catch(e){}
+
   window.openDeckEditor = openEditor;
   window.__raDeckOwnerReady = true;
 })();
