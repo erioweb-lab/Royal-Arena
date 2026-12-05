@@ -109,10 +109,14 @@
    + '#deck-edit .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:430px;align-content:start}'
    + '#dk-deck{flex:0 0 auto;margin-top:3px}'
    + '#dk-pool{flex:1 1 0%;min-height:64px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-top:3px}'
-   + 'html body #deck-edit .card{height:58px !important;min-height:58px !important;border-radius:11px;border:2px solid #2a3f6e;background:#101a30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0 !important;overflow:hidden;cursor:pointer;padding:0 !important}'
+   + 'html body #deck-edit .card{height:66px !important;min-height:66px !important;border-radius:11px;border:2px solid #2a3f6e;background:#101a30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0 !important;overflow:hidden;cursor:pointer;padding:0 !important}'
    + 'html body #deck-edit .card img{width:34px !important;height:34px !important;object-fit:contain !important;display:block !important}'
    + '#deck-edit .card .em{font-size:21px;line-height:1}'
-   + '#deck-edit .card .nm{font-size:10px;color:#e6eeff;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}'
+   + '#deck-edit .card .nm{font-size:9.5px;color:#e6eeff;line-height:1.0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}'
+   + '#deck-edit .card .st{font-size:8.5px;line-height:1.0;color:#9fb0d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:-.2px}'
+   + '#deck-edit .card .st.dps{color:#8fe0a8}'
+   + '#deck-edit .card .st.hit{color:#ffc98a}'
+   + '#deck-edit .card .st.heal{color:#8fd8ff}'
    + '#deck-edit .card .cost{position:absolute;right:3px;bottom:2px;font-size:8.5px;color:#c77dff;line-height:1}'
    + '#deck-edit .card{position:relative}'
    + '#deck-edit .card.dim{opacity:.32;filter:grayscale(1);pointer-events:none}'
@@ -128,6 +132,18 @@
 
   var foldOpen = false;
 
+  /* v723: 카드 스탯 한 줄 — DPS/즉발/힐 (사용자 요청으로 복원. v715에서 잘림 때문에 뺐던 것) */
+  function statOf(k){
+    var c = cards()[k]||{};
+    if(c.dmg && c.hs) return {t:'DPS '+Math.round(c.dmg/c.hs), cls:'dps'};
+    if(c.dmg) return {t:'즉발 '+c.dmg, cls:'hit'};
+    if(c.heal) return {t:'힐 '+c.heal, cls:'heal'};
+    if(c.hp) return {t:'HP '+c.hp, cls:''};
+    if(c.kind==='spell') return {t:(c.radius?'광역 주문':'주문'), cls:'heal'};
+    if(c.kind==='building') return {t:'건물'+(c.towerDmg?' · 타격':'') , cls:'hit'};
+    if(c.life) return {t:'수명 '+c.life+'s', cls:''};
+    return {t:'—', cls:''};
+  }
   function art(k){
     var C = cards(), c = C[k]||{};
     /* v720: ART/ART_NEW 는 const 전역 렉시컬 바인딩 — window.ART 로는 잡히지 않는다(g19 초기 구현 실수).
@@ -193,12 +209,12 @@
         + '<div class="sec">전투 덱 '+deck.length+'/'+DECK_SIZE+' — 카드를 누르면 빠짐</div>'
         + '<div id="dk-deck" class="grid">'+deck.map(function(k){
             var c=C[k]||{};
-            return '<div class="card" data-rm="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
+            var st=statOf(k); return '<div class="card" data-rm="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="st '+st.cls+'">'+st.t+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
           }).join('')+'</div>'
         + '<div class="sec">보유 카드 풀 <small>(누르면 추가 · '+DECK_SIZE+'장이면 마지막 카드와 교체)</small></div>'
         + '<div id="dk-pool" class="grid">'+rest.map(function(k){
             var c=C[k]||{}; var owned = (typeof window.__raOwned==='function')? window.__raOwned(k) : true;
-            return '<div class="card'+(owned?'':' dim')+'" data-add="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
+            var st=statOf(k); return '<div class="card'+(owned?'':' dim')+'" data-add="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="st '+st.cls+'">'+st.t+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
           }).join('')+'</div>'
         + '<div id="dk-foot"><button id="dk-save" type="button">💾 저장</button><button id="btn-deck-random" type="button">🎲 랜덤</button><button id="dk-close" type="button">닫기</button></div>';
       bind();
