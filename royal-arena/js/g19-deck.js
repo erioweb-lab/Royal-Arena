@@ -110,6 +110,8 @@
    + '#dk-deck{flex:0 0 auto;margin-top:3px}'
    + '#dk-pool{flex:1 1 0%;min-height:64px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-top:3px}'
    + 'html body #deck-edit .card{height:66px !important;min-height:66px !important;border-radius:11px;border:2px solid #2a3f6e;background:#101a30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0 !important;overflow:hidden;cursor:pointer;padding:0 !important}'
+   /* v725: 전역 .card{touch-action:none} 때문에 활성 카드 위에서 스크롤이 막혔다 → pan-y 허용 */
+   + 'html body #deck-edit .card{touch-action:pan-y !important; -webkit-user-select:none; user-select:none}'
    + 'html body #deck-edit .card img{width:34px !important;height:34px !important;object-fit:contain !important;display:block !important}'
    + '#deck-edit .card .em{font-size:21px;line-height:1}'
    + '#deck-edit .card .nm{font-size:9.5px;color:#e6eeff;line-height:1.0;white-space:nowrap;max-width:100%;text-align:center}'
