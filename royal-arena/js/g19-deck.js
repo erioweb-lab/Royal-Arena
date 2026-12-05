@@ -167,6 +167,7 @@
    + 'html body #deck-edit div[class*="dkw"]{grid-auto-rows:max-content !important;row-gap:6px !important}'
    + 'html body #deck-edit .grid > .card{align-self:start !important;min-height:0 !important}';
   var foldOpen = true;   /* v735: 덱 진단·시너지 기본 표시 */
+  var ART_NF = {valk:'assets/ra_card_valk_nf.webp', cleric:'assets/ra_card_cleric_nf.webp', icem:'assets/ra_card_icem_nf.webp', bomber:'assets/ra_card_bomber_nf.webp', babyd:'assets/ra_card_babyd_nf.webp'};
   try{ for(var _nfk in ART_NF){ if(typeof ART!=='undefined' && ART) ART[_nfk]=ART_NF[_nfk]; } }catch(e){}
   /* v723: 카드 스탯 한 줄 — DPS/즉발/힐 (사용자 요청으로 복원. v715에서 잘림 때문에 뺐던 것) */
   function statOf(k){
