@@ -158,19 +158,15 @@
    + 'html body #deck-edit .card .nm{grid-row:2 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2}'
    + 'html body #deck-edit .card .st{grid-row:3 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2;font-size:8.5px !important;line-height:12px !important;height:12px !important}'
    + 'html body #deck-edit .card .em{grid-row:1 !important}'
-   + 'html body #deck-edit .card .cost{z-index:4 !important}';
-   /* v741: 겹침의 근본 원인 — 레거시 규칙(index.html)이 grid-auto-rows:56px !important 로 행 트랙을
-      카드 높이(80px)보다 작게 잡아, 각 행 카드가 트랙을 24px 넘쳐 다음 행 카드를 덮었다.
+   + 'html body #deck-edit .card .cost{z-index:4 !important}'
+   /* v742: 겹침의 근본 원인 — 레거시 규칙(index.html)이 grid-auto-rows:56px/58px !important 로 행 트랙을
+      카드 높이(72~80px)보다 작게 잡아 각 행 카드가 트랙을 20px 넘쳐 다음 행 카드를 덮었다.
       행 트랙을 카드 내용 높이(max-content)로 강제해 어떤 뷰포트에서도 행이 겹칠 수 없게 한다. */
    + 'html body #deck-edit #dk-pool,html body #deck-edit #dk-deck{grid-auto-rows:max-content !important;align-content:start !important;row-gap:6px !important}'
    + 'html body #deck-edit > div:has(> [data-add]){grid-auto-rows:max-content !important;align-content:start !important;row-gap:6px !important}'
-   + 'html body #deck-edit .grid > .card{align-self:start !important;min-height:0 !important}';
-
-  var foldOpen = true;   /* v735: 덱 진단·시너지 기본 표시 */
-
-
-  /* v727: 무프레임 아트 — ART 본체에 병합해 전투 손패·다음카드·도감·편집기 전부에 적용 */
-  var ART_NF = {valk:'assets/ra_card_valk_nf.webp', cleric:'assets/ra_card_cleric_nf.webp', icem:'assets/ra_card_icem_nf.webp', bomber:'assets/ra_card_bomber_nf.webp', babyd:'assets/ra_card_babyd_nf.webp'};
+   + 'html body #deck-edit div[class*="dkw"]{grid-auto-rows:max-content !important;row-gap:6px !important}'
+   + 'html body #deck-edit .grid > .card{align-self:start !important;min-height:0 !important}'
+};
   try{ for(var _nfk in ART_NF){ if(typeof ART!=='undefined' && ART) ART[_nfk]=ART_NF[_nfk]; } }catch(e){}
   /* v723: 카드 스탯 한 줄 — DPS/즉발/힐 (사용자 요청으로 복원. v715에서 잘림 때문에 뺐던 것) */
   function statOf(k){
