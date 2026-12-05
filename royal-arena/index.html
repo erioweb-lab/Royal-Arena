@@ -1275,7 +1275,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v727</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v728</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -2250,12 +2250,12 @@ scan(); setInterval(scan,1000);
 html body #overlay-profile .rpanel{max-width:560px!important}
 </style>
 <style id="ui-v429">/* v429: 덱 편집기 버튼 텍스처 — 빌더 규칙(g1 v415)이 인덱스 골드(1755)·네이비(1157) 그라데이션에 특이성·후순위로 눌려 flat이던 것을 최후순위+상위 특이성 정적 규칙으로 수복(v416 미해결분 종결) */
-html body #deck-edit button#dk-save, html body #deck-edit button.dk-act{background-image:url(assets/ra_btn_gold.webp)!important;background-size:100% 100%!important;background-color:transparent!important;color:#3a2400!important;border:1px solid #c89b3c!important;box-shadow:inset 0 0 8px rgba(255,215,120,.4),0 0 10px rgba(247,197,49,.35)!important}
+html body #deck-edit button#dk-save, html body #deck-edit button.dk-act{background-image:url(assets/ra_btn_navy.webp)!important;background-size:100% 100%!important;background-color:transparent!important;color:#3a2400!important;border:1px solid #c89b3c!important;box-shadow:inset 0 0 8px rgba(255,215,120,.4),0 0 10px rgba(247,197,49,.35)!important}
 html body #deck-edit button#btn-deck-random, html body #deck-edit button#dk-close, html body #deck-edit button.dk-sub{background-image:url(assets/ra_btn_navy.webp)!important;background-size:100% 100%!important;background-color:transparent!important;color:#ffe9b8!important;border:1px solid #6a7ea8!important}
 </style>
 <script id="ui-v429-js">/* v429: 덱 편집기 버튼 — 인라인 재기록 대응 렌더 전 관찰자(v426 아키텍처 이식). 게임 writer가 background를 다시 써도 마이크로태스크에 문양을 덧칠해 그라데이션 프레임이 화면에 도달하지 않는다 */
 (function(){
- var MAP=[["dk-save","ra_btn_gold.webp"],["btn-deck-random","ra_btn_navy.webp"],["dk-close","ra_btn_navy.webp"]];
+ var MAP=[["dk-save","ra_btn_navy.webp"],["btn-deck-random","ra_btn_navy.webp"],["dk-close","ra_btn_navy.webp"]];
  function paint(el,tex){ try{ el.style.setProperty("background-image","url(assets/"+tex+")","important"); el.style.setProperty("background-size","100% 100%","important"); el.style.setProperty("background-color","transparent","important"); }catch(e){} }
  function scan(){ for(var m=0;m<MAP.length;m++){ var el=document.getElementById(MAP[m][0]); if(el&&getComputedStyle(el).backgroundImage.indexOf(MAP[m][1])<0) paint(el,MAP[m][1]); } }
  var q=false; function kick(){ if(q) return; q=true; Promise.resolve().then(function(){ q=false; scan(); }); }
@@ -2938,6 +2938,16 @@ html body #deck-edit > div:has(> #dk-save){margin-top:auto !important; position:
 html body #deck-edit .dkw .dk{height:58px !important; min-height:58px !important}
 html body #deck-edit button.dk[data-slot]{height:40px !important; min-height:40px !important; max-height:40px !important}
 html body #deck-edit #dk-save, html body #deck-edit #btn-deck-random, html body #deck-edit #dk-close{touch-action:manipulation !important; -webkit-tap-highlight-color:transparent !important}
+</style>
+<style id="ui-v728">/* v728: 하단 3버튼 정렬·배경 통일 — 저장 버튼만 금색 그라데이션이던 것을 랜덤/닫기와 동일하게. 높이·폭·정렬·아이콘 기준선 통일 */
+html body #deck-edit #dk-foot{display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:8px !important;align-items:stretch !important;width:100% !important;max-width:302px !important;margin:6px auto 0 !important}
+html body #deck-edit #dk-foot > button{height:42px !important;min-height:42px !important;max-height:42px !important;width:100% !important;min-width:0 !important;padding:0 4px !important;margin:0 !important;box-sizing:border-box !important;border-radius:12px !important;display:flex !important;align-items:center !important;justify-content:center !important;gap:3px !important;font-family:Jua,sans-serif !important;font-size:13px !important;font-weight:700 !important;line-height:1 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;text-shadow:none !important;background-image:none !important}
+html body #deck-edit #dk-foot > button#dk-save,
+html body #deck-edit #dk-foot > button#btn-deck-random,
+html body #deck-edit #dk-foot > button#dk-close{background:linear-gradient(180deg,#2f3a58,#1b2338) !important;border:1px solid #c89b3c !important;color:#ffe9b8 !important;box-shadow:0 3px 0 #131a2b,0 5px 10px rgba(0,0,0,.35) !important;filter:none !important}
+html body #deck-edit #dk-save:active,
+html body #deck-edit #btn-deck-random:active,
+html body #deck-edit #dk-close:active{filter:brightness(1.18) !important;outline:2px solid #ffd76a !important;outline-offset:1px !important}
 </style>
 </body>
 </html>

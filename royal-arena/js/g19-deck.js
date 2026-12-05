@@ -123,8 +123,8 @@
    + '#deck-edit .card{position:relative}'
    + '#deck-edit .card.dim{opacity:.32;filter:grayscale(1);pointer-events:none}'
    + '#dk-foot{flex:0 0 auto;margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:302px;margin-top:6px;padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(9,15,28,0),rgba(9,15,28,.985) 30%)}'
-   + '#dk-foot button{height:40px;min-height:40px;border-radius:12px;font-family:Jua,sans-serif;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}'
-   + '#dk-save{background:linear-gradient(180deg,#ffcc00,#ff9500);border:1px solid #ffe082;color:#221100}'
+   + '#dk-foot button{height:42px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:12px;font-family:Jua,sans-serif;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}'
+   + '#dk-save{background:linear-gradient(180deg,#2f3a58,#1b2338);border:1px solid #c89b3c;color:#ffe9b8}'
    + '#btn-deck-random,#dk-close{background:linear-gradient(180deg,#2f3a58,#1b2338);border:1px solid #c89b3c;color:#ffe9b8}'
    + '#deck-syn{display:none !important}'
    /* v719b: 구버전 시트(ui-v712~716)의 nth-last-child 규칙을 이긴다 — foot이 늘어나 버튼 아래 90px 공백이 생기던 원인 */
@@ -224,7 +224,7 @@
             var st=statOf(k); return '<div class="card'+(owned?'':' dim')+'" data-add="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="st '+st.cls+'">'+st.t+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
           }).join('')+'</div>'
         + '<div id="dk-foot"><button id="dk-save" type="button">💾 저장</button><button id="btn-deck-random" type="button">🎲 랜덤</button><button id="dk-close" type="button">닫기</button></div>';
-      bind(); try{ fitText(); }catch(e){}
+      bind(); try{ unifyFoot(); }catch(e){} try{ fitText(); }catch(e){}
     }
 
 
@@ -240,6 +240,34 @@
         while(el.scrollWidth > el.clientWidth + 0.5 && size > 7 && guard++ < 12){
           size -= 0.5; el.style.fontSize = size.toFixed(1) + 'px';
         }
+      }
+    }
+
+    /* v728: 하단 3버튼 인라인 강제 통일 — 기존 시트/JS가 저장 버튼에만 금색 배경을 !important로 덮어쓰고 있었다 */
+    function unifyFoot(){
+      var f=ov.querySelector('#dk-foot'); if(!f) return;
+      var bs=f.querySelectorAll('button');
+      for(var i=0;i<bs.length;i++){
+        var b=bs[i], st=b.style;
+        st.setProperty('border','1px solid #c89b3c','important');
+        st.setProperty('color','#ffe9b8','important');
+        st.setProperty('box-shadow','0 3px 0 #131a2b,0 5px 10px rgba(0,0,0,.35)','important');
+        st.setProperty('filter','none','important');
+        st.setProperty('height','42px','important');
+        st.setProperty('min-height','42px','important');
+        st.setProperty('max-height','42px','important');
+        st.setProperty('width','100%','important');
+        st.setProperty('padding','0 4px','important');
+        st.setProperty('margin','0','important');
+        st.setProperty('border-radius','12px','important');
+        st.setProperty('font-size','13px','important');
+        st.setProperty('font-weight','700','important');
+        st.setProperty('line-height','1','important');
+        st.setProperty('display','flex','important');
+        st.setProperty('align-items','center','important');
+        st.setProperty('justify-content','center','important');
+        st.setProperty('gap','3px','important');
+        st.setProperty('box-sizing','border-box','important');
       }
     }
     function autosave(){ try{ save(slot, pad10(deck)); }catch(e){} }
