@@ -207,14 +207,18 @@ window.ensureSkillUI=function(){
 
 /* ---------- 유물 8종 ---------- */
 var RELICS8=[
- {id:'relic_atk',   icon:'ra_rl_relic_atk',   name:'전투 문장',      desc:'아군 유닛의 피해 +10%',need:1},
- {id:'relic_guard', icon:'ra_rl_relic_guard', name:'철벽 인장',      desc:'아군 유닛이 받는 피해 −8%',need:2},
- {id:'relic_tower', icon:'ra_rl_relic_tower', name:'수호 문장',      desc:'아군 타워 최대 체력 +10%',need:3},
- {id:'relic_speed', icon:'ra_rl_relic_speed', name:'바람 깃털',      desc:'아군 유닛 이동속도 +6%',need:4},
- {id:'relic_spell', icon:'ra_rl_relic_spell', name:'마력 봉인구',    desc:'주문 피해 +25%',need:5},
- {id:'relic_repair',icon:'ra_rl_relic_repair',name:'기계공의 망치',  desc:'수리 쿨던 −2초 · 수리량 +15%',need:6},
- {id:'relic_gold',  icon:'ra_rl_relic_gold',  name:'황금 엘릭서 통', desc:'엘릭서 재생 +10%',need:7},
- {id:'relic_ante',  icon:'ra_rl_relic_ante',  name:'개전의 나팔',    desc:'경기 시작 엘릭서 +2',need:9}];
+ {id:'relic_atk',   icon:'ra_rl_relic_atk',   name:'전투 문장',      desc:'아군 유닛의 피해 +10%',need:1, fam:'atk', tier:'일반'},
+ {id:'relic_guard', icon:'ra_rl_relic_guard', name:'철벽 인장',      desc:'아군 유닛이 받는 피해 −8%',need:2, fam:'def', tier:'일반'},
+ {id:'relic_tower', icon:'ra_rl_relic_tower', name:'수호 문장',      desc:'아군 타워 최대 체력 +10%',need:3, fam:'def', tier:'일반'},
+ {id:'relic_speed', icon:'ra_rl_relic_speed', name:'바람 깃털',      desc:'아군 유닛 이동속도 +6%',need:4, fam:'sup', tier:'희귀'},
+ {id:'relic_spell', icon:'ra_rl_relic_spell', name:'마력 봉인구',    desc:'주문 피해 +25%',need:5, fam:'atk', tier:'희귀'},
+ {id:'relic_repair',icon:'ra_rl_relic_repair',name:'기계공의 망치',  desc:'수리 쿨던 −2초 · 수리량 +15%',need:6, fam:'sup', tier:'희귀'},
+ {id:'relic_gold',  icon:'ra_rl_relic_gold',  name:'황금 엘릭서 통', desc:'엘릭서 재생 +10%',need:7, fam:'sup', tier:'희귀'},
+ {id:'relic_eye',   icon:'ra_rl_relic_eye',   name:'수호자의 눈',    desc:'아군 타워 사거리 +8%',need:8, fam:'def', tier:'희귀'},
+ {id:'relic_ante',  icon:'ra_rl_relic_ante',  name:'개전의 나팔',    desc:'경기 시작 엘릭서 +2',need:9, fam:'atk', tier:'전설'},
+ {id:'relic_grail', icon:'ra_rl_relic_grail', name:'심판의 성배',    desc:'킹타워 피격 시 3초간 아군 피해 +12%',need:11, fam:'atk', tier:'전설'},
+ {id:'relic_time',  icon:'ra_rl_relic_time',  name:'시간의 모래',    desc:'주문 쿨다운 −12%',need:13, fam:'sup', tier:'전설'},
+ {id:'relic_shield',icon:'ra_rl_relic_shield',name:'불굴의 방패',    desc:'타워 파괴 직전 1회 최대 체력 25% 회복',need:15, fam:'def', tier:'전설'}];
 
 window.renderRelicList=function(){
   var box=document.getElementById('relic-list'); if(!box) return;
