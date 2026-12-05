@@ -137,7 +137,27 @@
    /* v719b: 구버전 시트(ui-v712~716)의 nth-last-child 규칙을 이긴다 — foot이 늘어나 버튼 아래 90px 공백이 생기던 원인 */
    + 'html body #deck-edit > #dk-foot{flex:0 0 auto !important;margin-top:auto !important;height:auto !important;position:static !important}'
    + 'html body #deck-edit > #dk-pool{flex:0 0 auto !important;overflow:visible !important;max-height:none !important;min-height:0 !important}'
-   + 'html body #deck-edit #deck-syn{display:none !important}';
+   + 'html body #deck-edit #deck-syn{display:none !important}'
+   /* v739: 하단 저장/랜덤/닫기 바(sticky)가 카드 풀 마지막 줄을 영구히 덮어 그 줄 DPS가 보이지 않던 문제
+      — 풀 하단에 바 높이만큼 여백을 줘 마지막 줄까지 바 위로 스크롤되게 한다 */
+   + 'html body #deck-edit > #dk-pool{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important}'
+   /* v739: 덱 카드가 화면 상단에서 반쯤 잘려 '겹쳐 보이던' 문제 — 덱 블록을 상단 고정(sticky)해 풀을 훑는 동안에도 카드·이름·공격력이 항상 온전히 보이게 */
+   + 'html body #deck-edit > #dk-deck{position:sticky !important;top:0 !important;z-index:7 !important;background:linear-gradient(180deg,#0a1220 86%,rgba(10,18,32,.94)) !important;padding:3px 0 5px !important;margin-top:0 !important;box-shadow:0 6px 12px rgba(0,0,0,.5)}'
+   /* v739: 공격력(DPS) 스트립 가독성 — 카드 하단에서 묻히지 않도록 배경 불투명·글자 확대 */
+   + 'html body #deck-edit .card .st{background:#0b1322 !important;color:#9ff0b6 !important;font-size:8.5px !important;height:11px !important;flex:0 0 11px !important;line-height:11px !important}'
+   + 'html body #deck-edit .card .st.hit{color:#ffd39a !important}'
+   + 'html body #deck-edit .card .st.heal{color:#9fe0ff !important}'
+   + 'html body #deck-edit .card .st:not(.dps):not(.hit):not(.heal){color:#dfe8ff !important}'
+   + 'html body #deck-edit .card .nm{height:11px !important;flex:0 0 11px !important;line-height:11px !important}'
+   /* v739b: 진짜 원인 — 카드 아트(img)가 이름·공격력 스트립 위를 덮고 있었다(elementFromPoint=IMG).
+      flex에서 이미지가 남는 높이를 먹어 글자 줄을 밀어내므로, 카드를 3행 그리드(아트/이름/공격력)로 고정해
+      이미지가 절대 글자 줄을 침범하지 못하게 한다. */
+   + 'html body #deck-edit .card,html body #deck-edit #dk-deck .card,html body #deck-edit #dk-pool .card{display:grid !important;grid-template-rows:minmax(0,1fr) 11px 12px !important;row-gap:0 !important;align-content:stretch !important;align-items:stretch !important;justify-items:stretch !important;overflow:hidden !important}'
+   + 'html body #deck-edit .card img{width:100% !important;height:100% !important;min-height:0 !important;flex:none !important;grid-row:1 !important;object-fit:cover !important;object-position:center 32% !important;display:block !important}'
+   + 'html body #deck-edit .card .nm{grid-row:2 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2}'
+   + 'html body #deck-edit .card .st{grid-row:3 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2;font-size:8.5px !important;line-height:12px !important;height:12px !important}'
+   + 'html body #deck-edit .card .em{grid-row:1 !important}'
+   + 'html body #deck-edit .card .cost{z-index:4 !important}';
 
   var foldOpen = true;   /* v735: 덱 진단·시너지 기본 표시 */
 
