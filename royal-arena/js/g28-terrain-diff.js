@@ -41,7 +41,7 @@ function place(tk,kind,list,rad,rng){
   var BR=bridges(), TX=towerX(), COLS=(typeof window.COLS==='number')?window.COLS:18, ROWS=(typeof window.ROWS==='number')?window.ROWS:30;
   for(var tryN=0;tryN<90;tryN++){
     var x=1.6+rng()*(COLS-3.2);
-    var y=4.2+rng()*(ROWS-9.0);
+    var y=5.0+rng()*12.5;   /* v756: 카메라 가시 밴드 — 19~21타일은 화면 아래로 잘려 소품이 보이지 않았다 */
     var ok=true,i;
     for(i=0;i<BR.length;i++){
       if(Math.abs(x-BR[i])<1.35){ ok=false; break; }
@@ -63,10 +63,16 @@ function rebuild(){
     var tk=key(), d=diff(), sc=SCALE[d]||SCALE[0];
     var src=(window.__mapTerrain&&__mapTerrain.obst?__mapTerrain.obst():[])||[];
     if(!BASE[tk]) BASE[tk]=clone(src);
-    var list=clone(BASE[tk]), i;
-    for(i=0;i<list.length;i++){ if(sc.rc!==1) list[i].r=+(list[i].r*sc.rc).toFixed(2); }
+    var src2=BASE[tk], i;
     var ext=EXTRA[tk]||['wall'];
     var r=rnd((tk.length*7919+tk.charCodeAt(0)*131+d*977+37)>>>0);
+    /* v756: 고정 좌표 대신 종류·개수만 이어받아 가시 밴드에 전면 재배치 */
+    var list=[];
+    for(i=0;i<src2.length;i++){
+      var kk=src2[i].k, rr0=+(src2[i].r*(sc.rc||1)).toFixed(2), g2=0;
+      while(g2++<40){ if(place(tk,kk,list,rr0,r)) break; }
+    }
+    if(list.length===0){ list=clone(src2); }
     var want=sc.add, guard=0;
     while(want>0&&guard++<80){
       var kind=ext[(list.length+guard)%ext.length];
