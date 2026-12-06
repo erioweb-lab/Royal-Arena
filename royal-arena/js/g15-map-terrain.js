@@ -123,12 +123,22 @@ function drawObst(){
     for(var i=0;i<L.length;i++){ var o=L[i], cx=o.x*T, cy=o.y*T, R=o.r*T*0.62, c=COL[o.k]||COL.rock;
       var sp=PROP[o.k];
       if(sp&&sp.complete&&sp.naturalWidth>0&&sp.__valid!==false){   /* v754: 생성형 소품 아트 */
-        var dw=o.r*T*2.6, dh=dw*0.96;
+        var dw=o.r*T*3.15, dh=dw*0.96;
         try{ window.__propDraw=(window.__propDraw||0)+1;
           window.__propSeen=window.__propSeen||{}; window.__propSeen[o.k]=(window.__propSeen[o.k]||0)+1; }catch(e){}
         ctx.save();
-        ctx.fillStyle='rgba(0,0,0,.26)';
-        ctx.beginPath(); ctx.ellipse(cx,cy+R*0.62,R*1.05,R*0.36,0,0,7); ctx.fill();
+        ctx.fillStyle='rgba(0,0,0,.32)';
+        ctx.beginPath(); ctx.ellipse(cx,cy+R*0.70,R*1.15,R*0.40,0,0,7); ctx.fill();
+        /* v755: 착지 발광 링 — 밝은 지면(신계)·어두운 지면(묘지) 모두에서 윤곽을 확보 */
+        try{
+          var ring=c[0], rg2=ctx.createRadialGradient(cx,cy+R*0.2,R*0.15,cx,cy+R*0.2,R*1.42);
+          rg2.addColorStop(0,'rgba(255,255,255,.16)'); rg2.addColorStop(1,'rgba(0,0,0,0)');
+          ctx.globalAlpha=0.55; ctx.fillStyle=rg2;
+          ctx.beginPath(); ctx.ellipse(cx,cy+R*0.2,R*1.42,R*0.78,0,0,7); ctx.fill();
+          ctx.globalAlpha=0.85; ctx.strokeStyle=ring; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.ellipse(cx,cy+R*0.34,R*1.10,R*0.52,0,0,7); ctx.stroke();
+          ctx.globalAlpha=1;
+        }catch(e){}
         ctx.globalAlpha=0.97;
         ctx.drawImage(sp,cx-dw/2,cy-dh*0.60,dw,dh);
         ctx.restore();
