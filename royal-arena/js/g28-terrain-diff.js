@@ -1,0 +1,149 @@
+/* v753: 난이도별 지형지물 수·배치 확장 + 접촉 특수효과 */
+(function(){
+'use strict';
+function ST(){ try{ return (typeof S!=='undefined'&&S)||window.S||null; }catch(e){ return window.S||null; } }
+function key(){ try{ return (window.__mapTheme&&__mapTheme.key())||'royal'; }catch(e){ return 'royal'; } }
+function diff(){ try{ return Math.max(0,Math.min(2,parseInt(localStorage.getItem('ra_diff_v1')||'0',10)||0)); }catch(e){ return 0; } }
+
+/* 접촉 효과 — 지형 종류별. 중립 지형이므로 아군·적 모두 영향(비행·건물·타워 제외) */
+var TOUCH={
+  wall   :{n:'\uD83E\uDDF1 방벽 충돌', kd:10, knock:0.7, col:'#d8d2c4'},
+  crystal:{n:'\u2744 얼음 결정', kd:6,  freeze:0.5, slow:1.6, col:'#bfe9ff'},
+  spire  :{n:'\u26F0 암벽 긁힘', kd:16, knock:0.9, col:'#a8a094'},
+  vent   :{n:'\uD83D\uDD25 분출구', kd:8,  burn:2.4, burnDps:14, col:'#ff9d3c'},
+  dune   :{n:'\uD83C\uDFDC 모래 언덕', kd:0, slow:1.8, col:'#e8cf9a'},
+  pillar :{n:'\u2B1B 석주 충돌', kd:12, stun:0.35, knock:0.5, col:'#cfbd94'},
+  pit    :{n:'\u2620 독구덩이', kd:6,  poison:3.0, poisonDps:10, col:'#a5e85c'},
+  grave  :{n:'\uD83D\uDC80 묘비', kd:5,  rot:2.0, col:'#b8b2a0'},
+  crypt  :{n:'\uD83D\uDD73 봉인 석실', kd:9, rot:3.0, slow:1.0, col:'#c6c3b1'},
+  rune   :{n:'\u23F3 룬 왜곡', kd:0,  warp:2.0, slow:1.0, col:'#c9a6ff'},
+  altar  :{n:'\u2728 제단 성광', kd:0,  heal:14, col:'#ffe9a8'},
+  light  :{n:'\u2727 성광 기둥', kd:0,  heal:8, burn:1.2, burnDps:8, col:'#ffe9a8'},
+  isle   :{n:'\u2601 부유섬', kd:0,  slow:1.2, col:'#e8f2ff'}
+};
+window.__raTouchCfg=TOUCH;
+
+/* 난이도별 추가 수량·반경 배율 */
+var SCALE=[{add:0,vary:0,rc:1.00},{add:3,vary:1,rc:1.06},{add:5,vary:2,rc:1.12}];
+var EXTRA={royal:['wall'],frost:['crystal'],lava:['spire','vent'],waste:['dune','pillar'],
+           abyss:['pit'],sky:['isle'],tomb:['grave','crypt'],dusk:['rune'],divine:['altar','light']};
+
+var BASE={};
+function clone(a){ var o=[],i; for(i=0;i<a.length;i++) o.push({x:a[i].x,y:a[i].y,r:a[i].r,k:a[i].k}); return o; }
+function rnd(seed){ var s=seed>>>0; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+
+function bridges(){ try{ if(typeof BRIDGES!=='undefined'&&BRIDGES&&BRIDGES.length) return BRIDGES.slice(); }catch(e){}
+  return [3.5,14.5]; }
+function towerX(){ try{ if(window.__mapTowerX){ var t=__mapTowerX[key()]; if(t) return t; } }catch(e){} return [3.5,14.5]; }
+
+/* 유효 좌표 탐색 — 교량·타워 진입로 회피, 기존 지형물과 최소 간격 */
+function place(tk,kind,list,rad,rng){
+  var BR=bridges(), TX=towerX(), COLS=(typeof window.COLS==='number')?window.COLS:18, ROWS=(typeof window.ROWS==='number')?window.ROWS:30;
+  for(var tryN=0;tryN<90;tryN++){
+    var x=1.6+rng()*(COLS-3.2);
+    var y=4.2+rng()*(ROWS-9.0);
+    var ok=true,i;
+    for(i=0;i<BR.length;i++){
+      if(Math.abs(x-BR[i])<1.35){ ok=false; break; }
+      if(Math.abs(y-14.5)<1.5 && Math.abs(x-BR[i])<1.9){ ok=false; break; }
+    }
+    if(!ok) continue;
+    for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.25 && Math.abs(y-25.5)<2.4){ ok=false; break; } }
+    if(!ok) continue;
+    for(i=0;i<list.length;i++){ if(Math.hypot(x-list[i].x,y-list[i].y)<(list[i].r+rad)+0.55){ ok=false; break; } }
+    if(!ok) continue;
+    list.push({x:+x.toFixed(2),y:+y.toFixed(2),r:rad,k:kind});
+    return true;
+  }
+  return false;
+}
+
+function rebuild(){
+  try{
+    var tk=key(), d=diff(), sc=SCALE[d]||SCALE[0];
+    var src=(window.__mapTerrain&&__mapTerrain.obst?__mapTerrain.obst():[])||[];
+    if(!BASE[tk]) BASE[tk]=clone(src);
+    var list=clone(BASE[tk]), i;
+    for(i=0;i<list.length;i++){ if(sc.rc!==1) list[i].r=+(list[i].r*sc.rc).toFixed(2); }
+    var ext=EXTRA[tk]||['wall'];
+    var r=rnd((tk.length*7919+tk.charCodeAt(0)*131+d*977+37)>>>0);
+    var want=sc.add, guard=0;
+    while(want>0&&guard++<80){
+      var kind=ext[(list.length+guard)%ext.length];
+      var rr=0.55+((d*0.06)+(guard%3)*0.05)+r()*0.30;
+      if(place(tk,kind,list,rr,r)) want--;
+    }
+    /* 원본 배열을 제자리 갱신 — g15 렌더러가 매 프레임 OBST[key()] 참조 */
+    var ref=(window.__mapObst&&window.__mapObst[tk])?window.__mapObst[tk]:null;
+    if(ref&&ref.length!==undefined){ ref.length=0; for(i=0;i<list.length;i++) ref.push(list[i]); }
+    window.__terrainCount=ref?ref.length:list.length;
+    return window.__terrainCount;
+  }catch(e){ try{ window.__raTerrErr=String((e&&e.message)||e); }catch(_e){} return -1; }
+}
+window.__raTerrainRebuild=rebuild;
+window.__raTerrainInfo=function(){ var t=window.__terrainCount||0; return {map:key(),diff:diff(),count:t,
+  kinds:((window.__mapTerrain&&__mapTerrain.obst)?__mapTerrain.obst():[]).map(function(o){return o.k;})}; };
+
+/* ---- 접촉 효과 ---- */
+function fx(x,y,col){ try{ fx2(x,y,col); }catch(e){} }
+function fx2(x,y,col){
+  try{ fx.push({x:x,y:y,t:0,dur:0.4,kind:'ring',col:col}); }catch(e){}
+  try{ addParts(x,y-0.2,6,col,2.2,0.45,20); }catch(e){}
+}
+window.__raTouchApply=function(u,o,force){
+  try{
+    var g=ST(); if(!g||g.over) return null;
+    if(!u||u.dead||u.isTower||u.building||u.c) { if(!u||u.dead||u.isTower) return null; }
+    if(u.c&&u.c.flying) return null;
+    var C=TOUCH[o.k]; if(!C) return null;
+    var now=(g.t||0);
+    u.__tt=u.__tt||{};
+    if(!force&&(now-(u.__tt[o.k]||-99))<1.1) return null;
+    u.__tt[o.k]=now;
+    var applied={kind:o.k,name:C.n};
+    if(C.kd){ try{ dealDamage(u,Math.round(C.kd*(1+diff()*0.25)),'red',false,null); }catch(e){} applied.dmg=C.kd; }
+    if(C.freeze){ u.frozenT=Math.max(u.frozenT||0,C.freeze); applied.freeze=C.freeze; }
+    if(C.slow){ u.slowT=Math.max(u.slowT||0,C.slow); applied.slow=C.slow; }
+    if(C.burn){ u.burnT=Math.max(u.burnT||0,C.burn); u.burnDps=Math.max(u.burnDps||0,C.burnDps); applied.burn=C.burn; }
+    if(C.stun){ u.stun=Math.max(u.stun||0,C.stun); applied.stun=C.stun; }
+    if(C.rot){ u.rotT=Math.max(u.rotT||0,C.rot); applied.rot=C.rot; }
+    if(C.warp){ u.warpT=Math.max(u.warpT||0,C.warp); applied.warp=C.warp; }
+    if(C.poison){ u._psnT=Math.max(u._psnT||0,C.poison); u._psnDps=C.poisonDps; applied.poison=C.poison; }
+    if(C.heal){ var h0=u.hp||0; u.hp=Math.min(u.maxHp||h0,u.hp+C.heal); applied.heal=Math.round(u.hp-h0); }
+    if(C.knock){ try{ var dx=u.x-o.x, dy=u.y-o.y, d=Math.hypot(dx,dy)||1;
+      var CX=(typeof window.COLS==='number'?window.COLS:18)-0.7, CY=(typeof window.ROWS==='number'?window.ROWS:30)-0.7;
+      u.x=Math.max(0.7,Math.min(CX,u.x+dx/d*C.knock)); u.y=Math.max(0.7,Math.min(CY,u.y+dy/d*C.knock)); }catch(e){} }
+    try{ floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.15,txt:C.n,t:0.8,col:C.col,big:false}); }catch(e){}
+    fx2(u.x,u.y,C.col);
+    return applied;
+  }catch(e){ return null; }
+};
+
+/* moveUnit 최외곽 래핑 — g15 반발 뒤 접촉 판정 */
+try{
+  if(typeof moveUnit==='function'){
+    var __mv=moveUnit;
+    moveUnit=function(u,dt){
+      var r=__mv.apply(null,arguments);
+      try{
+        if(u&&!u.dead&&u.c&&!u.c.flying&&!u.building&&!u.isTower){
+          var L=(window.__mapTerrain&&__mapTerrain.obst)?__mapTerrain.obst():null;
+          if(L&&L.length){
+            for(var i=0;i<L.length;i++){ var o=L[i];
+              if(Math.hypot(u.x-o.x,u.y-o.y)<=o.r+0.42){ window.__raTouchApply(u,o,false); break; } }
+          }
+        }
+      }catch(e){}
+      return r;
+    };
+  }
+}catch(e){}
+
+/* 전투 시작·난이도 변경 시 재구성 */
+try{
+  if(typeof startMatch==='function'){ var __sm=startMatch;
+    startMatch=function(){ var r=__sm.apply(null,arguments); try{ rebuild(); }catch(e){} return r; }; }
+}catch(e){}
+try{ addEventListener('ra-diff-changed',function(){ try{ rebuild(); }catch(e){} }); }catch(e){}
+try{ setTimeout(rebuild,300); }catch(e){}
+})();
