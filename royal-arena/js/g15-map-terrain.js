@@ -77,6 +77,12 @@ var COL={ice:['#bfe9ff','#6fb6d8'],rock:['#a8a094','#6b6357'],venom:['#8fd06a','
          wall:['#b4ac9c','#5f584c'],crystal:['#dcf5ff','#4e93b8'],spire:['#6f5e55','#2a211d'],vent:['#ffb35c','#5a1f0a'],
          dune:['#e8d29c','#a8854e'],pillar:['#cfbd94','#7d6a44'],pit:['#8bd96f','#1e3c1a'],isle:['#f0f8ff','#9fbdd6'],
          crypt:['#c6c3b1','#5c5949'],altar:['#fdf3cf','#b99a4e']};
+/* v754: 지형 소품 생성형 아트 — 로드 실패 시 벡터 폴백 유지 */
+var PROP={};
+['wall','crystal','spire','vent','dune','pillar','pit','grave','crypt','rune','altar','light','isle'].forEach(function(k){
+  var im=new Image(); im.__valid=true; im.onerror=function(){ im.__valid=false; };
+  im.src='assets/ra_prop_'+k+'.png?v=754'; PROP[k]=im; });
+window.__propSpr=PROP;
 /* v752: 맵별 바닥 데칼 — 장애물 아래 깔려 지형 정체성을 만든다(충돌 없음) */
 function decals(tk,T,n){
   try{
@@ -115,6 +121,18 @@ function drawObst(){
     var T=TILE, n=performance.now()/1000;
     decals(key(),T,n);
     for(var i=0;i<L.length;i++){ var o=L[i], cx=o.x*T, cy=o.y*T, R=o.r*T*0.62, c=COL[o.k]||COL.rock;
+      var sp=PROP[o.k];
+      if(sp&&sp.complete&&sp.naturalWidth>0&&sp.__valid!==false){   /* v754: 생성형 소품 아트 */
+        var dw=o.r*T*2.6, dh=dw*0.96;
+        try{ window.__propDraw=(window.__propDraw||0)+1;
+          window.__propSeen=window.__propSeen||{}; window.__propSeen[o.k]=(window.__propSeen[o.k]||0)+1; }catch(e){}
+        ctx.save();
+        ctx.fillStyle='rgba(0,0,0,.26)';
+        ctx.beginPath(); ctx.ellipse(cx,cy+R*0.62,R*1.05,R*0.36,0,0,7); ctx.fill();
+        ctx.globalAlpha=0.97;
+        ctx.drawImage(sp,cx-dw/2,cy-dh*0.60,dw,dh);
+        ctx.restore();
+        continue; }
       ctx.save();
       ctx.fillStyle='rgba(0,0,0,.28)';
       ctx.beginPath(); ctx.ellipse(cx,cy+R*0.55,R*1.02,R*0.42,0,0,7); ctx.fill();
