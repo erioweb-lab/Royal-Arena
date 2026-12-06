@@ -713,8 +713,18 @@ function drawStatic(){
   g.strokeStyle='rgba(255,255,255,.15)'; g.setLineDash([7,9]); g.lineWidth=2;
   g.beginPath(); g.moveTo(-BAND,BLUE_DEPLOY_MIN*TILE); g.lineTo(VW-BAND,BLUE_DEPLOY_MIN*TILE);
   g.moveTo(-BAND,RED_DEPLOY_MAX*TILE); g.lineTo(VW-BAND,RED_DEPLOY_MAX*TILE); g.stroke(); g.setLineDash([]);
+  /* v749: 강 가장자리 라인을 다리 구간에서 끊어 그린다 — 다리 위를 가로질러 '용암이 판자를 덮은' 것처럼 보이던 원인 */
   g.fillStyle='#c9b27a';
-  g.fillRect(-BAND,RIVER_Y0*TILE-6,VW,6); g.fillRect(-BAND,RIVER_Y1*TILE,VW,6);
+  (function(){
+    var cuts=[]; for(var bi=0; bi<BRIDGES.length; bi++){ cuts.push([(BRIDGES[bi]-0.85)*TILE,(BRIDGES[bi]+0.85)*TILE]); }
+    cuts.sort(function(a,b){ return a[0]-b[0]; });
+    var x0=-BAND, x1=VW-BAND;
+    for(var ci=0; ci<=cuts.length; ci++){
+      var segEnd=(ci<cuts.length)?cuts[ci][0]:x1;
+      if(segEnd>x0) { g.fillRect(x0,RIVER_Y0*TILE-6,segEnd-x0,6); g.fillRect(x0,RIVER_Y1*TILE,segEnd-x0,6); }
+      if(ci<cuts.length) x0=Math.max(x0,cuts[ci][1]);
+    }
+  })();
   const __rim=RIVER_IM[S.theme];
   if(__rim&&__rim.complete&&__rim.naturalWidth){ g.drawImage(__rim,-BAND,RIVER_Y0*TILE,VW,(RIVER_Y1-RIVER_Y0)*TILE); }
   else{
@@ -752,6 +762,15 @@ function drawStatic(){
   }
   g.fillStyle='rgba(255,255,255,.25)'; g.fillRect(BAND,-VBAND,VW,2);
   g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(BAND,VH-VBAND-2,VW,2);
+  /* v749: 다리 최상위 재도포 — 용암/가이드 라인이 판자 위를 덮던 문제를 레이어 순서로 원천 차단 */
+  try{
+    if(BRIDGE_IM && BRIDGE_IM.complete && BRIDGE_IM.naturalWidth){
+      var __bw=1.6*TILE, __bh2=BRIDGE_IM.naturalHeight/BRIDGE_IM.naturalWidth*__bw;
+      for(var bi2=0; bi2<BRIDGES.length; bi2++){
+        g.drawImage(BRIDGE_IM, (BRIDGES[bi2]-0.8)*TILE, RIVER_Y0*TILE-7, __bw, __bh2);
+      }
+    }
+  }catch(e){}
 }
 function flagPole(px,py,col){
   ctx.strokeStyle='#5a4632'; ctx.lineWidth=2;
