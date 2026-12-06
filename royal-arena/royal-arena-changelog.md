@@ -1193,3 +1193,9 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - 조치: js/g22-skill-feedback.js 신설 — 오버레이 내부 상태줄(#sk-save-note) + 버튼 라벨 전환(💾 저장 → ✓ 적용됨)과 발광/스케일 애니메이션. 저장을 "지금 적용" 동작으로 재정의(ra_skills_applied_v1 기록, 전투 중이면 applySkills 즉시 반영) 후 "✓ 적용 완료 — 연구 N종 (총 M레벨) · 보유 SP X" 표시. 오버레이를 열면 현재 적용 상태를 상시 표시.
 - 검증(393x873): 열기 → "아직 배분한 연구가 없어요 · 보유 SP 20" / +2회(off1, def1) → 저장 → note "✓ 적용 완료 — 연구 2종 (총 2레벨) · 보유 SP 18", 버튼 "✓ 적용됨", ra_sp 20→18, ra_skills={"off1":1,"def1":1}, applied=true / 2.4초 후 요약 상시 표시로 정착, 콘솔 에러 0.
 - 라이브 v746 (g22 HTTP 200).
+
+## v747 — 난이도 선택 효과 강화 (2026-12-06)
+- 원인: 전역 버튼 스타일이 선택 표시를 덮음 — 실측으로 선택 버튼 box-shadow=none(골드 링 소실), transform=none, 세 버튼 글자색 모두 rgb(247,197,49) 동일 → 얇은 테두리만으로 구분되어 선택이 거의 안 보임.
+- 조치: js/g23-diff-select.js 신설 — ① 인라인 !important 로 box-shadow(골드 이중 링+외곽 글로우+내부 광)·filter·color·border·opacity 직접 지정(모든 시트를 이김) ② 선택 버튼 우상단 ✓ 배지(13px 골드 원, 배지 팝 애니메이션) ③ 하단 골드 표시 바(가상요소, 클릭 시 플래시) ④ 미선택 brightness(.58) saturate(.62)·글자 #9fb0cc, 잠금 grayscale(.95) brightness(.45)·글자 #8f9bb3 ⑤ ra-diff-changed 이벤트·500ms 재적용.
+- 검증(393x873): 선택 시 shadow="rgb(255,215,106) 0 0 0 2px, ...", filter="brightness(1.18) saturate(1.28)", color=rgb(255,246,208), ::after content="✓" 13px / 미선택 filter="brightness(0.58) saturate(0.62)" color=rgb(159,176,204) / 잠금 filter="grayscale(0.95) brightness(0.45)" color=rgb(143,155,179). 세 상태(보통·악몽·지옥) 각각 선택 이동 확인, 콘솔 에러 0.
+- 라이브 v747 (g23 HTTP 200).
