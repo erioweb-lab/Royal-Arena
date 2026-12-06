@@ -40,6 +40,7 @@ function bd(e,dmg,u,opt){ /* v656: 보스 발(發) 피해만 정확 계측 — �
   var h1=(e.hp||0)+(e.shield||0), d=Math.max(0,h0-h1);
   window.__bossProbe.dmg+=d; window.__bossProbe.hits++; if(e.isTower) window.__bossProbe.towers+=d; else window.__bossProbe.units+=d;
   if(opt){ if(opt.slow&&!e.dead) e.slowT=Math.max(e.slowT||0,opt.slow); if(opt.rot&&!e.dead) e.rotT=Math.max(e.rotT||0,opt.rot); if(opt.stun&&!e.dead) e.stun=Math.max(e.stun||0,opt.stun); }
+  try{ if(window.__bossElemHit) window.__bossElemHit(e,u,dmg); }catch(_ee){}   /* v752: 맵/보스 원소 효과 훅 */
 }
 function hitArea(u,x,y,rad,dmg,opt){ opt=opt||{}; var n=0,i,e,d;
   for(i=0;i<units.length;i++){ e=units[i]; if(e.dead||e.team!=='blue') continue;
