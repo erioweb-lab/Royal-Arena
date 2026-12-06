@@ -1,4 +1,4 @@
-const CACHE = 'royal-arena-v750';
+const CACHE = 'royal-arena-v751';
 /* v449: 점진 캐싱 — install은 셸만, 전체 자산은 activate 이후 백그라운드 프리페치 */
 const GFONTS=['https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&family=Song+Myung&family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap'];
 const SHELL = ['./', 'index.html','debug-viewport.html', 'manifest.json', 'version.json', 'icon-192.png', 'icon-512.png', 'maskable-512.png',
@@ -8,7 +8,7 @@ const SHELL = ['./', 'index.html','debug-viewport.html', 'manifest.json', 'versi
   'js/g18-tension.js','js/g19-deck.js','js/g12-skills-v608.js','assets/camera.css','qa-driver.js'];
 const ASSETS = [];
 SHELL.push('js/g19-deck.js');
-SHELL.push('js/g21-mapprof.js','js/g22-skill-feedback.js','js/g23-diff-select.js','js/g24-bridge-top.js');
+SHELL.push('js/g21-mapprof.js','js/g22-skill-feedback.js','js/g23-diff-select.js','js/g24-bridge-top.js','js/g25-map-theme-sync.js');
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     try {
