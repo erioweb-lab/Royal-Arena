@@ -1199,3 +1199,10 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - 조치: js/g23-diff-select.js 신설 — ① 인라인 !important 로 box-shadow(골드 이중 링+외곽 글로우+내부 광)·filter·color·border·opacity 직접 지정(모든 시트를 이김) ② 선택 버튼 우상단 ✓ 배지(13px 골드 원, 배지 팝 애니메이션) ③ 하단 골드 표시 바(가상요소, 클릭 시 플래시) ④ 미선택 brightness(.58) saturate(.62)·글자 #9fb0cc, 잠금 grayscale(.95) brightness(.45)·글자 #8f9bb3 ⑤ ra-diff-changed 이벤트·500ms 재적용.
 - 검증(393x873): 선택 시 shadow="rgb(255,215,106) 0 0 0 2px, ...", filter="brightness(1.18) saturate(1.28)", color=rgb(255,246,208), ::after content="✓" 13px / 미선택 filter="brightness(0.58) saturate(0.62)" color=rgb(159,176,204) / 잠금 filter="grayscale(0.95) brightness(0.45)" color=rgb(143,155,179). 세 상태(보통·악몽·지옥) 각각 선택 이동 확인, 콘솔 에러 0.
 - 라이브 v747 (g23 HTTP 200).
+
+## v748 — 난이도 버튼 깜빡임 제거 (2026-12-06)
+- 사용자 제보: 난이도가 약간 깜빡이는 효과. 계측 결과 유휴 3초에 MutationObserver 24회·스타일 변화 24회, 간격 불규칙(400/504/502/395/100/800/204ms).
+- 원인: v747의 setInterval(paint,500) 무조건 재도포 + ui-v432-js의 setInterval(tick,900) 재구성이 같은 요소를 교대로 건드림.
+- 조치: paint()를 멱등화 — (난이도·클래스·잠금·개수) 시그니처 캐시로 달라진 게 없으면 DOM 쓰기 0회, setProperty는 setIf()로 현재값과 다를 때만 기록. 폴링 500ms→1200ms, 클릭·ra-diff-changed만 force 재도포.
+- 검증: 유휴 2.5~3초 mutations 24→0, 스타일 변화 0. 선택 전환(보통→악몽→지옥) 시 골드 링·필터·✓배지 정상 적용 유지, 클릭 후에도 재깜빡임 0. 콘솔 에러 0.
+- 라이브 v748.
