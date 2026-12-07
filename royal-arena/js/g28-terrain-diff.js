@@ -41,11 +41,18 @@ function place(tk,kind,list,rad,rng){
   var BR=bridges(), TX=towerX(), COLS=(typeof window.COLS==='number')?window.COLS:18, ROWS=(typeof window.ROWS==='number')?window.ROWS:30;
   for(var tryN=0;tryN<90;tryN++){
     var x=1.6+rng()*(COLS-3.2);
-    var y=5.0+rng()*12.5;   /* v756: 카메라 가시 밴드 — 19~21타일은 화면 아래로 잘려 소품이 보이지 않았다 */
+    /* v760: 강 밴드(15~17)·다리 진입로 제외 — 물 위에 뜬 소품이 어색했다 */
+    var _r0=(typeof window.RIVER_Y0==='number')?window.RIVER_Y0:15, _r1=(typeof window.RIVER_Y1==='number')?window.RIVER_Y1:17;
+    var y;
+    if(rng()<0.72){ y=4.6+rng()*Math.max(0.5,(_r0-0.9)-4.6); }            /* 북측 제방 */
+    else         { y=(_r1+0.9)+rng()*Math.max(0.5,24.2-(_r1+0.9)); }        /* 남측 제방 */
+    var _inRiver=(y>_r0-0.85&&y<_r1+0.85);
     var ok=true,i;
+    if(_inRiver) continue;
     for(i=0;i<BR.length;i++){
-      if(Math.abs(x-BR[i])<1.35){ ok=false; break; }
-      if(Math.abs(y-14.5)<1.5 && Math.abs(x-BR[i])<1.9){ ok=false; break; }
+      if(Math.abs(x-BR[i])<1.55){ ok=false; break; }                        /* 다리 폭+여백 — 다리 위/옆 소품 금지 */
+      if(Math.abs(y-_r0)<2.6 && Math.abs(x-BR[i])<2.0){ ok=false; break; }  /* 강 접근로 */
+      if(Math.abs(y-_r1)<2.6 && Math.abs(x-BR[i])<2.0){ ok=false; break; }
     }
     if(!ok) continue;
     for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.25 && Math.abs(y-25.5)<2.4){ ok=false; break; } }
@@ -79,6 +86,17 @@ function rebuild(){
       var rr=0.55+((d*0.06)+(guard%3)*0.05)+r()*0.30;
       if(place(tk,kind,list,rr,r)) want--;
     }
+    /* v760b: 최종 정리 — 강 밴드·다리 통로에 남은 항목 제거(어떤 경로로 들어왔든 보장) */
+    try{
+      var _r0b=(typeof window.RIVER_Y0==='number')?window.RIVER_Y0:15, _r1b=(typeof window.RIVER_Y1==='number')?window.RIVER_Y1:17;
+      var BRb=bridges(), keep=[];
+      for(i=0;i<list.length;i++){ var o=list[i], bad=false, bi;
+        if(o.y>_r0b-0.85&&o.y<_r1b+0.85) bad=true;
+        for(bi=0;bi<BRb.length;bi++){ if(Math.abs(o.x-BRb[bi])<1.62){ bad=true; break; } }
+        if(!bad) keep.push(o);
+      }
+      list=keep;
+    }catch(e){}
     /* 원본 배열을 제자리 갱신 — g15 렌더러가 매 프레임 OBST[key()] 참조 */
     var ref=(window.__mapObst&&window.__mapObst[tk])?window.__mapObst[tk]:null;
     if(ref&&ref.length!==undefined){ ref.length=0; for(i=0;i<list.length;i++) ref.push(list[i]); }
