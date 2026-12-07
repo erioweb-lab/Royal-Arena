@@ -81,6 +81,7 @@
     const c=camera();
     if(state.mode==='manual') state.manualZ=c.z;
     clearFocus(); state.mode=mode; state.manualIdle=0;   // v535
+    if(mode==='manual') state.autoResume=0;   /* v763: 수동 전환 시 예약된 자동복귀 취소 — 수동관전 유지 */
     if(mode==='overview'){ c.z=1; c.x=W/2; c.y=H/2; state.autoResume=2; }   /* v662: 전체보기 진입 시 2초 뒤 자동 복귀 예약 */
     else if(mode==='auto'){ c.z=bound(c.z,1,profile().max); }
     else c.z=bound(c.z,1,3);
@@ -265,8 +266,8 @@
     if(raw>0.5||gap>1||gap<0){ clearFocus(); cancelInput(); state.hits.clear(); dt=0; }
     else dt=Math.min(raw,0.05);
     state.time+=dt;
-    if(state.autoResume>0){ state.autoResume-=dt; if(state.autoResume<=0){ state.autoResume=0; if(state.mode==='manual'||state.mode==='overview') setMode('auto'); } }   /* v662: 전체보기·수동 모두 2초 뒤 자동 복귀 */   /* v660: 자동→수동 터치 후 2초 뒤 자동 복귀 */ S._now=(finite(S._now)?S._now:0)+dt;
-    if(state.mode==='manual'&&state.active){ if(state.points.size) state.manualIdle=0; else{ state.manualIdle+=dt; if(state.manualIdle>=3) setMode('auto'); } }   // v535: 수동관전 3초 무조작 시 자동관전 복귀(사용자 지시)
+    if(state.autoResume>0){ state.autoResume-=dt; if(state.autoResume<=0){ state.autoResume=0; if(state.mode==='overview') setMode('auto'); } }   /* v763: 전체보기만 자동복귀 — 수동관전은 유지 */   /* v662: 전체보기·수동 모두 2초 뒤 자동 복귀 */   /* v660: 자동→수동 터치 후 2초 뒤 자동 복귀 */ S._now=(finite(S._now)?S._now:0)+dt;
+    if(state.mode==='manual'&&state.active){ if(state.points.size) state.manualIdle=0; }   /* v763: 수동관전 무조작 자동복귀 폐지 — 사용자 지시로 수동 유지 */
     if(S.focusGap>0) S.focusGap=Math.max(0,S.focusGap-dt);
     if(S.spellQuiet>0) S.spellQuiet=Math.max(0,S.spellQuiet-dt);
     S.focus=null;
@@ -342,8 +343,13 @@
     if(cancelled){ state.suppressed=true; cancelCardDrag(); }
     /* v596: 수동 모드 줼 상태 탭 → 1.0배+자동 관전 복귀(사용자 제보 — v595는 auto 추적 중만 커버). 카드 선택 탭 배치는 제외 */
     if(!cancelled&&!p.moved&&state.points.size===1&&!(typeof P!=='undefined'&&P&&P.sel!=null)){
-      if(state.mode!=='overview'){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 전체 보기 — 2초 뒤 자동 관전',1400); }catch(__e){} }   /* v662: 화면(핸드폰) 터치 → 전체 보기 전환, 2초 뒤 자동 관전 */
-      else { state.autoResume=2; }   /* 전체 보기 중 재터치 → 타이머 연장 */
+      /* v763: 상대 진영(북측) 터치일 때만 전체보기 → 2초 뒤 자동관전. 아군 진영 터치는 수동 유지 */
+      var __w763=clientToWorld(e), __r0763=(typeof RIVER_Y0==='number')?RIVER_Y0:15;
+      var __enemy763=(__w763&&__w763.y<__r0763);
+      if(__enemy763){
+        if(state.mode!=='overview'){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 상대 진영 — 전체 보기, 2초 뒤 자동 관전',1400); }catch(__e){} }
+        else { state.autoResume=2; }   /* 전체 보기 중 재터치 → 타이머 연장 */
+      }
     }
     state.points.delete(e.pointerId);
     try{ if(canvas.hasPointerCapture&&canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); }catch(err){}
