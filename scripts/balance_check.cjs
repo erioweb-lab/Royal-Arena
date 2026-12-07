@@ -1,31 +1,95 @@
-/* v211 헤드리스 밸런스 체크 — CARDS 파싱·코스트 효율 이상 감지 */
-const fs=require('fs');
-const src=fs.readFileSync(__dirname+'/../royal-arena/js/g1a-art-assets.js','utf8');
-const block=src.match(/const CARDS=\{([\s\S]*?)\n\};/);
-if(!block){ console.log('BALANCE:CARDS-NOT-FOUND'); process.exit(1); }
-const body=block[1], rows=[];
-for(const m of body.matchAll(/(\w+):\s*\{name:'([^']+)'/g)){
-  const seg=body.slice(m.index, body.indexOf('\n', m.index));
-  const cost=(seg.match(/cost:(\d+)/)||[])[1]; if(!cost) continue;
-  const hp=(seg.match(/hp:(\d+)/)||[])[1], dmg=(seg.match(/dmg:(\d+)/)||[])[1], hs=(seg.match(/hs:([\d.]+)/)||[])[1], cnt=(seg.match(/count:(\d+)/)||[])[1];
-  const unit=!!(hp&&dmg&&hs);
-  const n=cnt?+cnt:1, sw=Math.sqrt(n);   /* v211: 다중 스폰 √count 감쇠(뗴전 AOE 취약 반영) */
-  rows.push({key:m[1],name:m[2],cost:+cost,unit,eff:unit?Math.round(((+hp*0.3)+((+dmg/+hs)*12))*sw/(+cost)):0});
+/* v766 헤드리스 밸런스 체크 — 런타임 CARDS 재현(등급 배율·AOE×3·코스트 재계산 반영)
+   v211 문제: const CARDS 원문만 정규식 파싱 → Object.assign 8종 누락(35/43),
+   v557 AOE ×3·등급 배율·__cc.cost 재계산을 모두 건너뛴 '부팅 전' 상태를 측정했다. */
+const fs=require('fs'), vm=require('vm'), path=require('path');
+const FILE=path.join(__dirname,'../royal-arena/js/g1a-art-assets.js');
+const src=fs.readFileSync(FILE,'utf8');
+
+/* ── 1. 런타임 파이프라인 추출: const CARDS={ … } ~ 코스트 재계산 루프 ── */
+const start=src.indexOf('const CARDS={');
+const costMark='__cc.cost=Math.max(';
+const costAt=src.indexOf(costMark);
+if(start<0||costAt<0){ console.log('BALANCE:SOURCE-MISMATCH'); process.exit(1); }
+let end=src.indexOf('\n', costAt);
+end=src.indexOf('}', end)+1;            /* 코스트 루프 블록 닫는 중괄호까지 포함 */
+const code=src.slice(start,end);
+
+/* DOM·storage 스텁 — g1a 프롤로그는 부작용 없이 CARDS만 만들면 된다 */
+const mem=Object.create(null);
+const stub={
+  document:{getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[],
+            createElement:()=>({style:{},setAttribute(){},appendChild(){},classList:{add(){},remove(){},toggle(){}}}),
+            head:{appendChild(){}}, body:{appendChild(){}}, addEventListener(){}},
+  localStorage:{getItem:k=>k in mem?mem[k]:null, setItem:(k,v)=>{mem[k]=String(v);}, removeItem:k=>{delete mem[k];}},
+  window:{}, console:{log(){},warn(){},error(){}}, document_addEventListener(){},
+  setTimeout:()=>0, clearTimeout(){}, setInterval:()=>0, Math, JSON, Object, Array, Number, String, Date, parseInt, parseFloat, isNaN,
+};
+const ctx=vm.createContext(stub);
+let CARDS, DECK;
+try{
+  vm.runInContext(code+'\n;globalThis.__OUT={CARDS:CARDS};', ctx, {filename:'g1a-prologue', timeout:5000});
+  CARDS=ctx.__OUT.CARDS;
+}catch(e){ console.log('BALANCE:RUNTIME-EVAL-FAIL '+(e&&e.message)); process.exit(1); }
+/* DECK: 원문 + 뒤따르는 push 8종 */
+const dm=src.match(/const DECK=\[(.*?)\];/s);
+DECK=dm?dm[1].split(',').map(x=>x.trim().replace(/^'|'$/g,'')).filter(Boolean):[];
+for(const m of src.matchAll(/\['([^\]]*)'\]\.forEach\(function\(k\)\{ if\(DECK\.indexOf\(k\)<0\) DECK\.push\(k\); \}\)/g)){
+  m[1].split(',').forEach(k=>{k=k.trim().replace(/^'|'$/g,''); if(k&&DECK.indexOf(k)<0) DECK.push(k);});
 }
-const dm2=src.match(/const DECK=\[(.*?)\];/s);
+
+/* ── 2. 원가치 V (밸런스맵 §1 공식) ── */
+const n=(v)=>typeof v==='number'&&isFinite(v)?v:0;
+function valueOf(c){
+  const isSpell=(c.kind==='spell');
+  if(isSpell) return {type:'주문', V:n(c.dmg)*1.0 + n(c.towerDmg)*0.3 + n(c.radius)*40 + n(c.stun)*120 + n(c.slow)*30 + n(c.heal)*1.0 + n(c.burnDps)*n(c.burnT)*0.6 + n(c.venDps)*n(c.venT)*0.6};
+  const hp=n(c.hp); if(!hp&&!c.dmg) return {type:'기타', V:null};
+  const dps=c.dmg&&c.hs?c.dmg/c.hs:n(c.dmg);
+  const cnt=c.count||1, rad=n(c.splash)||n(c.radius);
+  let V=(hp*0.3+dps*12)*cnt;
+  if(rad>0) V*=1+0.15*(rad-0.5);
+  const rg=n(c.range); if(rg>1.2) V+=(rg-1.2)*25;
+  return {type:'유닛', V};
+}
+
+const keys=Object.keys(CARDS);
+const rows=keys.map(k=>{
+  const c=CARDS[k]||{}, {type,V}=valueOf(c);
+  const cost=n(c.cost);
+  const eff=(V&&cost)?V/cost:0;
+  return {key:k, name:c.name||k, type, cost, V, eff, grade:c.grade||'', hp:c.hp, dmg:c.dmg, hs:c.hs,
+          dmgNote:(c.kind==='spell'&&c.radius&&c.dmg)?'AOE×3':''};
+}).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+
+/* ── 3. 게이트: DECK 정합 ── */
 let gate=0;
-if(dm2){ const nDeck=dm2[1].split(',').map(x=>x.trim()).filter(Boolean).length;
-  if(nDeck!==rows.length){ console.log(`GATE:DECK-MISMATCH CARDS=${rows.length} DECK=${nDeck}`); gate=1; } else console.log(`GATE:DECK-OK ${nDeck}종`); }
-const WLIST={greed:'트레이드오프 특례(최소 체력 보상)',fort:'트레이드오프 특례(견고·약화력)'};   /* v211: 의도된 특례 */
-const units=rows.filter(r=>r.unit);
-const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)];};
+if(DECK.length!==rows.length){ console.log(`GATE:DECK-MISMATCH CARDS=${rows.length} DECK=${DECK.length}`); gate=1; }
+else console.log(`GATE:DECK-OK ${DECK.length}종`);
+
+/* ── 4. 효율 중앙값·아웃라이어 ── */
+const units=rows.filter(r=>r.type==='유닛'&&r.eff>0);
+const spells=rows.filter(r=>r.type==='주문');
+const med=a=>{const s=[...a].sort((x,y)=>x-y); const m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2;};
 const mEff=med(units.map(r=>r.eff));
-let bad=0;
-for(const r of rows){
-  if(r.unit){ const dev=(r.eff-mEff)/mEff;
-    if(Math.abs(dev)>0.45){ if(WLIST[r.key]) console.log(`WHITELIST ${r.name}(${r.key}) — ${WLIST[r.key]}`);
-      else { bad++; console.log(`OUTLIER ${r.name}(${r.key}) cost=${r.cost} eff=${r.eff} 중앙=${mEff} 편차=${(dev*100).toFixed(0)}%`); } } }
-  else console.log(`SPELL ${r.name}(${r.key}) cost=${r.cost}`);
+const WL={greed:'트레이드오프 특례(최소 체력 보상)',fort:'트레이드오프 특례(견고·약화력)'};
+
+/* 최소 변경 정가: 현재 중앙 효율을 유지하는 제수 D */
+const Dr=n(med(units.map(r=>r.V/r.cost)));
+
+let bad=0, out=[];
+for(const r of units){
+  const dev=(r.eff-mEff)/mEff;
+  r.dev=dev;
+  if(Math.abs(dev)>0.45&&!WL[r.key]){ r.out=true; bad++; out.push(r); }
 }
-console.log(`BALANCE:${bad>0?'WARN':'OK'} units=${units.length} spells=${rows.length-units.length} outliers=${bad} medianEff=${mEff}`);
+out.sort((a,b)=>Math.abs(b.dev)-Math.abs(a.dev));
+console.log(`\n[아웃라이어 ${bad}종] 유닛 효율 = V/cost, 중앙 ${Math.round(mEff)} ±45%`);
+for(const r of out)
+  console.log(`OUTLIER ${r.name}(${r.key}) cost=${r.cost} V=${Math.round(r.V)} eff=${Math.round(r.eff)} 편차=${(r.dev*100).toFixed(0)}% 권장cost=${Math.max(1,Math.min(10,Math.round(r.V/Dr)))}`);
+
+console.log(`\n[주문 ${spells.length}종 — 실제 코스트]`);
+for(const r of spells.sort((a,b)=>a.cost-b.cost))
+  console.log(`SPELL ${r.name}(${r.key}) cost=${r.cost} V=${Math.round(r.V)} eff=${Math.round(r.eff)}${r.dmgNote?' ['+r.dmgNote+']':''}`);
+
+console.log(`\nBALANCE:${bad>0?'WARN':'OK'} units=${units.length} spells=${spells.length} cards=${rows.length} outliers=${bad} medianEff=${Math.round(mEff)} divisor=${Dr.toFixed(0)}`);
+if(process.argv.includes('--json')) console.log(JSON.stringify(rows,null,1));
 process.exit((bad+gate)>0?2:0);

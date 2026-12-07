@@ -1304,3 +1304,9 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - CSS: `.st.two{display:grid;grid-template-columns:1fr 1fr;padding:0}`, `.st i.a{color:#ffc37a}` `.st i.h{color:#9ff0b6;border-left:1px solid rgba(150,180,225,.25)}`.
 - 실측 360×601 / 360×780 / 393×873 / 412×915: HP 표시 카드 33장, 잘림 0·카드 밖 오버플로 0·nowrap 넘침 0·콘솔 에러 0. `V765_OK`.
 - 게이트: PASS 37 / FAIL 2 (기존 맵 잠금 하네스, 변동 없음).
+
+## v766 — 밸런스 검증 도구 수리 (scripts/balance_check.cjs)
+- 원인: v211 스크립트가 `const CARDS` 원문만 정규식 파싱 → ①`Object.assign` 신규 8종 누락(35/43) ②v557 AOE×3·등급 배율(normal1.00/rare1.15/unique1.30)·`__cc.cost` 재계산을 건너뛴 '부팅 전' 상태 측정 ③주문 코스트가 런타임과 불일치(파이어볼 4→5, 유성우 5→10 등).
+- 수리: `vm` 샌드박스(DOM·localStorage 스텁)로 g1a 프롤로그를 실제 실행해 런타임 CARDS 43종을 재현 → V(밸런스맵 §1 공식)·효율·중앙값·아웃라이어 계산. 브라우저 런타임 덤프와 교차검증 불일치 0건.
+- 결과: units=33 spells=10 cards=43, medianEff=493(기존 415는 구 데이터), 아웃라이어 15종(자폭벌레 229% … 성직자·야영지 −45%). `--json` 출력 추가, exit 2 유지(게이트 호환).
+- 게임 밸런스 수치는 미변경(도구만 수리).
