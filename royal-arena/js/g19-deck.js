@@ -164,6 +164,10 @@
    + 'html body #deck-edit .card img{width:100% !important;height:100% !important;min-height:0 !important;flex:none !important;grid-row:1 !important;object-fit:cover !important;object-position:center 32% !important;display:block !important}'
    + 'html body #deck-edit .card .nm{grid-row:2 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2}'
    + 'html body #deck-edit .card .st{grid-row:3 !important;width:100% !important;margin:0 !important;padding:0 1px !important;display:block !important;z-index:2;font-size:8.5px !important;line-height:12px !important;height:12px !important}'
+   + 'html body #deck-edit .card .st i{font-style:normal;display:flex;align-items:center;justify-content:center;line-height:12px !important;letter-spacing:-.35px;white-space:nowrap}'
+   + 'html body #deck-edit .card .st i.a{color:#ffc37a}'
+   + 'html body #deck-edit .card .st i.h{color:#9ff0b6;border-left:1px solid rgba(150,180,225,.25)}'
+   + 'html body #deck-edit .card .st.two{display:grid !important;grid-template-columns:1fr 1fr !important;padding:0 !important}'
    + 'html body #deck-edit .card .em{grid-row:1 !important}'
    + 'html body #deck-edit .card .cost{z-index:4 !important}'
    + 'html body #deck-edit #dk-pool .card.dim{cursor:not-allowed !important}'
@@ -178,16 +182,25 @@
   var ART_NF = {valk:'assets/ra_card_valk_nf.webp', cleric:'assets/ra_card_cleric_nf.webp', icem:'assets/ra_card_icem_nf.webp', bomber:'assets/ra_card_bomber_nf.webp', babyd:'assets/ra_card_babyd_nf.webp'};
   try{ for(var _nfk in ART_NF){ if(typeof ART!=='undefined' && ART) ART[_nfk]=ART_NF[_nfk]; } }catch(e){}
   /* v723: 카드 스탯 한 줄 — DPS/즉발/힐 (사용자 요청으로 복원. v715에서 잘림 때문에 뺐던 것) */
+  /* v765 시안 A: 하단 스트립 [공격력 | 체력] 2분할 */
   function statOf(k){
     var c = cards()[k]||{};
-    if(c.dmg && c.hs) return {t:'DPS '+Math.round(c.dmg/c.hs), cls:'dps'};
-    if(c.dmg) return {t:'즉발 '+c.dmg, cls:'hit'};
-    if(c.heal) return {t:'힐 '+c.heal, cls:'heal'};
-    if(c.hp) return {t:'HP '+c.hp, cls:''};
-    if(c.kind==='spell') return {t:(c.radius?'광역 주문':'주문'), cls:'heal'};
-    if(c.kind==='building') return {t:'건물'+(c.towerDmg?' · 타격':'') , cls:'hit'};
-    if(c.life) return {t:'수명 '+c.life+'s', cls:''};
-    return {t:'—', cls:''};
+    var hp = c.hp ? ('\u2764'+c.hp) : '';
+    var atk = '';
+    if(c.dmg && c.hs) atk='\u2694'+Math.round(c.dmg/c.hs);
+    else if(c.dmg) atk='\u2694'+c.dmg;
+    else if(c.heal) atk='\u271A'+c.heal;
+    else if(c.kind==='spell') atk=c.radius?'\uAD11\uC5ED \uC8FC\uBB38':'\uC8FC\uBB38';
+    else if(c.kind==='building') atk='\uAC74\uBB3C';
+    else if(c.life) atk='\uC218\uBA85 '+c.life+'s';
+    var cls=(c.dmg&&c.hs)?'dps':(c.dmg?'hit':'heal');
+    if(!atk && hp) return {t:hp, cls:'hp', two:false};
+    return {t:(atk||'\u2014')+(hp?('|'+hp):''), cls:cls, two:!!hp};
+  }
+  function stHTML(st){
+    var two = !!(st.two && st.t.indexOf('|')>0);
+    var inner = two ? ('<i class="a">'+st.t.split('|')[0]+'</i><i class="h">'+st.t.split('|')[1]+'</i>') : st.t;
+    return '<span class="st '+st.cls+(two?' two':'')+'">'+inner+'</span>';
   }
   function art(k){
     var C = cards(), c = C[k]||{};
@@ -255,12 +268,12 @@
         + '<div class="sec">전투 덱 '+deck.length+'/'+DECK_SIZE+' — 카드를 누르면 빠짐</div>'
         + '<div id="dk-deck" class="grid">'+deck.map(function(k){
             var c=C[k]||{};
-            var st=statOf(k); return '<div class="card" data-rm="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="st '+st.cls+'">'+st.t+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
+            var st=statOf(k); return '<div class="card" data-rm="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span>'+stHTML(st)+'<span class="cost">'+(c.cost||'')+'</span></div>';
           }).join('')+'</div>'
         + '<div class="sec">보유 카드 풀 <small>(누르면 추가 · '+DECK_SIZE+'장이면 마지막 카드와 교체)</small></div>'
         + '<div id="dk-pool" class="grid">'+rest.map(function(k){
             var c=C[k]||{}; var owned = (typeof window.__raOwned==='function')? window.__raOwned(k) : true;
-            var st=statOf(k); return '<div class="card'+(owned?'':' dim')+'" data-add="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span><span class="st '+st.cls+'">'+st.t+'</span><span class="cost">'+(c.cost||'')+'</span></div>';
+            var st=statOf(k); return '<div class="card'+(owned?'':' dim')+'" data-add="'+k+'">'+art(k)+'<span class="nm">'+(c.name||k)+'</span>'+stHTML(st)+'<span class="cost">'+(c.cost||'')+'</span></div>';
           }).join('')+'</div>'
         + '<div id="dk-foot"><button id="dk-save" type="button">💾 저장</button><button id="btn-deck-random" type="button">🎲 랜덤</button><button id="dk-close" type="button">닫기</button></div>';
       bind(); try{ unifyFoot(); }catch(e){} try{ fitText(); }catch(e){}

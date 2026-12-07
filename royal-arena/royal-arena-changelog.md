@@ -1297,3 +1297,10 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - 요청: 아군 진영 터치도 전체보기 후 2초 뒤 자동관전으로.
 - 조치(g11-camera pointerUp): v763의 y<RIVER_Y0(상대 진영) 조건 제거 — 화면 어디를 탭해도 overview 진입 후 autoResume=2 로 2초 뒤 auto 복귀. drag/pinch 는 기존대로 수동 유지, 수동 무조작 자동복귀는 폐지 상태 유지.
 - 검증: 아군 진영(하단 82%) 탭 → overview → 2.4초 후 auto / 상대 진영(상단 22%) 동일 / 무터치 4.2초 manual 유지. 콘솔 에러 0. V764_OK.
+
+## v765 — 덱 편성 카드 체력 표시 (시안 A 적용)
+- 하단 스탯 스트립을 2분할: 좌측 주황 `⚔공격력` / 우측 초록 `❤체력` (구분선 1px).
+- `g19-deck.js`: `statOf()`가 `{t:'⚔73|❤1240', two:true}` 형태 반환, 신규 `stHTML()`이 `<i class="a">`·`<i class="h">` 두 칸으로 렌더. 체력 없는 주문/건물은 기존 단일 라벨 유지.
+- CSS: `.st.two{display:grid;grid-template-columns:1fr 1fr;padding:0}`, `.st i.a{color:#ffc37a}` `.st i.h{color:#9ff0b6;border-left:1px solid rgba(150,180,225,.25)}`.
+- 실측 360×601 / 360×780 / 393×873 / 412×915: HP 표시 카드 33장, 잘림 0·카드 밖 오버플로 0·nowrap 넘침 0·콘솔 에러 0. `V765_OK`.
+- 게이트: PASS 37 / FAIL 2 (기존 맵 잠금 하네스, 변동 없음).
