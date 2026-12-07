@@ -343,13 +343,9 @@
     if(cancelled){ state.suppressed=true; cancelCardDrag(); }
     /* v596: 수동 모드 줼 상태 탭 → 1.0배+자동 관전 복귀(사용자 제보 — v595는 auto 추적 중만 커버). 카드 선택 탭 배치는 제외 */
     if(!cancelled&&!p.moved&&state.points.size===1&&!(typeof P!=='undefined'&&P&&P.sel!=null)){
-      /* v763: 상대 진영(북측) 터치일 때만 전체보기 → 2초 뒤 자동관전. 아군 진영 터치는 수동 유지 */
-      var __w763=clientToWorld(e), __r0763=(typeof RIVER_Y0==='number')?RIVER_Y0:15;
-      var __enemy763=(__w763&&__w763.y<__r0763);
-      if(__enemy763){
-        if(state.mode!=='overview'){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 상대 진영 — 전체 보기, 2초 뒤 자동 관전',1400); }catch(__e){} }
-        else { state.autoResume=2; }   /* 전체 보기 중 재터치 → 타이머 연장 */
-      }
+      /* v764: 진영 무관 — 화면 터치 시 전체보기 → 2초 뒤 자동관전 (drag/pinch 는 수동 유지) */
+      if(state.mode!=='overview'){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 전체 보기 — 2초 뒤 자동 관전',1400); }catch(__e){} }
+      else { state.autoResume=2; }   /* 전체 보기 중 재터치 → 타이머 연장 */
     }
     state.points.delete(e.pointerId);
     try{ if(canvas.hasPointerCapture&&canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); }catch(err){}
