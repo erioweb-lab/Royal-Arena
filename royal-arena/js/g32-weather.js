@@ -141,16 +141,23 @@ function paintChip(){
     var el=document.getElementById('ra-weather-chip');
     if(!el){
       el=document.createElement('div'); el.id='ra-weather-chip';
-      el.style.cssText='position:fixed;right:8px;top:6px;z-index:99980;padding:3px 9px;border-radius:10px;'+
-        'font:800 11px/1.25 system-ui,sans-serif;background:rgba(8,14,26,.78);border:1px solid rgba(255,255,255,.28);'+
-        'pointer-events:none;letter-spacing:-.2px';
+      el.style.cssText='position:fixed;z-index:99980;padding:2px 7px;border-radius:9px;'+
+        'font:800 10px/1.2 system-ui,sans-serif;background:rgba(8,14,26,.80);border:1px solid rgba(255,255,255,.26);'+
+        'pointer-events:none;letter-spacing:-.3px;white-space:nowrap;max-width:78px;overflow:hidden;text-overflow:ellipsis';
       document.body.appendChild(el);
     }
     var c=W[ST_.w]||W.clear;
     var bt=ST();
-    el.textContent=c.n+' · '+Math.max(0,Math.round(90-(ST_.since||0)))+'s';
+    el.textContent=c.n+' '+Math.max(0,Math.round(90-(ST_.since||0)))+'s';
     el.style.color=c.col;
     el.style.display=(bt&&bt.scene==='battle')?'block':'none';
+    /* v762: 시간 표시 오른쪽 — 타이머 우측 끝 + 6px, 상단 HUD 행과 같은 y */
+    var tm=document.getElementById('timer');
+    if(tm){
+      var tr=tm.getBoundingClientRect();
+      el.style.left=Math.round(tr.right+6)+'px';
+      el.style.top=Math.round(tr.top+(tr.height-16)/2)+'px';
+    } else { el.style.left='72px'; el.style.top='8px'; }
   }catch(e){}
 }
 setInterval(paintChip,500);
