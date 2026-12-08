@@ -94,14 +94,19 @@
           'html body #deck-edit .card .grb{position:absolute !important;left:2px !important;bottom:24px !important;height:11px !important;line-height:11px !important;font:700 7.5px/11px Jua,sans-serif !important;padding:0 3px !important;border-radius:4px !important;letter-spacing:-.2px !important;z-index:3 !important;pointer-events:none !important;white-space:nowrap !important}',
           'html body #deck-edit .card .grb.n{background:rgba(30,42,66,.86) !important;color:#b7c6dd !important;border:1px solid rgba(150,168,192,.45) !important}',
           'html body #deck-edit .card .grb.r{background:rgba(56,38,10,.88) !important;color:#f2c46c !important;border:1px solid rgba(232,176,83,.6) !important}',
-          'html body #deck-edit .card .grb.u{background:rgba(44,16,64,.88) !important;color:#e2a1ff !important;border:1px solid rgba(207,109,245,.62) !important}'
+          'html body #deck-edit .card .grb.u{background:rgba(44,16,64,.88) !important;color:#e2a1ff !important;border:1px solid rgba(207,109,245,.62) !important}',
+          /* v777: 주문 아트는 중심이 한쪽에 쏠려 크롭(cover)하면 어긋난다 → 전체 표시 */
+          'html body #deck-edit .card[data-kind="spell"] img{object-fit:contain !important;object-position:center center !important;background:#0a1120 !important;padding:1px !important}',
+          'html body #deck-edit .card[data-kind="spell"] .grb{left:auto !important;right:2px !important;bottom:auto !important;top:2px !important}',
+          /* v777: 흑백 스케치 카드도 크롭으로 피사체가 잘리지 않게 중앙 정렬 */
+          'html body #deck-edit .card[data-kind="unit"] img{object-position:center 30% !important}'
         ].join('');
         document.head.appendChild(st);
       }
       /* v775: 별도 범례 행 제거 — 덱 화면 구성은 기존 그대로, 효과는 카드 내부 배지로 */
       var oldlg=document.getElementById('gr-legend'); if(oldlg) oldlg.remove();
       var cs=ov.querySelectorAll('.card');
-      var LABEL={normal:'연대',rare:'정밀',unique:'위압'};
+      var LABEL={normal:'노멀',rare:'레어',unique:'유니크'};
       var CLS={normal:'n',rare:'r',unique:'u'};
       var DESC={normal:'같은 카드 3기+ 생존 시 피해 −10%',rare:'첫 공격 피해 +30%',unique:'반경 2.0 내 적 지속 둔화'};
       for(var i=0;i<cs.length;i++){
@@ -112,7 +117,8 @@
         if(!el.hasAttribute('data-grade')) el.setAttribute('data-grade',g);
         var b=el.querySelector('.grb');
         if(!b){ b=document.createElement('i'); b.className='grb '+CLS[g]; b.textContent=LABEL[g]; el.appendChild(b); }
-        if(b.getAttribute('title')!==g){ b.setAttribute('title',LABEL[g]+' — '+DESC[g]); }
+        if(b.getAttribute('title')!==g){ b.setAttribute('title',LABEL[g]+' · '+DESC[g]); }
+        el.setAttribute('data-kind',(CARDS[k]&&CARDS[k].kind==='spell')?'spell':'unit');
       }
     }catch(e){}
   }
