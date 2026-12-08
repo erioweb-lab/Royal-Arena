@@ -91,7 +91,7 @@
         var st=document.createElement('style'); st.id='gr-style';
         st.textContent=[
           'html body #deck-edit .card{position:relative !important}',
-          'html body #deck-edit .card .grb{position:absolute !important;left:2px !important;bottom:24px !important;height:11px !important;line-height:11px !important;font:700 7.5px/11px Jua,sans-serif !important;padding:0 3px !important;border-radius:4px !important;letter-spacing:-.2px !important;z-index:3 !important;pointer-events:none !important;white-space:nowrap !important}',
+          'html body #deck-edit .card .grb{position:absolute !important;left:2px !important;bottom:auto !important;top:0 !important;height:11px !important;line-height:11px !important;font:700 7.5px/11px Jua,sans-serif !important;padding:0 3px !important;border-radius:4px !important;letter-spacing:-.2px !important;z-index:3 !important;pointer-events:none !important;white-space:nowrap !important}',
           'html body #deck-edit .card .grb.n{background:rgba(30,42,66,.86) !important;color:#b7c6dd !important;border:1px solid rgba(150,168,192,.45) !important}',
           'html body #deck-edit .card .grb.r{background:rgba(56,38,10,.88) !important;color:#f2c46c !important;border:1px solid rgba(232,176,83,.6) !important}',
           'html body #deck-edit .card .grb.u{background:rgba(44,16,64,.88) !important;color:#e2a1ff !important;border:1px solid rgba(207,109,245,.62) !important}',
@@ -99,7 +99,7 @@
              contain/배경 보정은 전부 제거하고, 아트 셀을 꽉 채운 뒤 cover 로 원래 구도를 유지한다. */
           'html body #deck-edit .card{grid-template-columns:minmax(0,1fr) !important}',
           'html body #deck-edit .card img{width:100% !important;height:100% !important;min-width:100% !important;min-height:100% !important;object-fit:cover !important;object-position:center center !important;padding:0 !important;margin:0 !important;align-self:stretch !important;justify-self:stretch !important;background:none !important}',
-          'html body #deck-edit .card[data-kind="spell"] .grb{left:auto !important;right:2px !important;bottom:auto !important;top:2px !important}',
+          'html body #deck-edit .card[data-kind="spell"] .grb{left:auto !important;right:2px !important;bottom:auto !important;top:0 !important}',
           /* v780: 카드 테두리·반짝임을 등급에 맞춤 (노멀=강철, 레어=금, 유니크=보라) */
           'html body #deck-edit .card[data-grade="normal"]{border-color:#3d5b8e !important;box-shadow:inset 0 0 0 1px rgba(150,175,215,.16) !important}',
           'html body #deck-edit .card[data-grade="rare"]{border-color:#e0a83c !important;box-shadow:0 0 7px rgba(232,176,83,.42),inset 0 0 0 1px rgba(255,214,140,.22) !important;--sh:rgba(255,214,130,.50)}',
@@ -129,6 +129,19 @@
         var b=el.querySelector('.grb');
         if(!b){ b=document.createElement('i'); b.className='grb '+CLS[g]; b.textContent=LABEL[g]; el.appendChild(b); }
         if(b.getAttribute('title')!==g){ b.setAttribute('title',LABEL[g]+' · '+DESC[g]); }
+        /* v784: 배지가 이름행(.nm)을 덮던 문제 수복(4뷰포트 33/43 겹침) — 아트 하단 안쪽에 붙인다.
+           bottom:24px 고정값은 카드 높이 72/80px·아트 41/49px 조합에서 이름행과 겹쳤다. */
+        try{
+          var im=el.querySelector('img');
+          if(im){
+            var er=el.getBoundingClientRect(), ir=im.getBoundingClientRect();
+            if(ir.height>0){
+              var artBottom=Math.round(ir.bottom-er.top);
+              b.style.setProperty('bottom','auto','important');
+              b.style.setProperty('top',Math.max(2,artBottom-13)+'px','important');
+            }
+          }
+        }catch(e){}
         el.setAttribute('data-kind',(CARDS[k]&&CARDS[k].kind==='spell')?'spell':'unit');
       }
     }catch(e){}
