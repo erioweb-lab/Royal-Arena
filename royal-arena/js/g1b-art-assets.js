@@ -627,7 +627,7 @@ function playCard(side,idx,x,y){
     setTimeout(function(){ try{ if(typeof S!=='undefined'&&S&&S.over) return; if(window.__tg) window.__tg.fired++; spawnCard(key,'red',x,y); }catch(__tse){} },420);
   } else { spawnCard(key,__tm,x,y); if(window.__tg) window.__tg.shown++; }
   if(key==='tover'){ var __tt=side===P?'blue':'red';   /* v559: 시간 지배자 — 반경 2.4 아군 공속 2배 4s */
-    for(const a2 of units){ if(!a2.dead&&!a2.isTower&&a2.team===__tt&&Math.hypot(a2.x-x,a2.y-y)<=2.4) a2._hasteT=4; }
+    for(const a2 of units){ if(!a2.dead&&!a2.isTower&&a2.team===__tt&&Math.hypot(a2.x-x,a2.y-y)<=2.8) a2._hasteT=5; }
     fx.push({x,y,t:0,dur:0.6,kind:'ring',col:'rgba(255,215,94,.9)'}); sfx('cast'); }
   side.hand[idx]=side.queue.shift(); side.queue.push(key);
   if(side===P) syncHand();

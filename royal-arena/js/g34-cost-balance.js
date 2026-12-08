@@ -62,14 +62,28 @@
      phoenix: 권장 10 = 등급 상한, 유지. */
   var COST_FIX={ scarecrow:1, knight:4, musketeer:5, xbow:4 };   /* v768: 실측 후 스타터 예외 해제 */
   var STAT_FIX={ buzzer:{dmg:344} };   /* V 2789 → 1736 (코스트5 상한 5×347.3) */
+  /* v769 주문 정가 — 등급 상한 초과분만 피해로 하향(버프는 실측 후 결정).
+     fireball: 일반 max5 → 상한 V 5×119.2×1.000=596  (dmg 900→475, tower 33·radius 88 포함)
+     meteor:   유일 max10 → 상한 V 10×119.2×1.278=1523 (dmg 1638→1398, tower 45·radius 80 포함) */
+  var SPELL_FIT={ fireball:{dmg:475}, meteor:{dmg:1398} };
   var STARTER_HOLD={};   /* v768: 45s 실측 deploys 105→106(오차 1) — 템포 영향 없음 확인, 예외 해제 */
   var NOTES={ phoenix:'권장10=등급상한(유지)',
     tover:'v768 정정 — 원가치 V=672 기준 산출 4였으나 유일 등급 하한 min=7. 이전 검토의 4는 등급 floor 미적용 오류. 코스트 7 유지.',
-    haste:'v767 가정(아군 2기·업타임 0.6)은 등급 하한 7에 가려 코스트에 영향 없음 → 실측 불요 판정' };
+    haste:'v768 판정: 등급 하한 7에 가려 코스트 영향 없음',
+    hasteBuff:'v769 실효 검증 — 지속 4s→5s·반경 2.4→2.8 (7코스트 최하위 효율 96 보정). 코스트는 7 유지(등급 하한).',
+    spellFit:'v769 주문 상한 초과분만 하향(fireball·meteor). 하한 미달(healwind·venom·shock·tover)은 실측 데이터 확보 후 판단.' };
 
   var applied=[], held=[];
   function costMax(g){ return band(g).max; }
 
+  /* 주문 상한 초과분 정가 */
+  for(var qk in SPELL_FIT){
+    var qc=CARDS[qk]; if(!qc) continue;
+    for(var qf in SPELL_FIT[qk]){
+      var qo=qc[qf]; qc[qf]=SPELL_FIT[qk][qf];
+      applied.push({key:qk,name:qc.name,field:qf,from:qo,to:qc[qf]});
+    }
+  }
   /* 스탯 정가 먼저(코스트 계산의 입력이 되므로) */
   for(var sk in STAT_FIX){
     var sc=CARDS[sk]; if(!sc) continue;
