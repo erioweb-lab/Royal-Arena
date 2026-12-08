@@ -90,29 +90,29 @@
       if(!document.getElementById('gr-style')){
         var st=document.createElement('style'); st.id='gr-style';
         st.textContent=[
-          'html body #deck-edit .card[data-grade="normal"]{box-shadow:inset 3px 0 0 rgba(150,168,192,.85) !important}',
-          'html body #deck-edit .card[data-grade="rare"]{box-shadow:inset 3px 0 0 #e8b053 !important}',
-          'html body #deck-edit .card[data-grade="unique"]{box-shadow:inset 3px 0 0 #cf6df5 !important}',
-          '#gr-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 2px}',
-          '#gr-legend > div{border-radius:7px;padding:3px 5px;font:600 9px/1.25 Jua,sans-serif;text-align:center;color:#dbe6ff;background:rgba(14,22,40,.72);border:1px solid rgba(120,160,220,.22)}',
-          '#gr-legend b{display:block;font-size:9.5px;margin-bottom:1px}',
-          '#gr-legend .g1 b{color:#a9bad4}#gr-legend .g2 b{color:#f0bf68}#gr-legend .g3 b{color:#d98cff}'
+          'html body #deck-edit .card{position:relative !important}',
+          'html body #deck-edit .card .grb{position:absolute !important;left:2px !important;bottom:24px !important;height:11px !important;line-height:11px !important;font:700 7.5px/11px Jua,sans-serif !important;padding:0 3px !important;border-radius:4px !important;letter-spacing:-.2px !important;z-index:3 !important;pointer-events:none !important;white-space:nowrap !important}',
+          'html body #deck-edit .card .grb.n{background:rgba(30,42,66,.86) !important;color:#b7c6dd !important;border:1px solid rgba(150,168,192,.45) !important}',
+          'html body #deck-edit .card .grb.r{background:rgba(56,38,10,.88) !important;color:#f2c46c !important;border:1px solid rgba(232,176,83,.6) !important}',
+          'html body #deck-edit .card .grb.u{background:rgba(44,16,64,.88) !important;color:#e2a1ff !important;border:1px solid rgba(207,109,245,.62) !important}'
         ].join('');
         document.head.appendChild(st);
       }
-      if(!document.getElementById('gr-legend')){
-        var lg=document.createElement('div'); lg.id='gr-legend';
-        lg.innerHTML='<div class="g1"><b>일반 · 연대</b>같은 카드 3기+ 피해 −10%</div>'
-                    +'<div class="g2"><b>희귀 · 정밀</b>첫 공격 피해 +30%</div>'
-                    +'<div class="g3"><b>유일 · 위압</b>주변 적 지속 둔화</div>';
-        var stat=document.getElementById('dk-stat');
-        if(stat&&stat.parentNode) stat.parentNode.insertBefore(lg,stat.nextSibling);
-        else ov.appendChild(lg);
-      }
+      /* v775: 별도 범례 행 제거 — 덱 화면 구성은 기존 그대로, 효과는 카드 내부 배지로 */
+      var oldlg=document.getElementById('gr-legend'); if(oldlg) oldlg.remove();
       var cs=ov.querySelectorAll('.card');
+      var LABEL={normal:'연대',rare:'정밀',unique:'위압'};
+      var CLS={normal:'n',rare:'r',unique:'u'};
+      var DESC={normal:'같은 카드 3기+ 생존 시 피해 −10%',rare:'첫 공격 피해 +30%',unique:'반경 2.0 내 적 지속 둔화'};
       for(var i=0;i<cs.length;i++){
-        var k=cs[i].getAttribute('data-rm')||cs[i].getAttribute('data-add');
-        if(k&&!cs[i].hasAttribute('data-grade')) cs[i].setAttribute('data-grade',gradeOf(k));
+        var el=cs[i];
+        var k=el.getAttribute('data-rm')||el.getAttribute('data-add');
+        if(!k) continue;
+        var g=gradeOf(k);
+        if(!el.hasAttribute('data-grade')) el.setAttribute('data-grade',g);
+        var b=el.querySelector('.grb');
+        if(!b){ b=document.createElement('i'); b.className='grb '+CLS[g]; b.textContent=LABEL[g]; el.appendChild(b); }
+        if(b.getAttribute('title')!==g){ b.setAttribute('title',LABEL[g]+' — '+DESC[g]); }
       }
     }catch(e){}
   }
