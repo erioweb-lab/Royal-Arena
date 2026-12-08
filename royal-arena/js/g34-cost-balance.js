@@ -60,10 +60,12 @@
      scarecrow(허수아비): 권장 1 (하향은 신규 유저 이득이므로 예외 없음).
      knight/musketeer/xbow: 스타터 덱 상향 예외 — 코스트 유지, 기록만.
      phoenix: 권장 10 = 등급 상한, 유지. */
-  var COST_FIX={ scarecrow:1 };
+  var COST_FIX={ scarecrow:1, knight:4, musketeer:5, xbow:4 };   /* v768: 실측 후 스타터 예외 해제 */
   var STAT_FIX={ buzzer:{dmg:344} };   /* V 2789 → 1736 (코스트5 상한 5×347.3) */
-  var STARTER_HOLD={ knight:{from:2,to:4}, musketeer:{from:3,to:5}, xbow:{from:3,to:4} };
-  var NOTES={ phoenix:'권장10=등급상한(유지)' };
+  var STARTER_HOLD={};   /* v768: 45s 실측 deploys 105→106(오차 1) — 템포 영향 없음 확인, 예외 해제 */
+  var NOTES={ phoenix:'권장10=등급상한(유지)',
+    tover:'v768 정정 — 원가치 V=672 기준 산출 4였으나 유일 등급 하한 min=7. 이전 검토의 4는 등급 floor 미적용 오류. 코스트 7 유지.',
+    haste:'v767 가정(아군 2기·업타임 0.6)은 등급 하한 7에 가려 코스트에 영향 없음 → 실측 불요 판정' };
 
   var applied=[], held=[];
   function costMax(g){ return band(g).max; }
