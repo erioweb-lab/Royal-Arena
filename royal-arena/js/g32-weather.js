@@ -89,23 +89,25 @@ try{
   }
 }catch(e){}
 
-/* 사거리: 유닛 c.range 에 날씨 보정 → spawnCard 래핑 */
-try{
-  if(typeof spawnCard==='function'){
-    var __sc=spawnCard;
-    spawnCard=function(k,t,x,y){
-      var r=__sc.apply(null,arguments);
-      try{
-        if(t==='blue'&&window.__raWeatherMul){
-          var add=W[ST_.w]?W[ST_.w].range:0;
-          if(add){ for(var i=units.length-1;i>=0;i--){ var u=units[i];
-            if(u&&u.team==='blue'&&u.key===k&&!u.__wRng){ u.__wRng=1; u.c=Object.assign({},u.c); u.c.range=Math.max(0.4,(u.c.range||1)+add); break; } } }
-        }
-      }catch(e){}
-      return r;
-    };
-  }
-}catch(e){}
+/* v785: 사거리 보정을 전 유닛·양방향으로 일원화
+   기존 구현 결함 — ①같은 카드의 "첫 아군 1기"에게만 1회 적용(break) ②날씨가 바뀌어도 해제되지 않아
+   안개에서 소환된 유닛은 영구히 사거리가 줄고, 맑음에서 소환된 유닛은 안개가 와도 영향이 없었다.
+   → 유닛별 기본 사거리(_wBase)를 1회 기록하고 120ms 정합 루프에서 (기본+현재 날씨 보정)으로 매번 맞춘다. */
+function rangeBase(u){ if(u.__wBase===undefined){ u.__wBase=(u.c&&typeof u.c.range==='number')?u.c.range:1; } return u.__wBase; }
+var __wRangeLoop=setInterval(function(){
+  try{
+    var g=ST(); if(!g||g.scene!=='battle') return;
+    var add=(W[ST_.w]&&typeof W[ST_.w].range==='number')?W[ST_.w].range:0;
+    for(var i=0;i<units.length;i++){ var u=units[i];
+      if(!u||u.dead||u.team!=='blue'||u.isTower||!u.c) continue;
+      var want=+(Math.max(0.4,rangeBase(u)+add)).toFixed(2);
+      if(Math.abs((u.c.range||0)-want)>0.001){
+        if(!u.__wCloned){ u.c=Object.assign({},u.c); u.__wCloned=1; }
+        u.c.range=want;
+      }
+    }
+  }catch(e){}
+},120);
 
 /* 화염/빙결/감전 배율 — 상태이상 부여 지점을 관찰해 지속시간 보정 */
 var lastFrz={}, lastBurn={};
@@ -125,6 +127,7 @@ setInterval(function(){
       if(u.burnT>0&&wb!==1){
         if(!u.__wBurn){ u.__wBurn=1; u.burnDps=Math.max(1,Math.round((u.burnDps||0)*wb)); }
       } else if(u.burnT<=0&&u.__wBurn){ u.__wBurn=0; }
+      /* 사거리는 위 __wRangeLoop가 전 유닛·양방향으로 정합 처리한다(v785) */
       /* 감전: stun 짧게 부여 시 배율 */
       if(ws!==1&&u.stun>0&&u.stun<=0.75){
         var ps=lastBurn[u.id]||0;
