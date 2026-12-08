@@ -95,11 +95,11 @@
           'html body #deck-edit .card .grb.n{background:rgba(30,42,66,.86) !important;color:#b7c6dd !important;border:1px solid rgba(150,168,192,.45) !important}',
           'html body #deck-edit .card .grb.r{background:rgba(56,38,10,.88) !important;color:#f2c46c !important;border:1px solid rgba(232,176,83,.6) !important}',
           'html body #deck-edit .card .grb.u{background:rgba(44,16,64,.88) !important;color:#e2a1ff !important;border:1px solid rgba(207,109,245,.62) !important}',
-          /* v777: 주문 아트는 중심이 한쪽에 쏠려 크롭(cover)하면 어긋난다 → 전체 표시 */
-          'html body #deck-edit .card[data-kind="spell"] img{object-fit:contain !important;object-position:center center !important;background-color:#0a1120 !important;padding:1px !important}',
-          'html body #deck-edit .card[data-kind="spell"] .grb{left:auto !important;right:2px !important;bottom:auto !important;top:2px !important}',
-          /* v777: 흑백 스케치 카드도 크롭으로 피사체가 잘리지 않게 중앙 정렬 */
-          'html body #deck-edit .card[data-kind="unit"] img{object-position:center 30% !important}'
+          /* v779: 원본 카드 아트 복원 — 아트가 카드 폭을 채우지 못해(높이 기준 auto 폭) 한쪽에 빈 띠가 생기던 문제 수복.
+             contain/배경 보정은 전부 제거하고, 아트 셀을 꽉 채운 뒤 cover 로 원래 구도를 유지한다. */
+          'html body #deck-edit .card{grid-template-columns:minmax(0,1fr) !important}',
+          'html body #deck-edit .card img{width:100% !important;height:100% !important;min-width:100% !important;min-height:100% !important;object-fit:cover !important;object-position:center center !important;padding:0 !important;margin:0 !important;align-self:stretch !important;justify-self:stretch !important;background:none !important}',
+          'html body #deck-edit .card[data-kind="spell"] .grb{left:auto !important;right:2px !important;bottom:auto !important;top:2px !important}'
         ].join('');
         document.head.appendChild(st);
       }
@@ -119,17 +119,6 @@
         if(!b){ b=document.createElement('i'); b.className='grb '+CLS[g]; b.textContent=LABEL[g]; el.appendChild(b); }
         if(b.getAttribute('title')!==g){ b.setAttribute('title',LABEL[g]+' · '+DESC[g]); }
         el.setAttribute('data-kind',(CARDS[k]&&CARDS[k].kind==='spell')?'spell':'unit');
-        /* v778: 세로형(0.67) 주문 아트는 contain 시 좌우에 어두운 여백이 남는다 → 같은 그림을 흐리게 깔아 여백을 채운다 */
-        if(CARDS[k]&&CARDS[k].kind==='spell'){
-          var im=el.querySelector('img'); var src=im?im.getAttribute('src'):null;
-          if(im&&src&&im.getAttribute('data-spbg')!==src){
-            im.setAttribute('data-spbg',src);
-            im.style.setProperty('background-image','linear-gradient(rgba(10,17,32,.55),rgba(10,17,32,.55)), url("'+src+'")','important');
-            im.style.setProperty('background-size','cover','important');
-            im.style.setProperty('background-position','center','important');
-            im.style.setProperty('background-repeat','no-repeat','important');
-          }
-        }
       }
     }catch(e){}
   }
