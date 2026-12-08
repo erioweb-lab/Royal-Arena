@@ -1357,3 +1357,10 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - 수복: 버튼 18개 속성을 `important`로 초기화(position:static, inset/right/left/top/bottom:auto, width:100%, height:22px). 항목도 `padding:6px 7px`(44px 절대배치 여백 제거)·flex column·`min-height:0`·overflow hidden. 폰트 11px/9.5px/10px로 압축.
 - 검사 강화: `.sk-lv`·`b` vs `.tk-btns` 사각형 교차 검사 + 버튼 절대배치 잔존 검사 + 버튼 최소크기/항목 외곽 넘침 검사를 추가.
 - 재검증 360×601/360×780/393×873/412×915: 항목 15·겹침 0·소형버튼 0·절대배치 0·캡스톤 3·콘솔에러 0 → `SCREEN_OK`.
+
+## v773 — 스킬트리 균일 그리드 (3열×5행 동일 크기)
+- 요청: 각 표시창(스킬 카드)을 깔끔한 동일 행렬로. 기존엔 계열별 `.sk-col`에 쌓아 열마다 항목 높이가 달라 행이 어긋났다.
+- 구현: `.sk-col` 래퍼 제거 → **단일 그리드**(`grid-template-columns: repeat(3,minmax(0,1fr))`, `grid-template-rows: 18px repeat(5,rowH)`, `align-items:stretch`). 헤더 3칸 + 티어 1~5행 × 3열 = 18칸.
+- 카드 높이 = `clamp(84, (innerHeight−320)/5, 118)` → 360×601:84 / 360×780:92 / 393×873:111 / 412×915:118. 카드 내부 `height:100%`·`overflow:hidden`·flex column space-between.
+- 텍스트 2줄 클램프(`-webkit-line-clamp`) + `title` 툴팁. `마력 방류` 설명을 "엘릭서 최대치 시 다음 카드 −2코스트"로 축약해 클램프 초과 제거.
+- 검증 4뷰포트: 항목 15 · **높이 단일값** · 모든 행 3칸 정렬 · 텍스트 잘림 0 · 겹침 0 · 캡스톤 3 · 스크롤 없음 · 콘솔에러 0 → `UNIFORM_OK`. 게이트 PASS 37 / FAIL 2(기존 맵 잠금).

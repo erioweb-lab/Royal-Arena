@@ -25,7 +25,7 @@
     return base;
   };
   /* SKILLS 정의 문구 교체(UI 표기) */
-  (function(){ var d=find('mag8'); if(d){ d.name='마력 방류'; d.desc='엘릭서 최대치 도달 시 다음 카드 −2코스트(레벨당 1회 갱신)'; } })();
+  (function(){ var d=find('mag8'); if(d){ d.name='마력 방류'; d.desc='엘릭서 최대치 시 다음 카드 −2코스트'; } })();
 
   /* ── B+C. 비용·게이트 재정의 ──────────────────────── */
   function colSpent(o,col){ var s=0; for(var i=0;i<SKILLS.length;i++){ var d=SKILLS[i]; if(d.col===col) s+=lvOf(o,d.id)*costOf(d); } return s; }
@@ -94,65 +94,123 @@
     var spEl=document.getElementById('sk-sp');
     if(spEl) spEl.textContent='보유 SP: '+WSP+' · 누적 획득: '+spState().total+' — 변경 후 [💾 저장]';
     box.innerHTML='';
-    ['⚔️','🛡️','🧪'].forEach(function(col){
-      var colDiv=document.createElement('div'); colDiv.className='sk-col';
+
+    /* v773: 3열×5행 단일 그리드 — 모든 칸 높이 동일·행 정렬.
+       기존엔 계열별 .sk-col 안에 쌓아 열마다 높이가 달라 행이 어긋났다. */
+    var COLS=['⚔️','🛡️','🧪'];
+    var rowH=Math.max(84,Math.min(118,Math.round((window.innerHeight-320)/5)));
+
+    box.style.setProperty('display','grid','important');
+    box.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important');
+    box.style.setProperty('grid-auto-rows',rowH+'px','important');
+    box.style.setProperty('gap','5px','important');
+    box.style.setProperty('align-content','start','important');
+    box.style.setProperty('align-items','stretch','important');
+
+    function cell(el){
+      el.style.setProperty('height','100%','important');
+      el.style.setProperty('min-height','0','important');
+      el.style.setProperty('box-sizing','border-box','important');
+      el.style.setProperty('overflow','hidden','important');
+      el.style.setProperty('width','100%','important');
+      el.style.setProperty('min-width','0','important');
+      return el;
+    }
+    function clampText(el,lines){
+      el.style.setProperty('display','-webkit-box','important');
+      el.style.setProperty('-webkit-box-orient','vertical','important');
+      el.style.setProperty('-webkit-line-clamp',String(lines),'important');
+      el.style.setProperty('overflow','hidden','important');
+      el.style.setProperty('white-space','normal','important');
+      el.style.setProperty('word-break','keep-all','important');
+    }
+
+    /* 1행: 계열 헤더 (높이 18px) */
+    box.style.setProperty('grid-template-rows','18px repeat(5, '+rowH+'px)','important');
+    COLS.forEach(function(col){
       var used=wCol(col);
-      var head=document.createElement('div');
-      head.style.cssText='text-align:center;font:700 10.5px/1.4 Jua,sans-serif;color:'+(used>=4?'#9ff0b6':'#9fb0d6')+';margin:0 0 2px';
-      head.textContent=col+' 계열 '+used+' SP'+(used<4?' (게이트 4)':' ✓');
-      colDiv.appendChild(head);
-      SKILLS.filter(function(s){ return s.col===col; }).forEach(function(d){
-        var lv=wLv(d.id), c=costOf(d);
+      var head=cell(document.createElement('div'));
+      head.style.setProperty('display','flex','important');
+      head.style.setProperty('align-items','center','important');
+      head.style.setProperty('justify-content','center','important');
+      head.style.setProperty('font','700 10px/1 Jua,sans-serif','important');
+      head.style.setProperty('color',(used>=4?'#9ff0b6':'#9fb0d6'),'important');
+      head.style.setProperty('white-space','nowrap','important');
+      head.textContent=col+' '+used+' SP'+(used>=4?' ✓':' /4');
+      box.appendChild(head);
+    });
+
+    /* 2~6행: 티어별 3칸 — 열 순서 고정 */
+    for(var tier=1;tier<=5;tier++){
+      COLS.forEach(function(col){
+        var d=null, i;
+        for(i=0;i<SKILLS.length;i++){ if(SKILLS[i].col===col&&tierOf(SKILLS[i])===tier){ d=SKILLS[i]; break; } }
+        if(!d){ var empty=cell(document.createElement('div')); empty.style.setProperty('visibility','hidden','important'); box.appendChild(empty); return; }
+        var used=wCol(col), lv=wLv(d.id), c=costOf(d);
         var locked=(tierOf(d)>=2 && used<4);
-        var item=document.createElement('div'); item.className='sk-item t'+d.tier+(tierOf(d)>=5?' cap':'');
+        var item=cell(document.createElement('div'));
+        item.className='sk-item t'+d.tier+(tierOf(d)>=5?' cap':'');
+        item.style.setProperty('display','flex','important');
+        item.style.setProperty('flex-direction','column','important');
+        item.style.setProperty('justify-content','space-between','important');
+        item.style.setProperty('gap','2px','important');
+        item.style.setProperty('padding','5px 6px','important');
+
+        var top=document.createElement('div');
+        top.style.setProperty('min-width','0','important');
+        var bEl=document.createElement('b');
         var tag=(tierOf(d)>=5?' 👑':'')+(c>1?' ·'+c+'SP':'');
-        item.innerHTML='<b>'+d.col+' '+d.name+tag+'</b><small>'+d.desc+'</small><span class="sk-lv">Lv '+lv+'/3</span>';
+        bEl.textContent=d.col+' '+d.name+tag;
+        bEl.title=d.col+' '+d.name+tag;
+        bEl.style.setProperty('display','block','important');
+        bEl.style.setProperty('font','700 10.5px/1.25 Jua,sans-serif','important');
+        clampText(bEl,2);
+        var sEl=document.createElement('small');
+        sEl.textContent=d.desc;
+        sEl.title=d.desc;
+        sEl.style.setProperty('display','block','important');
+        sEl.style.setProperty('font','400 9px/1.2 Jua,sans-serif','important');
+        sEl.style.setProperty('margin','1px 0 0','important');
+        clampText(sEl,2);
+        var lEl=document.createElement('span'); lEl.className='sk-lv';
+        lEl.textContent='Lv '+lv+'/3';
+        lEl.style.setProperty('display','block','important');
+        lEl.style.setProperty('font','700 9.5px/1 Jua,sans-serif','important');
+        lEl.style.setProperty('white-space','nowrap','important');
+        lEl.style.setProperty('margin','2px 0 0','important');
+        top.appendChild(bEl); top.appendChild(sEl); top.appendChild(lEl);
+
         var brow=document.createElement('div'); brow.className='tk-btns';
-        brow.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px';
+        brow.style.setProperty('display','grid','important');
+        brow.style.setProperty('grid-template-columns','1fr 1fr','important');
+        brow.style.setProperty('gap','3px','important');
+        brow.style.setProperty('margin','0','important');
+        brow.style.setProperty('flex','0 0 auto','important');
         var minus=document.createElement('button'); minus.textContent='−'; minus.disabled=lv<=0;
         minus.onclick=function(){ wRefund(d.id); window.renderSkillList(); };
         var plus=document.createElement('button'); plus.textContent='+'; plus.disabled=(locked||!wCanBuy(d));
         if(locked) plus.title='같은 계열 4 SP 필요';
         else if(!wCanBuy(d)&&lv<3) plus.title='SP '+c+' 필요';
         plus.onclick=function(){ wBuy(d.id); window.renderSkillList(); };
-        /* v772: 기존 #sk-style 의 '.sk-item button{position:absolute}' 를 무력화해야 레벨 텍스트와 겹치지 않는다 */
         [minus,plus].forEach(function(bt){
-          ['position','inset','right','left','top','bottom','transform','width','min-width','max-width','height','min-height','margin','padding','font-size','line-height','border-radius','display','box-sizing'].forEach(function(k){ bt.style.removeProperty(k); });
+          ['position','inset','right','left','top','bottom','transform','width','min-width','max-width','height','min-height','margin','padding','font-size','line-height','border-radius','display','box-sizing','flex'].forEach(function(k){ bt.style.removeProperty(k); });
           bt.style.setProperty('position','static','important');
           bt.style.setProperty('transform','none','important');
           bt.style.setProperty('right','auto','important'); bt.style.setProperty('left','auto','important');
           bt.style.setProperty('top','auto','important'); bt.style.setProperty('bottom','auto','important');
           bt.style.setProperty('width','100%','important'); bt.style.setProperty('min-width','0','important');
-          bt.style.setProperty('height','22px','important'); bt.style.setProperty('min-height','0','important');
+          bt.style.setProperty('height','20px','important'); bt.style.setProperty('min-height','0','important');
           bt.style.setProperty('margin','0','important'); bt.style.setProperty('padding','0','important');
-          bt.style.setProperty('font','700 13px/1 Jua,sans-serif','important');
+          bt.style.setProperty('font','700 12px/1 Jua,sans-serif','important');
           bt.style.setProperty('border-radius','6px','important');
           bt.style.setProperty('box-sizing','border-box','important');
           bt.style.setProperty('display','block','important');
           brow.appendChild(bt);
         });
-        item.appendChild(brow);
-        /* v772: 항목 자체도 절대배치 여백(44px) 제거 + 내부 정렬 고정 */
-        item.style.setProperty('min-height','0','important');
-        item.style.setProperty('padding','6px 7px','important');
-        item.style.setProperty('box-sizing','border-box','important');
-        item.style.setProperty('display','flex','important');
-        item.style.setProperty('flex-direction','column','important');
-        item.style.setProperty('justify-content','space-between','important');
-        item.style.setProperty('gap','2px','important');
-        item.style.setProperty('overflow','hidden','important');
-        var bEl=item.querySelector('b'), sEl=item.querySelector('small'), lEl=item.querySelector('.sk-lv');
-        if(bEl){ bEl.style.setProperty('display','block','important'); bEl.style.setProperty('white-space','normal','important'); bEl.style.setProperty('font-size','11px','important'); bEl.style.setProperty('line-height','1.25','important'); }
-        if(sEl){ sEl.style.setProperty('display','block','important'); sEl.style.setProperty('white-space','normal','important'); sEl.style.setProperty('font-size','9.5px','important'); sEl.style.setProperty('line-height','1.2','important'); sEl.style.setProperty('margin','1px 0 3px','important'); }
-        if(lEl){ lEl.style.setProperty('display','block','important'); lEl.style.setProperty('font-size','10px','important'); lEl.style.setProperty('white-space','nowrap','important'); }
-        colDiv.appendChild(item);
+        item.appendChild(top); item.appendChild(brow);
+        box.appendChild(item);
       });
-      box.appendChild(colDiv);
-    });
-    box.style.setProperty('display','grid','important');
-    box.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
-    box.style.setProperty('gap','5px','important');
-    box.style.setProperty('align-content','start','important');
+    }
     var sv=document.getElementById('btn-skill-save');
     if(sv) sv.textContent='💾 저장';
   };
