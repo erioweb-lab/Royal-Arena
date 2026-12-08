@@ -115,15 +115,44 @@
         if(locked) plus.title='같은 계열 4 SP 필요';
         else if(!wCanBuy(d)&&lv<3) plus.title='SP '+c+' 필요';
         plus.onclick=function(){ wBuy(d.id); window.renderSkillList(); };
-        [minus,plus].forEach(function(bt){ bt.style.cssText='height:24px;border-radius:6px;font:700 13px/1 Jua,sans-serif;margin:0;padding:0;width:100%'; brow.appendChild(bt); });
+        /* v772: 기존 #sk-style 의 '.sk-item button{position:absolute}' 를 무력화해야 레벨 텍스트와 겹치지 않는다 */
+        [minus,plus].forEach(function(bt){
+          ['position','inset','right','left','top','bottom','transform','width','min-width','max-width','height','min-height','margin','padding','font-size','line-height','border-radius','display','box-sizing'].forEach(function(k){ bt.style.removeProperty(k); });
+          bt.style.setProperty('position','static','important');
+          bt.style.setProperty('transform','none','important');
+          bt.style.setProperty('right','auto','important'); bt.style.setProperty('left','auto','important');
+          bt.style.setProperty('top','auto','important'); bt.style.setProperty('bottom','auto','important');
+          bt.style.setProperty('width','100%','important'); bt.style.setProperty('min-width','0','important');
+          bt.style.setProperty('height','22px','important'); bt.style.setProperty('min-height','0','important');
+          bt.style.setProperty('margin','0','important'); bt.style.setProperty('padding','0','important');
+          bt.style.setProperty('font','700 13px/1 Jua,sans-serif','important');
+          bt.style.setProperty('border-radius','6px','important');
+          bt.style.setProperty('box-sizing','border-box','important');
+          bt.style.setProperty('display','block','important');
+          brow.appendChild(bt);
+        });
         item.appendChild(brow);
+        /* v772: 항목 자체도 절대배치 여백(44px) 제거 + 내부 정렬 고정 */
+        item.style.setProperty('min-height','0','important');
+        item.style.setProperty('padding','6px 7px','important');
+        item.style.setProperty('box-sizing','border-box','important');
+        item.style.setProperty('display','flex','important');
+        item.style.setProperty('flex-direction','column','important');
+        item.style.setProperty('justify-content','space-between','important');
+        item.style.setProperty('gap','2px','important');
+        item.style.setProperty('overflow','hidden','important');
+        var bEl=item.querySelector('b'), sEl=item.querySelector('small'), lEl=item.querySelector('.sk-lv');
+        if(bEl){ bEl.style.setProperty('display','block','important'); bEl.style.setProperty('white-space','normal','important'); bEl.style.setProperty('font-size','11px','important'); bEl.style.setProperty('line-height','1.25','important'); }
+        if(sEl){ sEl.style.setProperty('display','block','important'); sEl.style.setProperty('white-space','normal','important'); sEl.style.setProperty('font-size','9.5px','important'); sEl.style.setProperty('line-height','1.2','important'); sEl.style.setProperty('margin','1px 0 3px','important'); }
+        if(lEl){ lEl.style.setProperty('display','block','important'); lEl.style.setProperty('font-size','10px','important'); lEl.style.setProperty('white-space','nowrap','important'); }
         colDiv.appendChild(item);
       });
       box.appendChild(colDiv);
     });
     box.style.setProperty('display','grid','important');
     box.style.setProperty('grid-template-columns','repeat(3,1fr)','important');
-    box.style.setProperty('gap','6px','important');
+    box.style.setProperty('gap','5px','important');
+    box.style.setProperty('align-content','start','important');
     var sv=document.getElementById('btn-skill-save');
     if(sv) sv.textContent='💾 저장';
   };
