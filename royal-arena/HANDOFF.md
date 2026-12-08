@@ -1,114 +1,120 @@
-# ROYAL ARENA — 인수인계 (2026-12-05 · v736)
+# ROYAL ARENA — 인수인계 (2026-12-09 · **v783**)
+
+> 이 문서는 v736(2026-12-05)에서 멈춰 있던 핸드오프를 v783 기준으로 재작성한 것이다.
+> v737~v783 구간은 `royal-arena-changelog.md` 말미와 `progress.txt` 말미가 진실원이며, 아래는 그 요약 + 운영 규칙이다.
 
 ## 30초 요약
 브라우저 카드배틀 PWA. 라이브: `https://erioweb-lab.github.io/Royal-Arena/royal-arena/index.html`
-현재 칩 **v736**. 손패 5장 + 다음카드(실제 카드 50% 축소 `#next-mini`), 유물 8종, 시너지.
-난이도 악몽/지옥 상향, 지옥 다중 보스 순차 등장, 덱 편집기는 **`js/g19-deck.js` 단독 소유**.
+현재 칩 **v783** (`#verchip` / `sw.js CACHE` / `version.json build` / 스크립트 쿼리 4곳 일치).
+손패 5장 + 다음카드(`#next-mini`), 유물 12종(3계열·3등급·세트 +25%), 카드 등급제(노멀/레어/유니크 + 고유효과), 날씨·유닛진화, 지도 9종 × 난이도 3종(노멀/악몽/지옥), 지도 잠금은 **프로필 단위**.
+
+## 게이트 현황 (2026-12-09 실측 — v783 + P0 수리)
+```
+COMPILE:OK
+CAMERA_CHECK:PASS  gates=22  assertions=13014
+ACTIVE-RESOURCES:OK  activeScripts=41  failures=0
+DUEL:OK
+E2E 9종 PASS
+RUN_GATES:ALL_OK
+```
+- **정정**: 이전 HANDOFF의 "`ACTIVE-RESOURCES`는 하네스 버그로 상시 FAIL" 서술은 **사실이 아니었다**. 해당 검사는 정상 동작했고(41 스크립트·실패 0), 상시 FAIL 2건의 실제 정체는 아래 두 개의 **낡은 기대값**이었다.
+  1. `scripts/camera_check.cjs` 게이트 `1.9 수동관전 3초 무조작 자동 복귀(v535)` — v763에서 사용자 지시로 폐지된 동작을 계속 단언 → **v763 의미(수동 유지 / 전체보기만 2초 복귀)로 개정**, 22게이트 13014단언 PASS.
+  2. `tests/test_nightmare_next_map.py` — v738 프로필 버킷 도입 이후 플랫 키(`ra_map_clear_d*`)만 심는 픽스처가 profApply에서 즉시 지워졌고, 잠금 기대값 7도 사다리 이전 의미였다 → **프로필 버킷 mp + tro/wins 픽스처 + 현재 사다리 의미(악몽 0클리어 = 로얄만 해금)** 로 개정, 해금 지도 클릭 기록·잠금 지도 클릭 무효까지 검증.
+- 하네스 의존성: playwright + chromium 헤드셸 + `playwright install-deps chromium` 필요(새 샌드박스에서 최초 1회, 없으면 E2E가 `libatk-1.0.so.0` 미로드로 전부 FAIL).
 
 ## 필수 규칙 (위반 시 배포 사고)
-1. **버전 범프는 4곳**: `index.html` `#verchip`(`>vNNN<`) · `sw.js` `CACHE='royal-arena-vNNN'` · `version.json` `build` · `<script src="js/...?v=NNN">` 일괄. 하나라도 빠지면 라이브가 이전 버전에 머문다(v705·v718 실사고).
+1. **버전 범프는 4곳**: `index.html` `#verchip`(`>vNNN<`) · `sw.js` `CACHE='royal-arena-vNNN'` · `version.json` `build` · `<script src="js/...?v=NNN">` 일괄. 하나라도 빠지면 라이브가 이전 버전에 머문다(v705·v718 실사고). 범프 치환은 **파일명 토큰을 건드리지 말 것**(`g12-skills-v608.js` → ACTIVE-RESOURCES MISSING 사고).
 2. **푸시는 한 경로**: `bash /home/user/.opencode/skills/github-push/scripts/push.sh /home/user/workspace/ra main` → `PUSH:REAL_OK`. Drive 토큰(401) 금지.
-3. **게이트**: `cd /home/user/workspace/ra/royal-arena && bash ../run_gates.sh`.
-   ⚠ `ACTIVE-RESOURCES` 항목은 **하네스 버그로 상시 FAIL**(참조 3건 `g11-camera.js`·`g12-camera-ui.js`·`assets/camera.css` 모두 실존). 나머지 항목 PASS 여부로 판단.
-4. **로컬 서버**: `/home/user/workspace/ra`에서 `python3 -m http.server 8777 --bind 127.0.0.1`. `pkill -f http.server` 금지.
+3. **게이트**: `cd /home/user/workspace/ra && bash run_gates.sh` → `RUN_GATES:ALL_OK` (2026-12-09부터 FAIL 0이 기준선. FAIL이 나오면 **기대값이 낡았는지 먼저** 의심하고, 코드 결함인지 확인 후 고친다).
+4. **로컬 서버**: `python3 -m http.server 4183 --directory royal-arena` (루프백 캡처 불가 — 클라우드 캡처는 외부 URL만).
 5. UI 한국어는 소스에 **literal 한글**. `\uXXXX` 금지.
 6. `js/g7-ui-systems.js`·`js/g8-boot.js`는 `node --check` 불가(strict 중복 선언) → **편집 금지**.
-7. `js/g1-art-assets.js`는 레거시 미러(로드 안 됨) → 동기화 불필요.
+7. `js/g1-art-assets.js`는 레거시 미러(로드 안 됨) → 동기화 불필요. `js/g2-sprite-assets.js`는 **중복 정의 파일 — 직접 편집 금지**, 래핑(g21/g36)으로만 개입.
 8. 게이트 하네스는 g1a~g1c만 로드 → 신규 전역은 `typeof X==='function'?...:기본값` 방어.
-9. `S`/`ST()`는 렉시컬 바인딩 → g18/g19에서 직접 접근 불가. 경과 시간은 `#timer` 텍스트 파싱.
+9. `S`/`ST()`는 렉시컬 바인딩 → g18/g19/g32~g38에서 직접 접근 불가. 경과 시간은 `#timer` 텍스트 파싱.
 10. `ra_diff_v1`은 배틀 시작 루틴이 0으로 리셋 → 난이도 검증은 **배틀 진입 후** 설정.
-11. `sw.js`는 **0바이트로 절단된 사고**가 있었다(v719에서 발견). 편집 후 반드시 `wc -c sw.js`로 크기 확인(정상 약 4KB+).
+11. `sw.js`는 **0바이트 절단 사고** 이력(v719) → 편집 후 `wc -c sw.js`(정상 4KB+) 확인.
 
-## 덱 시스템 — 전부 `js/g19-deck.js` 단독 소유
-- g19가 `loadDeckSlot` / `activeSlot` / `getActiveDeck` / `openDeckEditor` 전역을 덮어쓴다. 호출부(initDeck·__deckPick)는 무수정.
-- g1a 편집기·g1c 랜덤버튼 주입·g17 시너지 패널·g18 그리드 강제는 `__RA_DECK_OWNER` 플래그로 **차단**됨. 건드리지 말 것.
-- **`loadDeckSlot` 재작성 시 `const` 재할당 금지** — v719 사고 원인(`const ok`에 `ok = ok.filter()` → TypeError → 항상 기본 덱 → "저장됐다는데 실제로 안 됨").
-- 저장은 **10장 자동 패딩** + write→readback 순서·장수 검증. 8장 덱도 저장 시 10장이 된다.
-- 저장 버튼은 `click` + `pointerup` + `touchend` 3중 바인딩, 편집 시 자동저장.
-- 랜덤 버튼 id는 **`#btn-deck-random`**(g19 선점 — g1c가 40ms 뒤 주입하던 중복 버튼 차단).
+## 모듈 지도 (index.html 로드 순서 = 아래 순서)
+| 모듈 | 소유 범위 |
+|---|---|
+| g1a/g1b/g1c | 아트·전투 코어·HUD (g1c가 `raFocus/updateCam/evtPos` 최종 정의) |
+| g2 | 스프라이트 자산 (**중복 정의 — 편집 금지**) |
+| g3 | 프레임 자산 |
+| g4~g6 | UX 데이터·코어 상태·전투 |
+| g7/g8 | UI 시스템·부팅 (**node --check 불가 — 편집 금지**) |
+| g9 | 와이드 화면 보정 (startMatch 래퍼) |
+| g10 | 전술 연구소(구) · dealDamage 래퍼 |
+| g11/g12-camera-ui | 카메라 코어·관전 UI |
+| g12-skills-v608 | 스킬트리 UI 레거시 |
+| g13~g15 | 맵 테마·보스 공격·지형 |
+| g16 | 유물 `REL8` (12종 단일 소스, `window.RELICS8` 노출) |
+| g17~g18 | 부가 연출·텐션 |
+| g19 | **덱 단일 소유** (`loadDeckSlot/activeSlot/getActiveDeck/openDeckEditor`, `__RA_DECK_OWNER`) |
+| g21 | **지도 잠금 프로필 버킷** (`ra_prof_<이름>.mp`, 마이그레이션 v2) |
+| g22~g25 | 스킬 저장 반응·난이도 선택·다리 레이어·맵/테마 동기 |
+| g26~g31 | 맵 특성·보스 원소·난이도 지형·보스 2페이즈·지형 파괴/점령 |
+| g32 | 날씨 (맵별 기본 + 90초 변화, 원소 배율) |
+| g33 | 유닛 진화 (한 전투 같은 카드 3회 → 4회차 강화판) |
+| g34 | 코스트 정가 (특수능력 V항, 아웃라이어 산출) |
+| g35 | 전투 통계 (`ra_stats_v1`, 결과 요약 1줄) |
+| g36 | 프로필 ↔ 덱·유물·보유·지도 진행 연동 |
+| g37 | 전술연구소 스킬트리 개편 (3계열×5티어, 캡스톤 2SP) |
+| g38 | **등급별 특수효과** (연대·정밀·위압, 아군 한정) |
 
-## 아트 규칙
-- `ART` / `ART_NEW`는 **`const` 전역 렉시컬 바인딩** → `window.ART`로 접근 불가. 반드시 bare 식별자로 참조(v720 사고).
-- 무프레임 아트는 `ART_NF` 맵 → g19에서 **`ART` 본체에 병합**(v727). 새 무프레임 추가 시 `ART_NF`에만 넣으면 전투·도감·편집기 전부 반영.
-- 프레임이 아트에 그려져 있던 5종(valk·cleric·icem·bomber·babyd)은 `assets/ra_card_<k>_nf.webp`로 교체 완료.
-- 편집기 카드 아트는 **34px 이상**(28px로 줄이면 256px 원본 대비 축소율 0.33배 → 뿌옇게 보임, v721 지적).
-- 코스트 배지는 **좌상단 원형 15px**(레거시 아트에 박힌 옛 보석을 덮는다. 우하단으로 옮기면 중복 노출).
+## 시스템 규칙 요약
+### 덱 (g19 단독 소유)
+- g19가 `loadDeckSlot` 등을 덮어쓴다. 호출부(initDeck·__deckPick)는 무수정. `loadDeckSlot` 재작성 시 `const` 재할당 금지(v719 사고).
+- 저장 8~10장 허용(10장 강제 금지). 하단 `저장/랜덤/닫기`는 동일 규격·동일 텍스처 `ra_btn_navy.webp`, 텍스처는 3곳(index `ui-v429`, `ui-v429-js` MAP, g19 `unifyFoot()`)에 걸려 있다.
+- v735부터 편집기 **전체 스크롤**(`#deck-edit` 자체가 스크롤 컨테이너, 하단 바 sticky). 텍스트는 말줄임 대신 `fitText()`(7px까지).
+- v779 카드 그리드 열 `minmax(0,1fr)` — 열 고정폭으로 아트가 비대칭이 되던 문제 수복. `contain`·배경 채움 보정은 제거된 상태(되살리지 말 것).
 
-## 덱 편집기 레이아웃 (v719~v728 확정값 — v735에 일부 대체됨, 위 v735 섹션 우선)
-- 컨테이너: `position:fixed; height:100dvh; display:flex; column; padding:6px 10px 0`.
-- 카드: **5열 그리드, 80px(≤700px 뷰포트는 72px)**, 아트 **풀폭 50px(44px)**, 이름/스탯 하단 스트립(고정 10.5/9.5px), 코스트 배지 좌상단 16px. 미보유는 **이미지만 흑백**+🔒.
-- 보유 풀: v735부터 내부 스크롤 폐지 — 편집기 전체가 스크롤(v718 JS 인라인 강제는 해제 대상이었으나 현재 코드에 인라인 강제 없음 확인).
-- 하단 버튼 바: `margin-top:auto` + `sticky bottom:0`, 하단 여백 5~8px.
-- 텍스트는 **말줄임 대신 `fitText()`** — 넘치는 카드만 0.5px 단위로 7px까지 축소.
-- **전역 `.card`에 `touch-action:none`** → 편집기 카드는 `pan-y`로 덮어야 활성 카드 위에서도 스크롤된다(v725).
+### 카드 등급 (g38, v774~v781)
+- 스탯 배율: 노멀 ×1.00 / 레어 ×1.15 / 유니크 ×1.30. 고유효과는 **아군(blue) 한정**.
+- 노멀 연대(같은 카드 3기+ 생존 → 피해 −10%) · 레어 정밀(첫 공격 +30% 1회) · 유니크 위압(반경 2.0 둔화 오라).
+- 표시: 아트 좌하단 배지(주문 카드는 우상단), 테두리 색 + 광선(레어 4.2s / 유니크 2.4s / 노멀 무광). 계측 API `window.__raGradeFx()`.
+- **광선 레이어에 `transform … !important`를 다시 넣지 말 것** — 키프레임을 덮어 애니메이션이 죽는다(v781).
 
-## 하단 액션바 버튼 (v728)
-- `저장 / 랜덤 / 닫기` = **동일 규격·동일 텍스처 `ra_btn_navy.webp`** (95×42, top 동일, 테두리 `#c89b3c`). 저장만 금색으로 두지 말 것.
-- 텍스처가 **3곳**에 걸려 있다: ① `index.html` `<style id="ui-v429">` ② `<script id="ui-v429-js">`의 `var MAP` ③ g19 `unifyFoot()`. 한 곳만 고치면 나머지가 되돌린다.
+### 카메라·관전 (g11 + g12-camera-ui, v763·v783)
+- 모드 3종: `auto` / `manual` / `overview`.
+- **수동(manual)은 무조작에도 유지**(v763, v535의 3초 자동복귀 폐지). 자동 복귀는 **전체보기(overview)만 2초**.
+- 자동 관전 중 드래그 → 전체보기로 전환해 드래그 지속 중 유지, 손 뗀 뒤 2초 후 자동 복귀(`dragFromAuto`, v783).
+- `#boss-hud`는 v341에서 완전 제거(ui-v341 display:none) — 임의 복원 금지.
+
+### 지도 잠금 (g21)
+- 진행 키 11종은 프로필 버킷 `mp`로 저장. 마이그레이션 v2가 `tro=0 && wins=0` 프로필의 잠금 키를 초기화한다 — **E2E 픽스처는 버킷에 tro/wins를 함께 심어야** 유지된다.
+- 난이도별 사다리는 각 난이도에서 로얄부터 시작(악몽 0클리어 = 로얄만 해금). 다음 난이도 승계는 v745.
+
+### 난이도 수치 (g18 `__raDIFF`)
+악몽 hp 1.42 / dmg 1.38 / aelix 1.36 · 지옥 1.78 / 1.60 / 1.52.
+`__waveDelay()` = 60/54/46 − 지도당 2/3/4 × mapIdx(0~8), 최소 12초. `__waveCap()` = 5/6/8. 보스 처치 시 엘릭서 10 회복.
 
 ## 되돌리지 말 것
-- 삭제된 기능: 일일보상(`#dq-card`) · 결과 요약 `#rt-daily` · 전장이벤트 3택1(`#ev-choice`) · 첫승보너스 행 · 후반 엘릭서 가속 · 최전방 요새 카드(fort).
-- 다음카드 구조: `#next-mini` = 실제 카드 마크업, `#next-slot` = 50% 예약 박스. 슬롯에 scale 걸면 위치 계산 깨진다.
-- 덱 저장 8~10장 허용(10장 강제로 되돌리면 8장 기본덱 저장이 무반응).
-- CSS `!important`가 인라인에 밀리면 **JS로 인라인 설정**(v709·v718 방식).
+- 삭제된 기능: 일일보상(`#dq-card`) · 결과 요약 `#rt-daily` · 전장이벤트 3택1(`#ev-choice`) · 첫승보너스 행 · 후반 엘릭서 가속 · 최전방 요새 카드(fort) · 보스 HUD 배너.
+- 다음카드 구조: `#next-mini`(실제 카드 마크업) / `#next-slot`(50% 예약 박스) — 슬롯에 scale 금지.
+- CSS `!important`가 인라인에 밀리면 JS로 인라인 설정(v709·v718). 인라인 !important끼리는 나중 설정이 이긴다 → 내장 리스타일러 내부에 통합(v292).
+- `.card` 전역 `touch-action:none` → 편집기 카드는 `pan-y`로 덮어야 스크롤(v725).
 
-## 난이도 수치 (g18이 `__raDIFF` 덮어씀)
-악몽 hp 1.42 / dmg 1.38 / aelix 1.36 · 지옥 1.78 / 1.60 / 1.52.
-웨이브: `__waveDelay()` = 60/54/46 − 지도당 2/3/4 × mapIdx(0~8), 최소 12초. `__waveCap()` = 5/6/**8**.
-보스 처치 시 `__raTensionTick`(200ms)이 엘릭서 10 회복(객체 참조로 중복 차단).
-
-## 카드 도감 (v736)
-`buildCodex`(g1c) 셀의 `.c` 줄에 비용 옆 스탯 표기 — DPS(공격·공속 보유)·즉발(즉발 피해)·힐(회복). 편집기 덱·보유 풀은 v723부터 이미 `.st` 한 줄 표기 중(무변경).
-
-## 덱 편집기 레이아웃 (v735 변경)
-**전체 스크롤 구조** — `#deck-edit` 자체가 `overflow-y:auto` 스크롤 컨테이너. `#dk-pool`·`#dk-diag-wrap`은 내부 스크롤 없음(flex:0 0 auto·overflow:visible). 하단 버튼 바는 셸 `#deck-edit > div:last-of-type{position:sticky;bottom:0}`로 스크롤 중에도 고정. `foldOpen=true` 기본(진단·시너지 표시).
-
-## 프로필 초기화 (v734)
-`profNew`·`resetProgression`은 `__raWipeMapProgress`(g2)도 호출한다 — 난이도(ra_diff_v1)·토벌해금(ra_diff_clear_v1)·지도토벌(ra_map_clear_v1)·첫클리어 플래그(ra_map_seen_v1)·지도클리어 기록(ra_sp_cleared_v1)·카드XP(ra_cardxp_v1) 소거 + 컬렉션 스타터 16종 복원 + `__raSanitizeDecks` 재정규화. 병렬 분기 6곳 전부 삽입됨.
-
-## 카드 획득 (v733)
-재클리어 드롭률은 `g1a __raDropRoll`의 `__rdBase`: 보통 35% · 악몽 45% · 지옥 60% (첫클리어는 맵×난이도 100% 무변경). 실패 배너는 적용 확률을 동적 표기.
-
-## 검증 프로토콜
-`node --check`(편집 파일) → `RUN_GATES` → 로컬 playwright 실측(360×601 / 393×873 / 412×915, 터치 에뮬) → 스크린샷 `gsk understand_images` 판독 → 커밋 → 푸시 → 라이브 칩 폴링 → changelog/progress/HANDOFF 기록.
-
-## 변경 이력 요약 (v706~v728)
+## 최근 이력 (v737~v783)
 | 버전 | 내용 |
 |---|---|
-| v706~710 | 요새 카드 삭제, 덱 5열 2행, 카드 겹침 수복(flex-shrink 차단) |
-| v711~712 | 덱 저장 8~10장 허용·상단 접기, 슬롯 버튼 과대(334px) 수복 |
-| v713 | **SW가 JS를 cache-first로 고정하던 사고 수복** — 코드 네트워크 우선 + `version.json` 감시·강제 새로고침 |
-| v714~718 | 편집기 하단 고정·죽은 여백 제거, 10장 자동 패딩, 저장 3중 바인딩 |
-| v719 | **g19 덱 단일 소유 모듈** — `loadDeckSlot` const 버그·깜빡임(96회/2.5s) 동시 수복. sw.js 0바이트 사고 복구 |
-| v720 | 카드 아트 미적용 수복(`ART` const 렉시컬 바인딩) |
-| v721~722 | 편집기 아트 34px 복원(축소율 0.33→0.40) |
-| v723 | 카드 스탯(DPS/즉발/힐) 한 줄 복원, 카드 66px |
-| v724 | 코스트 배지 좌상단 이동(박힌 보석 덮기), `fitText` 말줄임 제거 |
-| v725 | 활성 카드 위 스크롤 수복(`touch-action: pan-y`) |
-| v726~727 | 프레임 5종 무프레임 아트 생성·전역 적용 |
-| v728 | 하단 3버튼 규격·텍스처 통일(`ra_btn_navy`) |
-| v736 | 카드 도감 셀에 DPS·즉발·힐 스탯 표기 추가 |
-| v735 | 덱 편집기 전체 스크롤 전환(상단 고정·풀 내부 스크롤 폐지), 진단·시너지 기본 표시 |
-| v734 | 프로필 신규생성·리셋 시 난이도·지도잠금·카드 컬렉션·카드XP 동시 초기화 |
-| v733 | 동일맵 재클리어 카드 획득률 난이도별 증대(35→45→60%), 배너 동적 표기 |
-| v732 | 유물 신규 4종 전용 아이콘 교체(리컬러 임시본 해소) |
-| v731 | 유물 12종(3계열·3등급)·목록+그리드 토글·세트 +25%·RELICS8 스코프 버그 수복 |
-| v730 | 덱 카드 원본 아트 풀폭(B안) — 아트 면적 26%→63%, 미보유 이미지만 흑백 |
-| v729 | 세로 긴 기기 로비 600px 캡 해제(760) — 하단 273~315px 공백 수복, 3뷰포트×10화면 감사 |
-
-## 유물 시스템 (v731)
-- 데이터 단일 소스는 **`js/g16-relics.js`의 `REL8`** (g10의 `RELICS8`은 IIFE 내부 스코프라 g16에서 안 보였던 버그 — v731 수복). `window.RELICS8`로도 노출.
-- 12종: 일반 3 / 희귀 5 / 전설 4, 계열 공격·방어·지원, 해금 1~15승. 착용 1칸 → **6승에 2칸**.
-- **같은 계열 2개 착용 → 그 계열 효과 +25%**(`mul(fam, base)`), 중첩 없음.
-- UI: `renderRelicList` 하나로 목록/그리드 렌더, `ra_relic_view`에 뷰 저장. 슬롯·필터·빈 상태 진행 바 포함.
-- 신규 4종 아이콘은 **v732에서 전용 아트로 교체 완료**(`ra_rl_relic_eye/grail/time/shield.webp`, 기존 8종 화풍 레퍼런스 시트 -i 생성 → 흰배경 플러드필 키잉 → 48px webp).
+| v737/v738 | 지도 잠금 프로필 분리(g21) · 마이그레이션 v2(오염 수복) |
+| v740~v743 | 편집기 3행 그리드 겹침 수복 · max-content 행 · 비활성 덱 선택 차단 |
+| v744/v745 | 잠금 카드 선택 차단 · 마지막 지도 승리 → 다음 난이도 승계 |
+| v746~v748 | 스킬 저장 반응 · 난이도 버튼 효과/깜빡임 제거(멱등) |
+| v749~v751 | 다리 위 용암 레이어·글로우 · 맵/테마 동기(g25) |
+| v752~v760 | 9맵 지형 9종·보스 원소 9종 · 난이도별 지형 · 소품 아트 13종 · 소품 미표시 수복(bgc) · 보스 2페이즈·지형 파괴/점령 · 강/다리 소품 제거 |
+| v761~v764 | 날씨(g32)·진화(g33) · 날씨 칩 위치 · 카메라 모드 개편(수동 유지·터치→전체보기→2초 자동) |
+| v765~v769 | 덱 카드 HP 스트립 · balance_check 런타임 재현 · g34 정가(아웃라이어 15→6) · 스타터 예외 해제 · g35 전투통계 |
+| v770~v773 | g36 프로필 연동(진행키 17종) · 스킬트리 개편(g37) · 스킬 카드 겹침/균일 그리드 |
+| v774~v781 | 등급 고유효과(g38) → 카드 내부 배지 → 노멀/레어/유니크 · 주문 아트 contain→그리드 1fr 수복 · 등급 테두리·광선 · `!important` 광선 버그 수복 |
+| v782/v783 | 관전 드래그 → 전체보기 전환·유지, 손 뗀 뒤 2초 복귀 |
 
 ## 남은 후보
-- 편집기 4열 확대(아트 40px까지 가능) / 전투 손패 아트 확대
-- `RUN_GATES` ACTIVE-RESOURCES 하네스 버그 원인 규명
-- 실기기 플레이 기반 난이도 미세조정
+- 등급 시스템 **전투 중** 검증(360px 배지 vs 코스트 배지·스탯 스트립 겹침 / 43장 동시 광선 프레임 드랍 / 연대·정밀·위압 체감)
+- g34 아웃라이어 잔여 6종 정가 + 날씨 원소 배율 × 난이도 배율 과증폭 여부
+- 편집기 4열 확대(아트 40px) / 전투 손패 아트 확대
+- 실기기 플레이 기반 난이도 미세조정(사용자 캡처 필요)
 
-## v729~v737 추가 (다른 세션에서 진행)
-- v733 동일맵 재클리어 카드 획득률 난이도별 증대 · v734 프로필 신규/리셋 시 지도·난이도·컬렉션 초기화(`__raWipeMapProgress`) · v735 편집기 전체 스크롤 전환 · v736 도감 셀 스탯 표기
-- **v737 지도 잠금 프로필별 분리** — `js/g21-mapprof.js`가 `profSnapshot/profApply/profSync/profNew/profRename`을 래핑해 지도 11키를 프로필 버킷 `mp`로 저장. g2-sprite-assets.js는 **중복 정의 파일이라 직접 편집 금지**(래핑으로만 개입).
-- 검증: A(해금1) ↔ B(해금4) 전환 왕복 + 새로고침 유지 확인.
+## 검증 프로토콜
+`node --check`(편집 파일) → `bash run_gates.sh`(ALL_OK) → 4뷰포트(360×601·360×780·393×873·412×915) playwright 실측 → 스크린샷 `gsk understand_images` 판독 → 커밋 → 푸시(`PUSH:REAL_OK`) → 라이브 칩·`version.json` 폴링 → changelog/progress/HANDOFF 기록 → `gsk skills save`.

@@ -1423,3 +1423,12 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - 중간 결함: 첫 구현(v782)은 move 이벤트가 이어지면서 곧바로 `manual`로 되돌렸다(실측: auto→overview→manual 156ms). `dragFromAuto` 플래그로 드래그 지속 중 재전환을 막아 해결.
 - 수동 모드에서의 드래그는 기존대로 수동 팬 유지(회귀 없음), 핀치 줌도 수동 유지, 탭은 기존 전체 보기 동작 그대로.
 - 검증(실측): `auto → 드래그 → overview 유지 → 손 뗌 후 2초 → auto`, `manual → 드래그 → manual 유지`, 콘솔 에러 0, 게이트 PASS 37 / FAIL 2(기존 맵 잠금).
+
+## P0 (v783 유지) — 핸드오프 재작성 + 상시 게이트 FAIL 2건 원인 규명·수복 (2026-12-09)
+- **게임 코드 무변경**(칩 v783 유지). 하네스·테스트·문서만 수정.
+- **HANDOFF.md 재작성**: v736(2026-12-05)에서 멈춰 있던 문서를 v783 기준으로 전면 개정 — v737~v783 이력, 모듈 지도(g21~g38), 등급·카메라·지도잠금 규칙, 되돌리지 말 것, 게이트 현황.
+- **"ACTIVE-RESOURCES 상시 FAIL" 서술은 사실 오류로 판정**: `node scripts/active_resources_check.cjs` → `ACTIVE-RESOURCES:OK activeScripts=41 failures=0`. 상시 FAIL 2건의 실체는 낡은 기대값 2개였다.
+- **FAIL ①(수복)**: `scripts/camera_check.cjs`의 게이트 `1.9 수동관전 3초 무조작 자동 복귀(v535)`이 v763에서 사용자 지시로 폐지된 동작을 계속 단언 → v763 의미로 개정(`manual`은 9.2초 무조작에도 유지, `overview`만 2.1초 후 `auto`). `CAMERA_CHECK:PASS gates=22 assertions=13014`.
+- **FAIL ②(수복)**: `tests/test_nightmare_next_map.py` — v738 프로필 버킷 도입 후 플랫 키만 심는 픽스처가 `profApply`에서 삭제됐고(마이그레이션 v2는 tro=0&&wins=0 프로필의 잠금 키 초기화), 잠금 기대값 7도 사다리 이전 의미였다. → 픽스처를 `ra_prof_<이름>.mp` + tro/wins로 교체, 기대값을 현재 사다리 의미(악몽 0클리어 = 로얄만 해금)로 개정, 해금 지도 클릭 기록·잠금 지도 클릭 무효 검증 추가.
+- **게이트 기준선 변경**: `RUN_GATES:FAIL(FAIL 2)` → **`RUN_GATES:ALL_OK`** (COMPILE·CAMERA_CHECK 22게이트/13014단언·ACTIVE-RESOURCES 41스크립트·DUEL·E2E 9종).
+- 하네스 의존성 기록: 새 샌드박스는 `pip install playwright` + `playwright install chromium` + `playwright install-deps chromium` 필요(없으면 `libatk-1.0.so.0` 미로드로 E2E 전량 FAIL — 코드 문제 아님).

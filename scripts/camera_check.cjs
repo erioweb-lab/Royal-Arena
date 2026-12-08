@@ -365,10 +365,16 @@ gate('투사체 첫 프레임·정지 유성 방향 회귀',()=>{
   eq(run({x:2,y:2}),0,'좌표 스키마 부재는 프레임 0 안전 방향');
 });
 
-gate('1.9 수동관전 3초 무조작 자동 복귀(v535 사용자 지시)',()=>{
+gate('1.9 수동관전 무조작 유지·전체보기만 2초 자동복귀(v763 사용자 지시)',()=>{
+  /* v763에서 v535의 "수동관전 3초 무조작 자동 복귀"는 사용자 지시로 폐지됐다.
+     수동은 무조작에도 유지되고, 자동 복귀는 전체보기(overview)에만 2초로 적용된다. */
   const h=harness(),a=h.api;
   a.setMode('manual');a.zoomBy(2);h.runRaw(2.9);eq(a.snapshot().mode,'manual','2.9초 무조작은 수동 유지');
-  h.runRaw(0.2);eq(a.snapshot().mode,'auto','누적 3.1초 무조작 시 자동관전 복귀');
-  a.setMode('manual');h.runRaw(2.9);eq(a.snapshot().mode,'manual','재진입 시 타이머 리셋 확인');
+  h.runRaw(0.3);eq(a.snapshot().mode,'manual','3.2초 무조작에도 수동 유지(v763)');
+  h.runRaw(6);eq(a.snapshot().mode,'manual','9.2초 무조작에도 수동 유지 — 자동 복귀 폐지 확인');
+  a.setMode('overview');eq(a.snapshot().mode,'overview','전체보기 진입');
+  h.runRaw(1.9);eq(a.snapshot().mode,'overview','전체보기 1.9초는 유지');
+  h.runRaw(0.2);eq(a.snapshot().mode,'auto','2.1초 후 자동관전 복귀(전체보기 한정)');
+  a.setMode('manual');h.runRaw(3.2);eq(a.snapshot().mode,'manual','재진입 후에도 수동 유지 확인');
 });
 console.log(`CAMERA_CHECK:PASS gates=${groups} assertions=${checks}`);
