@@ -311,7 +311,7 @@
   function inside(e){ const r=canvas.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; }
   function pointerDown(e){
     if(!active()||(e.button!=null&&e.button!==0)||!finite(e.clientX)||!finite(e.clientY)) return;
-    if(state.points.size===0){ state.suppressed=false; state.gesture=null; } state.manualIdle=0;   // v535
+    if(state.points.size===0){ state.suppressed=false; state.gesture=null; state.dragFromAuto=false; } state.manualIdle=0;   // v535
     state.points.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false});
     try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
     if(state.points.size>=2){ beginPinch(); e.preventDefault(); }
@@ -330,7 +330,18 @@
     }
     if(Math.hypot(p.x-p.startX,p.y-p.startY)>8) p.moved=true;
     if(p.moved){
-      state.suppressed=true; cancelCardDrag(); state.autoResume=0; if(state.mode!=='manual') setMode('manual');
+      state.suppressed=true; cancelCardDrag(); state.autoResume=0;
+      /* v782: 관전(auto) 중 드래그 → 수동 고정이 아니라 전체 보기로 복귀 */
+      if(state.mode==='auto'){
+        state.dragFromAuto=true;
+        clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); state.autoResume=0;
+        var __ac=camera(); __ac.z=1; var __aq=limits(1,__ac.x,__ac.y); __ac.x=__aq.x; __ac.y=__aq.y; aim(__ac.x,__ac.y,1);
+        try{ banner('🔭 전체 보기 — 손을 떼면 2초 뒤 자동 관전',1400); }catch(__ae){}
+        e.preventDefault(); return;
+      }
+      /* v782: 관전에서 시작한 드래그가 전체 보기로 들어온 뒤, 이어지는 move 이벤트가 수동으로 되돌리지 않게 고정 */
+      if(state.dragFromAuto&&state.mode==='overview'){ e.preventDefault(); return; }
+      if(state.mode!=='manual') setMode('manual');
       const r=canvas.getBoundingClientRect(),c=camera();
       const q=limits(c.z,c.x-dx*VW/Math.max(1,r.width)/c.z,c.y-dy*VH/Math.max(1,r.height)/c.z);
       c.x=q.x; c.y=q.y; aim(c.x,c.y,c.z); e.preventDefault();
@@ -341,6 +352,9 @@
     if(!p) return state.points.size? 'suppress':null;
     const tap=!cancelled&&!state.suppressed&&!p.moved&&state.points.size===1&&inside(e)&&active()&&Math.hypot(e.clientX-p.startX,e.clientY-p.startY)<=8;
     if(cancelled){ state.suppressed=true; cancelCardDrag(); }
+    /* v782: 전체 보기로 드래그해 들어온 경우, 손을 떼면 2초 뒤 자동 관전 복귀 */
+    if(!cancelled&&p.moved&&state.mode==='overview') state.autoResume=2;
+    if(!state.points.size||cancelled) state.dragFromAuto=false;
     /* v596: 수동 모드 줼 상태 탭 → 1.0배+자동 관전 복귀(사용자 제보 — v595는 auto 추적 중만 커버). 카드 선택 탭 배치는 제외 */
     if(!cancelled&&!p.moved&&state.points.size===1&&!(typeof P!=='undefined'&&P&&P.sel!=null)){
       /* v764: 진영 무관 — 화면 터치 시 전체보기 → 2초 뒤 자동관전 (drag/pinch 는 수동 유지) */
