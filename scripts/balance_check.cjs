@@ -37,27 +37,52 @@ for(const m of src.matchAll(/\['([^\]]*)'\]\.forEach\(function\(k\)\{ if\(DECK\.
   m[1].split(',').forEach(k=>{k=k.trim().replace(/^'|'$/g,''); if(k&&DECK.indexOf(k)<0) DECK.push(k);});
 }
 
-/* ── 2. 원가치 V (밸런스맵 §1 공식) ── */
+/* ── 2. 원가치 V (밸런스맵 §1 + v767 특수능력 항) ── */
+const K={BURST:1.0,REVIVE:0.5,REVIVE_BOOM:150,ZONE_R:40,ZONE_DOT:30,HASTE_ALLIES:2.0,HASTE_DPS:120.0,HASTE_UPTIME:0.6,AIR:0.10,FLY:0.15,SLOW_PER_S:30.0};
+const PREM={normal:1.000,rare:1.148,unique:1.278};
+function specialsOf(c){
+  let s=0, tags=[];
+  const nn=v=>(typeof v==='number'&&isFinite(v))?v:0;
+  if(c.firstx3){ s+=2*nn(c.dmg)*K.BURST; tags.push('첫타3배'); }
+  if(c.revive1){ s+=K.REVIVE*nn(c.hp)+K.REVIVE_BOOM; tags.push('부활'); }
+  if(c.deathlava){ s+=1.4*K.ZONE_R+K.ZONE_DOT; tags.push('용암존'); }
+  if(nn(c.haste)){ s+=nn(c.haste)*K.HASTE_DPS*K.HASTE_ALLIES*K.HASTE_UPTIME; tags.push('가속'); }
+  if(nn(c.slow)&&c.kind!=='spell'){ s+=nn(c.slow)*K.SLOW_PER_S; tags.push('둔화'); }
+  if(nn(c.heal)&&nn(c.life)){ s+=nn(c.heal)*nn(c.life); tags.push('회복'); }
+  return {v:s,tags};
+}
 const n=(v)=>typeof v==='number'&&isFinite(v)?v:0;
 function valueOf(c){
-  const isSpell=(c.kind==='spell');
-  if(isSpell) return {type:'주문', V:n(c.dmg)*1.0 + n(c.towerDmg)*0.3 + n(c.radius)*40 + n(c.stun)*120 + n(c.slow)*30 + n(c.heal)*1.0 + n(c.burnDps)*n(c.burnT)*0.6 + n(c.venDps)*n(c.venT)*0.6};
-  const hp=n(c.hp); if(!hp&&!c.dmg) return {type:'기타', V:null};
-  const dps=c.dmg&&c.hs?c.dmg/c.hs:n(c.dmg);
-  const cnt=c.count||1, rad=n(c.splash)||n(c.radius);
-  let V=(hp*0.3+dps*12)*cnt;
-  if(rad>0) V*=1+0.15*(rad-0.5);
+  const sp=specialsOf(c);
+  if(c.kind==='spell'){
+    const V=n(c.dmg)*1.0+n(c.towerDmg)*0.3+n(c.radius)*40+n(c.stun)*120+n(c.slow)*30+n(c.heal)*1.0
+      +n(c.burnDps)*n(c.burnT)*0.6+n(c.venDps)*n(c.venT)*0.6+sp.v;
+    return {type:'주문', V, sp};
+  }
+  const hp=n(c.hp); if(!hp&&!c.dmg) return {type:'기타', V:null, sp};
+  const de=c.splash&&c.dmg?c.dmg/3:n(c.dmg);       /* v557 AOE×3 되돌림 */
+  const dps=de&&c.hs?de/c.hs:de;
+  let V=(hp*0.3+dps*12)*Math.sqrt(c.count||1);
+  const r=n(c.splash); if(c.splash&&r>0) V*=1+0.15*(r-0.5);
   const rg=n(c.range); if(rg>1.2) V+=(rg-1.2)*25;
-  return {type:'유닛', V};
+  if(c.hitsAir) V*=1+K.AIR;
+  if(c.flying) V*=1+K.FLY;
+  return {type:'유닛', V:V+sp.v, sp};
 }
 
 const keys=Object.keys(CARDS);
+const D_UNIT=347.3, D_SPELL=119.2;
+const GRADE_BAND={normal:{min:1,max:5},rare:{min:4,max:7},unique:{min:7,max:10}};
 const rows=keys.map(k=>{
-  const c=CARDS[k]||{}, {type,V}=valueOf(c);
+  const c=CARDS[k]||{}, {type,V,sp}=valueOf(c);
   const cost=n(c.cost);
   const eff=(V&&cost)?V/cost:0;
-  return {key:k, name:c.name||k, type, cost, V, eff, grade:c.grade||'', hp:c.hp, dmg:c.dmg, hs:c.hs,
-          dmgNote:(c.kind==='spell'&&c.radius&&c.dmg)?'AOE×3':''};
+  const gd=c.grade||'normal', pr=PREM[gd]||1;
+  const bd=(typeof GRADE_BAND!=='undefined'&&GRADE_BAND[gd])||{min:1,max:10};
+  const raw=V/((type==='주문'?D_SPELL:D_UNIT)*pr);
+  return {key:k, name:c.name||k, type, cost, V, eff, grade:gd, hp:c.hp, dmg:c.dmg, hs:c.hs,
+          special:sp.tags.join('+')||'-', recommend:Math.max(bd.min,Math.min(bd.max,Math.round(raw))),
+          rawCost:Math.round(raw*100)/100, cap:Math.round(raw)>bd.max};
 }).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 
 /* ── 3. 게이트: DECK 정합 ── */
@@ -84,7 +109,7 @@ for(const r of units){
 out.sort((a,b)=>Math.abs(b.dev)-Math.abs(a.dev));
 console.log(`\n[아웃라이어 ${bad}종] 유닛 효율 = V/cost, 중앙 ${Math.round(mEff)} ±45%`);
 for(const r of out)
-  console.log(`OUTLIER ${r.name}(${r.key}) cost=${r.cost} V=${Math.round(r.V)} eff=${Math.round(r.eff)} 편차=${(r.dev*100).toFixed(0)}% 권장cost=${Math.max(1,Math.min(10,Math.round(r.V/Dr)))}`);
+  console.log(`OUTLIER ${r.name}(${r.key}) cost=${r.cost} V=${Math.round(r.V)} eff=${Math.round(r.eff)} 편차=${(r.dev*100).toFixed(0)}% 권장cost=${r.recommend}${r.cap?' [등급상한초과→스탯조정]':''} 특수=${r.special}`);
 
 console.log(`\n[주문 ${spells.length}종 — 실제 코스트]`);
 for(const r of spells.sort((a,b)=>a.cost-b.cost))
