@@ -99,7 +99,18 @@
              contain/배경 보정은 전부 제거하고, 아트 셀을 꽉 채운 뒤 cover 로 원래 구도를 유지한다. */
           'html body #deck-edit .card{grid-template-columns:minmax(0,1fr) !important}',
           'html body #deck-edit .card img{width:100% !important;height:100% !important;min-width:100% !important;min-height:100% !important;object-fit:cover !important;object-position:center center !important;padding:0 !important;margin:0 !important;align-self:stretch !important;justify-self:stretch !important;background:none !important}',
-          'html body #deck-edit .card[data-kind="spell"] .grb{left:auto !important;right:2px !important;bottom:auto !important;top:2px !important}'
+          'html body #deck-edit .card[data-kind="spell"] .grb{left:auto !important;right:2px !important;bottom:auto !important;top:2px !important}',
+          /* v780: 카드 테두리·반짝임을 등급에 맞춤 (노멀=강철, 레어=금, 유니크=보라) */
+          'html body #deck-edit .card[data-grade="normal"]{border-color:#3d5b8e !important;box-shadow:inset 0 0 0 1px rgba(150,175,215,.16) !important}',
+          'html body #deck-edit .card[data-grade="rare"]{border-color:#e0a83c !important;box-shadow:0 0 7px rgba(232,176,83,.42),inset 0 0 0 1px rgba(255,214,140,.22) !important;--sh:rgba(255,214,130,.50)}',
+          'html body #deck-edit .card[data-grade="unique"]{border-color:#b45cf0 !important;box-shadow:0 0 10px rgba(190,90,245,.52),inset 0 0 0 1px rgba(226,161,255,.30) !important;--sh:rgba(226,161,255,.58)}',
+          'html body #deck-edit .card::before{content:"" !important;position:absolute !important;top:0 !important;left:0 !important;width:55% !important;height:100% !important;z-index:2 !important;pointer-events:none !important;transform:translateX(-140%) !important;background:linear-gradient(102deg,transparent 0%,var(--sh,rgba(255,255,255,.4)) 50%,transparent 100%) !important}',
+          'html body #deck-edit .card[data-grade="normal"]::before{display:none !important}',
+          'html body #deck-edit .card[data-grade="rare"]::before{animation:raGrSweep 4.2s linear infinite !important}',
+          'html body #deck-edit .card[data-grade="unique"]::before{animation:raGrSweep 2.4s linear infinite !important}',
+          'html body #deck-edit .card.dim::before{animation-play-state:paused !important;opacity:.35 !important}',
+          '@media (prefers-reduced-motion:reduce){html body #deck-edit .card::before{animation:none !important;display:none !important}}',
+          '@keyframes raGrSweep{0%{transform:translateX(-140%)}100%{transform:translateX(260%)}}'
         ].join('');
         document.head.appendChild(st);
       }
