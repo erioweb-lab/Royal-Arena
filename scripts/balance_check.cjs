@@ -71,6 +71,30 @@ function valueOf(c){
 }
 
 const keys=Object.keys(CARDS);
+
+/* ── v786: g34 런타임 정가(COST_FIX·STAT_FIX·SPELL_FIT)를 반영 ──
+   종전 리포트는 g34 적용 "이전" 코스트로 아웃라이어를 산출해 런타임과 어긋났다
+   (knight 리포트 2 vs 런타임 4, musketeer 3 vs 5, xbow 3 vs 4). g34는 g1a 뒤에 로드되므로
+   게이트도 같은 순서로 정가를 재현해야 판정이 라이브와 일치한다. */
+let g34={cost:{},stat:{},spell:{}};
+try{
+  const g34src=fs.readFileSync(path.join(__dirname,'../royal-arena/js/g34-cost-balance.js'),'utf8');
+  const grab=(name)=>{
+    const i=g34src.indexOf('var '+name+'=');
+    if(i<0) return {};
+    let j=g34src.indexOf('{',i), depth=0, k=j;
+    for(;k<g34src.length;k++){ if(g34src[k]==='{') depth++; else if(g34src[k]==='}'){ depth--; if(!depth){ k++; break; } } }
+    const body=g34src.slice(j,k);
+    return vm.runInNewContext('('+body+')',{})||{};
+  };
+  g34.cost=grab('COST_FIX'); g34.stat=grab('STAT_FIX'); g34.spell=grab('SPELL_FIT');
+}catch(e){ console.log('BALANCE:G34-PARSE-WARN '+(e&&e.message)); }
+let g34Applied=0;
+for(const k in g34.spell){ if(CARDS[k]) for(const f in g34.spell[k]){ CARDS[k][f]=g34.spell[k][f]; g34Applied++; } }
+for(const k in g34.stat){ if(CARDS[k]) for(const f in g34.stat[k]){ CARDS[k][f]=g34.stat[k][f]; g34Applied++; } }
+for(const k in g34.cost){ if(CARDS[k]){ CARDS[k].cost=g34.cost[k]; g34Applied++; } }
+console.log(`G34:APPLIED ${g34Applied}건 (cost ${Object.keys(g34.cost).length}·stat ${Object.keys(g34.stat).length}·spell ${Object.keys(g34.spell).length})`);
+
 const D_UNIT=347.3, D_SPELL=119.2;
 const GRADE_BAND={normal:{min:1,max:5},rare:{min:4,max:7},unique:{min:7,max:10}};
 const rows=keys.map(k=>{
@@ -95,7 +119,11 @@ const units=rows.filter(r=>r.type==='유닛'&&r.eff>0);
 const spells=rows.filter(r=>r.type==='주문');
 const med=a=>{const s=[...a].sort((x,y)=>x-y); const m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2;};
 const mEff=med(units.map(r=>r.eff));
-const WL={greed:'트레이드오프 특례(최소 체력 보상)',fort:'트레이드오프 특례(견고·약화력)'};
+/* v786: WL = 코스트로 정가 불가능한 구조적 예외(문서화된 판단).
+   phoenix — 유일 등급·코스트 상한(10) 도달. 원가치 V=5052 → 권장 11.4지만 등급 max=10이라
+   코스트로 흡수 불가. 등급 프리미엄(부활 1회 + 비행)으로 허용하고, 스탯 하향은 실기기 체감 후 판단. */
+const WL={greed:'트레이드오프 특례(최소 체력 보상)',fort:'트레이드오프 특례(견고·약화력)',
+  phoenix:'유일 등급·코스트 상한(10) — 등급 프리미엄 허용(스탯 조정은 실측 후)'};
 
 /* 최소 변경 정가: 현재 중앙 효율을 유지하는 제수 D */
 const Dr=n(med(units.map(r=>r.V/r.cost)));
