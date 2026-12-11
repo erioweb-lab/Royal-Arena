@@ -129,16 +129,21 @@
         var b=el.querySelector('.grb');
         if(!b){ b=document.createElement('i'); b.className='grb '+CLS[g]; b.textContent=LABEL[g]; el.appendChild(b); }
         if(b.getAttribute('title')!==g){ b.setAttribute('title',LABEL[g]+' · '+DESC[g]); }
-        /* v784: 배지가 이름행(.nm)을 덮던 문제 수복(4뷰포트 33/43 겹침) — 아트 하단 안쪽에 붙인다.
-           bottom:24px 고정값은 카드 높이 72/80px·아트 41/49px 조합에서 이름행과 겹쳤다. */
+        /* v787: 배지 위치를 '아트 하단 - 고정 13px'에서 **이름행 위쪽** 기준으로 바꾼다.
+           카드 높이·아트 높이·배지 높이(11→12px) 중 하나만 바뀌어도 v784식 고정 오프셋은
+           이름행을 2px 침범했다(4뷰포트 coverNm 43/43 실측). 이름행 top에서 배지 실측 높이만큼
+           빼고 1px 여유를 두면 세 값이 어떻게 변해도 겹치지 않는다. */
         try{
-          var im=el.querySelector('img');
-          if(im){
-            var er=el.getBoundingClientRect(), ir=im.getBoundingClientRect();
-            if(ir.height>0){
-              var artBottom=Math.round(ir.bottom-er.top);
+          var im=el.querySelector('img'), nmEl=el.querySelector('.nm');
+          if(im&&nmEl){
+            var er=el.getBoundingClientRect(), nr=nmEl.getBoundingClientRect(), ir2=im.getBoundingClientRect();
+            var bh=b.offsetHeight||12;
+            if(nr.height>0&&ir2.height>0){
+              var limitTop=Math.round(ir2.bottom-er.top)-bh-1-(el.clientTop||0);   /* 아트 안쪽 하한 */
+              var byName=Math.round(nr.top-er.top)-bh-1-(el.clientTop||0);          /* 이름행 바로 위 */
+              var top=Math.max(2,Math.min(byName,limitTop));
               b.style.setProperty('bottom','auto','important');
-              b.style.setProperty('top',Math.max(2,artBottom-13)+'px','important');
+              b.style.setProperty('top',top+'px','important');
             }
           }
         }catch(e){}
