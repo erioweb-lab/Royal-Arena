@@ -53,7 +53,9 @@
       var sc = p.querySelector('.pod-score');
       if(sc) imp(sc, {'font-size':'15px','white-space':'nowrap','letter-spacing':'-0.3px','color':'#ffffff',
         'max-width':'100%','text-shadow':'0 2px 4px rgba(0,0,0,.92)'});
-      var dt = p.querySelector('.pod-date');  if(dt) imp(dt, {'color':'#c2cee4','text-shadow':'0 1px 2px rgba(0,0,0,.85)'});
+      var dt = p.querySelector('.pod-date');
+      if(dt) imp(dt, {'color':'#c2cee4','text-shadow':'0 1px 2px rgba(0,0,0,.85)',
+        'font-size':'9.5px','white-space':'nowrap','letter-spacing':'-0.2px','line-height':'1.25','max-width':'100%'});
     }
 
     /* 순위 행 — 저강도 판 + 금테 + 순위 칩 판 */
@@ -69,15 +71,17 @@
       });
       var hr = r.querySelector('.hr-rank');
       if(hr) imp(hr, {
-        'font-size':'11.5px','font-weight':'700','color':'#ffd76a','text-align':'center','box-sizing':'border-box',
-        'min-width':'34px','padding':'1px 6px','border-radius':'7px','background-color':'transparent',
+        'font-size':'11px','font-weight':'700','color':'#ffd76a','text-align':'center','box-sizing':'border-box',
+        'min-width':'32px','padding':'1px 5px','border-radius':'7px','background-color':'transparent',
         'background-image':'linear-gradient(180deg,rgba(255,208,92,.20),rgba(120,80,10,.26)),url("assets/ra_btn_plaque.webp")',
         'background-size':'auto,auto 100%','background-position':'center,center','background-repeat':'no-repeat,repeat-x',
         'border':'1px solid rgba(214,170,86,.55)','text-shadow':'0 1px 2px rgba(0,0,0,.85)'
       });
       var hn = r.querySelector('.hr-name');  if(hn) imp(hn, {'color':'#ffd98a','text-shadow':'0 1px 2px rgba(0,0,0,.85)'});
       var hs = r.querySelector('.hr-score'); if(hs) imp(hs, {'color':'#ffffff','text-shadow':'0 1px 3px rgba(0,0,0,.9)'});
-      var hd = r.querySelector('.hr-date');  if(hd) imp(hd, {'color':'#a9bad6','text-shadow':'0 1px 2px rgba(0,0,0,.8)'});
+      var hd = r.querySelector('.hr-date');
+      if(hd) imp(hd, {'color':'#a9bad6','text-shadow':'0 1px 2px rgba(0,0,0,.8)',
+        'font-size':'10px','white-space':'nowrap','letter-spacing':'-0.2px'});
     }
 
     /* 빈 상태 */
@@ -97,9 +101,22 @@
   /* ── 화면 골격 아트(타이틀 판·닫기 버튼) ── */
   function styleAll(){
     var c = card(); if(!c) return;
+    try{ corners(); }catch(e){}
 
-    /* R2: 카드가 콘텐츠 높이에 맞게 늘어나도록 고정 340px을 해제(스크롤·상단 잘림 수복) */
-    imp(c, {'height':'auto','min-height':'0','max-height':'calc(100svh - 24px)','box-sizing':'border-box','overflow-y':'auto'});
+    /* v803: 배경 아트 — 패널 아트(ra_hof_panel)를 카드 전면에 깔고, 중앙만 어둡게 눌러
+       텍스트 가독성은 유지하면서 테두리(문장·기둥·촛대·하단 금장)는 살린다. */
+    imp(c, {'height':'auto','min-height':'0','max-height':'calc(100svh - 24px)','box-sizing':'border-box','overflow-y':'auto',
+      'position':'relative','background-color':'#0a1224',
+      'background-image':'radial-gradient(112% 96% at 50% 48%,rgba(6,10,20,.92) 0%,rgba(6,10,20,.92) 42%,rgba(6,10,20,.40) 66%,rgba(6,10,20,.02) 100%),linear-gradient(180deg,rgba(6,10,20,.04) 0%,rgba(6,10,20,0) 22%,rgba(6,10,20,.30) 100%),radial-gradient(90% 42% at 50% 0%,rgba(255,232,164,.32),rgba(255,232,164,0) 74%),radial-gradient(40% 32% at 0% 40%,rgba(255,186,84,.18),rgba(255,186,84,0) 74%),radial-gradient(40% 32% at 100% 40%,rgba(255,186,84,.18),rgba(255,186,84,0) 74%),url("assets/ra_hof_panel.webp")',
+      'background-size':'auto,auto,auto,auto,auto,100% auto','background-position':'center,center,50% 0%,0% 40%,100% 40%,50% 10%',
+      'background-repeat':'no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat',
+      'border':'2px solid #c89b3c','border-radius':'18px',
+      'box-shadow':'inset 0 0 0 2px rgba(8,12,22,.92),inset 0 0 0 3.5px rgba(214,170,86,.42),inset 0 0 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,226,150,.16),0 18px 50px rgba(0,0,0,.62)'});
+    /* v803: 모달 뒤 배경 — 성당 홀 느낌(상단 광원 + 좌우 횃불 글로우 + 암부 비네트) */
+    var oh0 = document.getElementById('overlay-hof');
+    if(oh0) imp(oh0, {'background-color':'#05080f',
+      'background-image':'radial-gradient(120% 85% at 50% -4%,rgba(52,74,116,.60),rgba(5,8,15,.94) 64%),radial-gradient(44% 34% at 6% 18%,rgba(255,176,64,.16),rgba(255,176,64,0) 72%),radial-gradient(44% 34% at 94% 18%,rgba(255,176,64,.16),rgba(255,176,64,0) 72%),linear-gradient(180deg,rgba(4,6,12,.30),rgba(2,4,8,.86))',
+      'background-size':'auto,auto,auto,auto','background-repeat':'no-repeat'});
     try{ c.scrollTop = 0; }catch(e){}
 
     var t = c.querySelector('.hof-title');
@@ -119,16 +136,70 @@
     if(s) imp(s, {'color':'#a9bad6','font-size':'11px','text-shadow':'0 1px 2px rgba(0,0,0,.8)'});
 
     var cl = document.getElementById('btn-hof-close');
-    if(cl) imp(cl, {
-      'background-color':'transparent','color':'#eaf1ff','font-family':F_TITLE,'font-size':'15px','letter-spacing':'.5px',
-      'background-image':'linear-gradient(180deg,rgba(20,34,60,.52),rgba(10,20,36,.72)),url("assets/ra_btn_navy.webp")',
-      'background-size':'auto,auto 100%','background-position':'center,center','background-repeat':'no-repeat,repeat-x',
-      'border':'1px solid rgba(214,170,86,.65)','border-radius':'12px','height':'38px','min-height':'38px','padding':'0 30px',
-      'box-shadow':'inset 0 1px 0 rgba(255,236,170,.25),0 3px 0 rgba(0,0,0,.45)','text-shadow':'0 1px 3px rgba(0,0,0,.85)'
-    });
+    if(cl){
+      if(!cl.querySelector('.pa-ci')){
+        var ci = document.createElement('span'); ci.className='pa-ci'; ci.textContent='🏆';
+        cl.insertBefore(ci, cl.firstChild);
+      }
+      imp(cl.querySelector('.pa-ci'), {'position':'absolute','left':'15px','top':'50%','transform':'translateY(-50%)',
+        'font-size':'13px','line-height':'1','opacity':'.82','pointer-events':'none'});
+      imp(cl, {
+        'background-color':'transparent','color':'#f4f8ff','font-family':F_BODY,'font-size':'15px','font-weight':'700','letter-spacing':'.4px','line-height':'40px',
+        'position':'relative','display':'inline-flex','align-items':'center','justify-content':'center','box-sizing':'border-box',
+        'overflow':'visible','padding-top':'0','padding-bottom':'0',
+        'background-image':'linear-gradient(180deg,rgba(24,40,70,.42),rgba(9,18,34,.66)),radial-gradient(120% 150% at 50% -50%,rgba(255,236,170,.30),rgba(255,236,170,0) 64%),url("assets/ra_btn_navy.webp")',
+        'background-size':'auto,auto,auto 100%','background-position':'center,center,center','background-repeat':'no-repeat,no-repeat,repeat-x',
+        'border':'1px solid rgba(232,196,110,.85)','border-radius':'12px','height':'40px','min-height':'40px','padding':'0 26px 2px 26px',
+        'box-shadow':'inset 0 0 0 2px rgba(8,12,22,.55),inset 0 1px 0 rgba(255,240,200,.40),inset 0 -3px 6px rgba(0,0,0,.45),0 3px 0 rgba(0,0,0,.5),0 0 12px rgba(247,197,49,.18)',
+        'text-shadow':'0 1px 3px rgba(0,0,0,.9)'
+      });
+    }
 
     decorate();
+    corners(); cornersSoon();
+    try{ setTimeout(corners, 120); setTimeout(corners, 420); }catch(e){}
   }
+
+  /* R4: 포디엄 광택 스윕이 점수 숫자 위를 지나며 가독성을 떨어뜨림 → 세기만 낮춘다(제거 아님) */
+  try{
+    if(!document.getElementById('ui-v803-hof')){
+      var st=document.createElement('style'); st.id='ui-v803-hof';
+      st.textContent='html body #overlay-hof .pod::after{opacity:.42 !important}'
+        + 'html body #overlay-hof .hof-card{--x:0}';
+      document.head.appendChild(st);
+    }
+  }catch(e){}
+
+  /* R3: 카드 네 모서리 금장 브래킷 — position:fixed로 테두리에 고정(내용 스크롤과 분리) */
+  var CORNER = [
+    {l:'left', t:'top',    rt:'12px 0 0 0', bt:'2px solid rgba(255,230,160,.92)',  bb:'none', bl:'2px solid rgba(255,230,160,.92)',  br:'none'},
+    {l:'right',t:'top',    rt:'0 12px 0 0', bt:'2px solid rgba(255,230,160,.92)',  bb:'none', bl:'none', br:'2px solid rgba(255,230,160,.92)'},
+    {l:'left', t:'bottom', rt:'0 0 0 12px', bt:'none', bb:'2px solid rgba(255,230,160,.92)', bl:'2px solid rgba(255,230,160,.92)', br:'none'},
+    {l:'right',t:'bottom', rt:'0 0 12px 0', bt:'none', bb:'2px solid rgba(255,230,160,.92)', bl:'none', br:'2px solid rgba(255,230,160,.92)'}
+  ];
+  function corners(){
+    var c = card(), oh = document.getElementById('overlay-hof'); if(!c || !oh) return;
+    var hidden = oh.classList.contains('hidden');
+    var r = c.getBoundingClientRect();
+    for(var i=0;i<4;i++){
+      var id='pa-hc'+i, e=document.getElementById(id);
+      if(!e){ e=document.createElement('span'); e.id=id; oh.appendChild(e); }
+      var k=CORNER[i];
+      imp(e, {'position':'fixed','width':'24px','height':'24px','pointer-events':'none','z-index':'1302',
+        'display': hidden ? 'none' : 'block',
+        'left': (k.l==='left' ? r.left+1 : r.right-25)+'px',
+        'top':  (k.t==='top'  ? r.top+1  : r.bottom-25)+'px',
+        'border-top':k.bt,'border-bottom':k.bb,'border-left':k.bl,'border-right':k.br,
+        'border-radius':k.rt,'box-shadow':'0 0 6px rgba(247,197,49,.26)','background-color':'transparent'});
+    }
+  }
+  function cornersSoon(){ try{ requestAnimationFrame(function(){ corners(); requestAnimationFrame(corners); }); }catch(e){ corners(); } }
+  try{ window.addEventListener('resize', function(){ try{ cornersSoon(); }catch(e){} }); }catch(e){}
+  try{ window.addEventListener('scroll', function(){ try{ corners(); }catch(e){} }, true); }catch(e){}
+  try{
+    var _c0 = card();
+    if(_c0 && window.ResizeObserver){ new ResizeObserver(function(){ try{ corners(); }catch(e){} }).observe(_c0); }
+  }catch(e){}
 
   /* ── 재적용 경로 3중 ── */
   var _r = window.renderHof;
