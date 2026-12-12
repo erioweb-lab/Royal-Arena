@@ -72,6 +72,7 @@
 
   /* ── 3) 전환 후 재그리기 ── */
   function repaint(){
+    try{ chipArt(); }catch(e){}
     ['syncTrophyChip','syncGradeVisual','applyRelics','__raSanitizeDecks','__deckPick'].forEach(function(f){
       try{ if(typeof window[f]==='function') window[f](); }catch(e){}
     });
@@ -307,6 +308,43 @@
     }
   }
 
+  /* ── 5d) 트로피 상태창(타이틀 #ra-prof-chip) 그래픽 아트(v798) ────────
+     지정 아트 없이 매 tick마다 textContent가 통째로 재기록되므로(내부 노드 소실),
+     칩 자체에 문양 텍스처를 입히고 등급별 금색 그라데이션·광택을 덧씌운다.
+     tick(900ms)이 textContent를 다시 써도 칩 백그라운드는 유지된다. */
+  var CHIP='__raChipArt';
+  function chipArt(){
+    var c=document.getElementById('ra-prof-chip'); if(!c) return false;
+    var tro=0; try{ tro=(typeof loadTrophies==='function')?loadTrophies():(parseInt(localStorage.getItem('ra_trophies_v1')||'0',10)||0); }catch(e){}
+    var tier = tro>=4000?2:(tro>=1500?1:0);   /* 0 청동 / 1 은 / 2 금 */
+    if(c.dataset && c.dataset.raChip===String(tier)+tro) return true;   /* 값 변화 없으면 스킵 */
+    var tint = tier===2 ? 'linear-gradient(180deg,rgba(96,66,8,.55),rgba(46,30,4,.72))'
+             : tier===1 ? 'linear-gradient(180deg,rgba(58,66,86,.55),rgba(24,32,50,.75))'
+             : 'linear-gradient(180deg,rgba(58,40,18,.5),rgba(26,18,8,.7))';
+    var rim = tier===2 ? '#ffd75e' : (tier===1 ? '#cfd8ea' : '#d79a4e');
+    imp(c, {
+      'display':'flex','align-items':'center','justify-content':'center','gap':'7px','box-sizing':'border-box',
+      'padding':'0 12px','height':'40px','min-height':'40px','width':'100%','max-width':'540px','margin':'8px auto 2px',
+      'border':'1.5px solid '+rim,'border-radius':'12px','overflow':'hidden','cursor':'pointer',
+      'font-family':F_BODY,'font-size':'12.5px','font-weight':'700','letter-spacing':'.2px','white-space':'nowrap',
+      'text-overflow':'ellipsis','color':tier===2?'#fff3c9':'#ffe9b0',
+      'text-shadow':'0 1px 2px rgba(0,0,0,.92),0 0 10px rgba(247,197,49,.28)',
+      'background-color':'transparent',
+      'background-image': tint+', radial-gradient(120% 180% at 50% -40%,rgba(255,232,160,.30),rgba(255,232,160,0) 62%), url("assets/ra_btn_camp_new.webp")',
+      'background-size':'auto,auto,auto 100%','background-position':'center,center,center','background-repeat':'no-repeat,no-repeat,repeat-x',
+      'box-shadow':'inset 0 1px 0 rgba(255,236,170,.42),inset 0 -2px 5px rgba(0,0,0,.55),0 3px 0 rgba(0,0,0,.45),0 6px 12px rgba(0,0,0,.35),0 0 14px rgba(247,197,49,'+(tier===2?'.34':'.16')+')'
+    });
+    if(c.dataset){ c.dataset.raChip=String(tier)+tro; }
+    if(!document.getElementById('ui-v798-chip')){
+      var st=document.createElement('style'); st.id='ui-v798-chip';
+      st.textContent='html body #app #ra-prof-chip:active{transform:translateY(1px) !important;filter:brightness(1.08) !important}'
+        + 'html body #app #ra-prof-chip:hover{filter:brightness(1.1) saturate(1.05) !important}'
+        + '@media (max-height:700px){html body #app #ra-prof-chip{height:34px !important;min-height:34px !important;font-size:11.5px !important;margin:4px auto 2px !important}}@media (max-width:340px){html body #app #ra-prof-chip{font-size:10.5px !important;padding:0 6px !important}}';
+      (document.body||document.head).appendChild(st);
+    }
+    return true;
+  }
+
   /* 현재 아레나 아트 — 프로필 배너를 게임 화면과 매칭시킨다 */
   function mapArt(){
     var t=''; try{ t=localStorage.getItem('ra_theme_v1')||'classic'; }catch(e){}
@@ -463,6 +501,19 @@
   /* 부팅 후 마이그레이션 2회(다른 초기화가 값을 덮어쓴 뒤 확정) */
   try{ setTimeout(function(){ try{ migrate(); }catch(e){} }, 1600); }catch(e){}
   try{ setTimeout(function(){ try{ migrate(); }catch(e){} }, 3200); }catch(e){}
+
+  /* 칩 아트 정합 루프 — profChip()이 900ms마다 textContent를 덮어써도 백그라운드는 유지 */
+  try{ setInterval(function(){ try{ chipArt(); }catch(e){} }, 500); }catch(e){}
+  try{ setTimeout(function(){ try{ chipArt(); }catch(e){} }, 700); }catch(e){}
+  try{ setTimeout(function(){ try{ chipArt(); }catch(e){} }, 2200); }catch(e){}
+
+  window.__raChipArtDiag = function(){
+    var c=document.getElementById('ra-prof-chip'); if(!c) return {miss:true};
+    var s=getComputedStyle(c); var r=c.getBoundingClientRect();
+    return {txt:(c.textContent||'').trim(), rect:[r.left,r.top,r.width,r.height].map(Math.round),
+      art:/url\(/.test(s.backgroundImage), size:s.backgroundSize, rep:s.backgroundRepeat,
+      border:s.borderTopColor, h:Math.round(r.height), overflow:c.scrollWidth>c.clientWidth+2, tier:c.dataset?c.dataset.raChip:'-'};
+  };
 
   window.__raProfArtDiag = function(){
     var a=actName(), b=bucket(a)||{};
