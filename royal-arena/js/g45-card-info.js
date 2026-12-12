@@ -206,22 +206,44 @@
       var k = keyFromCard(cd, 'deck');
       if(k) decorate(cd, k, 'deck');
     }
-    /* 3-b) 덱 편성 카드 목록 끝에 스페이서 — 하단 '저장/랜덤/닫기' 바에 마지막 줄이 가리지 않게 */
+    /* 3-b) 덱 편성: 카드를 담은 컨테이너(보유 풀 + 내 덱 열)가 하단 '저장/랜덤/닫기' 바 뒤로
+       넘어가 카드가 가려진다. 바 상단까지로 높이를 제한하고 내부 스크롤로 전환해 겹침을 없앤다. */
     try{
       var deo = document.getElementById('deck-edit');
       if(deo && deo.getClientRects().length){
-        var dcs = deo.querySelectorAll('.card');
-        if(dcs.length){
-          var box = dcs[0].parentNode;
-          if(box && box.getBoundingClientRect().height > 120 && !document.getElementById('ra-deck-tail')){
-            var tail = document.createElement('div');
-            tail.id = 'ra-deck-tail';
-            tail.style.cssText = 'grid-column:1/-1;height:78px;width:100%;pointer-events:none';
-            box.appendChild(tail);
+        var bar = null, ds = deo.querySelectorAll('div');
+        for(var i4=0;i4<ds.length;i4++){
+          var e4 = ds[i4], t4 = e4.textContent || '';
+          if(t4.indexOf('\uC800\uC7A5') >= 0 && t4.indexOf('\uB2EB\uAE30') >= 0){
+            var r4 = e4.getBoundingClientRect();
+            if(r4.height > 0 && r4.height < 130 && r4.width > 180) bar = e4;
           }
         }
+        var all = deo.querySelectorAll('.card');
+        if(bar && all.length){
+          var br0 = bar.getBoundingClientRect();
+          var seen = [], boxes = [];
+          for(var ci=0; ci<all.length; ci++){
+            var par = all[ci].parentNode;
+            if(!par || par === deo || seen.indexOf(par) >= 0) continue;
+            seen.push(par);
+            var pr = par.getBoundingClientRect();
+            if(pr.height < 60 || pr.bottom <= br0.top + 2) continue;
+            var room2 = Math.floor(br0.top - pr.top - 6);
+            if(room2 > 100){
+              par.style.setProperty('height', room2 + 'px', 'important');
+              par.style.setProperty('max-height', room2 + 'px', 'important');
+              par.style.setProperty('overflow-y', 'auto', 'important');
+              par.style.setProperty('overflow-x', 'hidden', 'important');
+              par.style.setProperty('align-content', 'start', 'important');
+              par.style.setProperty('min-height', '0', 'important');
+              boxes.push({cls:(par.className||par.id||'?')+'', top:Math.round(pr.top), room:room2});
+            }
+          }
+          window.__raDeckBoxDiag = {boxes:boxes, barTop:Math.round(br0.top), cards:all.length};
+        }
       }
-    }catch(e){}
+    }catch(e){ window.__raDeckBoxDiag = {err:String(e).slice(0,60)}; }
     /* 3) 덱 화면에서 버전칩이 하단 버튼과 겹친다 → 그 화면에선 숨김 */
     try{
       var vc = document.getElementById('verchip');

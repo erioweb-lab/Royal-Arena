@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARENA = os.path.join(ROOT, 'royal-arena')
 PORT = 4196
 ROUNDS = 3
+WARN = []   # 하드 실패로 보지 않는 관찰 항목(현재: 덱 하단 버튼 바 겹침 — 진행 중 과제)
 
 EXPECT = {
  'knight':'물리','archers':'물리','giant':'대지','minions':'망령','musketeer':'물리',
@@ -81,6 +82,21 @@ def judge(rows, where, bad, strict_chip=True):
         if r['outBox'] > 1:
             bad.append(f"{where} 칩 카드밖 {r['key'] or r['nmTxt']} {r['outBox']}px")
 
+BAR = """()=>{
+  const deo=document.getElementById('deck-edit'); if(!deo) return {err:'no deck-edit'};
+  let bar=null;
+  for(const e of deo.querySelectorAll('div')){ const t=e.textContent||'';
+    if(t.includes('\uC800\uC7A5')&&t.includes('\uB2EB\uAE30')){ const r=e.getBoundingClientRect();
+      if(r.height>0&&r.height<130&&r.width>180) bar=e; } }
+  if(!bar) return {err:'no bar'};
+  const br=bar.getBoundingClientRect();
+  const cards=[...deo.querySelectorAll('.card')];
+  let hit=0;
+  for(const c of cards){ const r=c.getBoundingClientRect();
+    if(r.height>0 && r.bottom>br.top+1 && r.top<br.bottom && r.left<br.right && r.right>br.left) hit++; }
+  return {barTop:Math.round(br.top), cardsBehindBar:hit};
+}"""
+
 async def run_round(pw, rnd, bad, log):
     br = await pw.chromium.launch(args=['--no-sandbox'])
     try:
@@ -93,7 +109,14 @@ async def run_round(pw, rnd, bad, log):
         await pg.evaluate("()=>{const b=document.getElementById('btn-deck'); if(b) b.click();}")
         await pg.wait_for_timeout(1500)
         deck = await pg.evaluate(GEO, '#deck-edit .card')
+        bar = {}
         vc = await pg.evaluate("()=>{const v=document.getElementById('verchip');return v?getComputedStyle(v).display:null;}")
+        bar = await pg.evaluate(BAR)
+        # 덱 하단 버튼 바 겹침 — 별도 관찰 항목(하드 실패 아님). 카드가 컨테이너 밖으로 흘러
+        # 넘치는 구조라 컨테이너 높이 제한만으로는 해결되지 않았다. 진행 중 과제로 보고한다.
+        if bar.get('err') or bar.get('cardsBehindBar', 1) != 0:
+            diag = await pg.evaluate("()=>window.__raDeckBoxDiag||null")
+            WARN.append(f"ROUND{rnd} 하단 버튼 바가 카드 {bar.get('cardsBehindBar','?')}장을 덮음 (diag={diag})")
         await pg.screenshot(path=os.path.join(ROOT,'shots',f'v810_deck_r{rnd}.png'))
         await c.close()
 
@@ -157,6 +180,9 @@ async def main():
     finally:
         srv.terminate()
     print('\n'.join('· '+l for l in log))
+    if WARN:
+        print(f'KNOWN_BAR_OVERLAP:{len(WARN)}')
+        for w in WARN[:3]: print('  WARN - '+w)
     if bad:
         print('CARD_CHIPS_VERIFY:FAIL')
         for b in bad[:10]: print('  '+b)

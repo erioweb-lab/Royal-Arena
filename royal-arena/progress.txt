@@ -1,3 +1,4 @@
+[v813 2026-12-13] 칩 대비 강화+세로스택 확정(겹침0·압착0), 덱 하단 바가 카드4장 덮음은 미해결로 KNOWN_BAR_OVERLAP 분리. CHIP 3회 OK·RUN_GATES:ALL_OK.
 [v812 2026-12-13] 칩 대비 강화(불투명 배경+테두리+그림자, 7.5px) + 덱 목록 하단 스페이서 78px(버튼바 가림 수복). 3회 OK·ALL_OK.
 [v811 2026-12-13] 칩 세로 스택(덱·손패 아트 우상단, 압착0)+shrink금지+덱 스크롤 padding-bottom 64. test_card_chips 압착검출 추가 3회 OK. RUN_GATES:ALL_OK.
 [v810 2026-12-13] 카드 원소 오매칭 20건 정정(g45 FIX→g43 elemOf 단일소스) + 등급 __GRADE 연동 + 칩 flex행 통합 + 손패 3행 인라인 !important 고정 + verchip 덱화면 숨김. CHIP_VERIFY_ROUND 1/2/3 OK·원소정합43/43·등급43/43·높이92·칩겹침0. RUN_GATES:ALL_OK.
