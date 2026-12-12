@@ -206,6 +206,18 @@
       var k = keyFromCard(cd, 'deck');
       if(k) decorate(cd, k, 'deck');
     }
+    /* 3-b) 덱 편성 스크롤 영역이 하단 버튼 바에 가려 카드가 잘려 보인다 → 아래 여백 확보 */
+    try{
+      var deo = document.getElementById('deck-edit');
+      if(deo && deo.getClientRects().length){
+        var kids = deo.querySelectorAll('div'), sc = null;
+        for(var i3=0;i3<kids.length;i3++){
+          var k3 = kids[i3];
+          if(k3.scrollHeight > k3.clientHeight + 8 && k3.clientHeight > 120) sc = k3;
+        }
+        if(sc) sc.style.setProperty('padding-bottom','64px','important');
+      }
+    }catch(e){}
     /* 3) 덱 화면에서 버전칩이 하단 버튼과 겹친다 → 그 화면에선 숨김 */
     try{
       var vc = document.getElementById('verchip');
@@ -269,12 +281,17 @@
     var st = document.createElement('style'); st.id = 'ui-v810-chips';
     st.textContent =
       'html body .ra-meta{display:flex;align-items:center;gap:2px;overflow:hidden;pointer-events:none;z-index:7}'
-      + 'html body #deck-edit .card .ra-meta.in-deck{position:absolute;left:2px;right:2px;bottom:26px;justify-content:space-between}'
-      + 'html body #screen-battle #hand-row .card .ra-meta.in-hand{position:absolute;left:22px;right:2px;top:2px;justify-content:flex-end;gap:1px}'
+      /* 칩은 각자 한 줄(세로 스택) — 좁은 카드에서 원소칩과 등급칩이 폭을 나눠 쓰다
+         글자가 압착/말줄임 되는 문제를 없앤다. 한 줄에 하나면 겹칠 수도 없다. */
+      /* 덱도 손패와 동일하게 아트 우상단에 세로 스택 — 이름/스탯 행과 수직으로 겹치지 않는다 */
+      + 'html body #deck-edit .card .ra-meta.in-deck{position:absolute;right:2px;top:2px;'
+      + 'flex-direction:column;align-items:flex-end;gap:1px}'
+      + 'html body #screen-battle #hand-row .card .ra-meta.in-hand{position:absolute;right:2px;top:2px;'
+      + 'flex-direction:column;align-items:flex-end;gap:1px}'
       + 'html body .ra-meta .ra-el,html body .ra-meta .ra-gr{position:static !important;'
       + 'left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;'
-      + 'flex:0 1 auto !important;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;'
-      + 'text-overflow:ellipsis;font-size:7px !important;line-height:1;padding:1px 3px}'
+      + 'flex:0 0 auto !important;min-width:0;white-space:nowrap;overflow:visible;'
+      + 'font-size:7px !important;line-height:1;padding:1px 3px;letter-spacing:-.2px}'
       + 'html body #screen-battle #hand-row .card .ra-meta.in-hand .ra-el,'
       + 'html body #screen-battle #hand-row .card .ra-meta.in-hand .ra-gr{font-size:6.5px !important;padding:1px 2px}';
     (document.body || document.head).appendChild(st);

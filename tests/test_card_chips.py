@@ -58,7 +58,10 @@ GEO = """(sel)=>{
     let outBox=0;
     for(const k of ['el','gr']){ const p=parts[k]; if(!p) continue;
       outBox=Math.max(outBox, Math.round(Math.max(0, cr.left-p.x)+Math.max(0, p.x+p.w-(cr.left+cr.width)))); }
+    const cl=x=>x?(x.scrollWidth>x.clientWidth+1):false;
+    const elC=c.querySelector('.ra-el'), grC=c.querySelector('.ra-gr');
     out.push({key:c.dataset.rm||c.dataset.add||c.dataset.card||c.dataset.key||null,
+      elClip:cl(elC), grClip:cl(grC),
       nmTxt:(c.querySelector('.nm')||{}).textContent||'',
       el:(c.querySelector('.ra-el')||{}).textContent||null,
       gr:(c.querySelector('.ra-gr')||{}).textContent||null,
@@ -73,6 +76,8 @@ def judge(rows, where, bad, strict_chip=True):
             limit = 0.6 if (chip and strict_chip) else 1.6
             if hv > limit:
                 bad.append(f"{where} 겹침 {r['key'] or r['nmTxt']} {name} {hv}px")
+        if r.get('elClip') or r.get('grClip'):
+            bad.append(f"{where} 칩 텍스트 압착 {r['key'] or r['nmTxt']} (el={r.get('elClip')}, gr={r.get('grClip')})")
         if r['outBox'] > 1:
             bad.append(f"{where} 칩 카드밖 {r['key'] or r['nmTxt']} {r['outBox']}px")
 

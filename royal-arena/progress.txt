@@ -1,3 +1,4 @@
+[v811 2026-12-13] 칩 세로 스택(덱·손패 아트 우상단, 압착0)+shrink금지+덱 스크롤 padding-bottom 64. test_card_chips 압착검출 추가 3회 OK. RUN_GATES:ALL_OK.
 [v810 2026-12-13] 카드 원소 오매칭 20건 정정(g45 FIX→g43 elemOf 단일소스) + 등급 __GRADE 연동 + 칩 flex행 통합 + 손패 3행 인라인 !important 고정 + verchip 덱화면 숨김. CHIP_VERIFY_ROUND 1/2/3 OK·원소정합43/43·등급43/43·높이92·칩겹침0. RUN_GATES:ALL_OK.
 [v809 2026-12-13] 손패 3행(92px) 시인성 통일(g45 body주입+특이도) / 주문 원소 브리지(g46 __raSpellKey→g43 src.elem) / 보스 근접 오라 화염·맹독 P1(units 렉시컬 접근 수복) / test_spell_aura.py 신규 / UI기하 재시도. SPELL_AURA_VERIFY:OK·RUN_GATES:ALL_OK.
 [v808 2026-12-12] 카드 정보 통일 + 손패 4장 — g45-card-info.js(원소는 g43 __raAffElemOf 재사용, 덱/손패 공용 strip, 1k 축약, 자동 축소, next-mini 제외, 등급은 데이터 있을 때만). HAND_N 5→4. 3뷰포트 손패4·clip0·칩43/43·에러0. RUN_GATES:ALL_OK.
