@@ -49,9 +49,9 @@ RANGE = """async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));
 TAP = """async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const RC=window.RACamera;
  const cv=document.getElementById('arena');const cnt=()=>units.filter(u=>u&&u.team==='blue'&&!u.isTower).length;
  const tap=async(fx,fy)=>{const r=cv.getBoundingClientRect();const cx=r.left+r.width*fx,cy=r.top+r.height*fy;
-  cv.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,clientX:cx,clientY:cy,bubbles:true,button:0,isPrimary:true}));await w(60);
-  cv.dispatchEvent(new PointerEvent('pointerup',{pointerId:1,clientX:cx,clientY:cy,bubbles:true,button:0,isPrimary:true}));await w(480);};
- RC.setMode('auto');await w(200);P.sel=0;syncHand();await w(200);
+  cv.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,clientX:cx,clientY:cy,bubbles:true,button:0,isPrimary:true}));await w(90);
+  cv.dispatchEvent(new PointerEvent('pointerup',{pointerId:1,clientX:cx,clientY:cy,bubbles:true,button:0,isPrimary:true}));await w(900);};
+ RC.setMode('auto');await w(400);P.sel=0;syncHand();await w(400);
  try{P.elixir=10;}catch(e){} const c0=cnt();await tap(0.5,0.72);
  return {mode:RC.snapshot().mode,before:c0,after:cnt()};}"""
 
@@ -59,6 +59,12 @@ PICK = """()=>{const bs=[...document.querySelectorAll('#deck-pick .dkpick')];con
  const off=bs.filter(b=>{const r=b.getBoundingClientRect();return r.left<0||r.right>vw;}).length;
  const g=document.querySelector('.t-codex');
  return {n:bs.length,off,cols:g?(function(m){return m?parseInt(m[1],10):0;})(/repeat\((\d+)/.exec(getComputedStyle(g).gridTemplateColumns)):0,cards:g?g.querySelectorAll('.cx').length:0};}"""
+
+
+OVL = """()=>{const e=document.getElementById('overlay-info');const r=e.getBoundingClientRect();
+ const b=document.getElementById('btn-info-close');const br=b?b.getBoundingClientRect():null;
+ return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,vw:innerWidth,vh:innerHeight,
+  btnIn: br? (br.top>=0 && br.bottom<=innerHeight+.5) : false, open:getComputedStyle(e).display!=='none'};}"""
 
 
 async def main():
@@ -70,6 +76,13 @@ async def main():
             pg = await c.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
+
+            await pg.goto(BASE + '?qa=walk&screen=info&hold=1', wait_until='load')
+            await pg.wait_for_timeout(2600)
+            ov = await pg.evaluate(OVL)
+            chk(ov['open'] and ov['l'] >= -0.5 and ov['r'] <= ov['vw'] + 0.5 and abs(ov['w'] - ov['vw']) < 1, f'{w}x{h} 정보 오버레이 좌우 일치')
+            chk(ov['t'] <= 0.5 and ov['b'] >= ov['vh'] - 0.5, f'{w}x{h} 정보 오버레이 상하 전체 덮음')
+            chk(ov['btnIn'], f'{w}x{h} 정보 확인 버튼 화면 내')
 
             await pg.goto(BASE + '?qa=deck&hold=1', wait_until='load')
             await pg.wait_for_timeout(3400)

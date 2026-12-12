@@ -1,3 +1,4 @@
+[v793 2026-12-12] #overlay-info position:relative→fixed(inset:0/width·max-width 100%/border-box)로 좌우 9px 넘침(378px)·상단 딤 공백(top=90) 수복 — rect 0~360/0~601 실측. test_ui_geometry.py에 정보 오버레이 3단언×2뷰포트 추가(28단언), 선택-탭 대기 보강. 390 테마버튼 clip은 overflow:visible+paddin 내부로 false positive 기록. RUN_GATES:ALL_OK.
 [v792 2026-12-12] 덱 슬롯 2→8(g19 SLOTS·g1a DECK_SLOTS·타이틀 __deckPick 4열 그리드·slotUsable/guardActive 일반화) + 도감 4열(아트 40px) + tests/test_ui_geometry.py 신설(배지·손패·날씨 사거리·선택탭 전체보기·슬롯8·도감4열, 22단언 PASS)로 v784~v791 결함 상시 게이트화. RUN_GATES:ALL_OK.
 [v791 2026-12-12] 카드 선택 탭 전체보기 — 즉시 전환이 배치 좌표를 틀어지게 한 것을 다음 프레임 지연(pendingOverview)으로 수복. camera_check gate1.2 두 탭 시나리오에 run(0.05)만 추가. 실브라우저 A/B/C/D 통과. RUN_GATES:ALL_OK.
 [v790 2026-12-12] 카드 선택 상태 탭도 전체보기 전환 — v596 예외(!(P.sel!=null))가 배치 탭의 카메라 전환까지 막고 있었다(배치 핸들러는 document라 canvas보다 늦게 실행). 예외 제거. 검증: 미선택 탭 overview·선택+배치 탭 배치성공+overview·적진영 탭 overview·드래그 유지·2.3s 자동복귀·에러0. RUN_GATES:ALL_OK.
