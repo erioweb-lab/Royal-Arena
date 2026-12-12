@@ -1,3 +1,4 @@
+[v808 2026-12-12] 카드 정보 통일 + 손패 4장 — g45-card-info.js(원소는 g43 __raAffElemOf 재사용, 덱/손패 공용 strip, 1k 축약, 자동 축소, next-mini 제외, 등급은 데이터 있을 때만). HAND_N 5→4. 3뷰포트 손패4·clip0·칩43/43·에러0. RUN_GATES:ALL_OK.
 [v807 2026-12-12] 배너 정렬 보정 — g44-banner-fit.js(text-wrap:balance + 줄수 기반 자동 축소, 2줄 이내). 320에서 만땅 배너 3줄·고아줄(29.6px) → 2줄 균형. + g43 S접근 수복(window.S 실패 → typeof S ST())으로 약점 칩 표시. 3뷰포트 fits2/balanced/chipShown 전부 true, 깨끗한 캡처 육안 확인. RUN_GATES:ALL_OK.
 [v806 2026-12-12] 원소 상성 P2 — g43-elem-affinity.js: 약점1.5/저항0.6/중립1.0, 보스만 대상, dealDamage 래핑(__aff 중복방지), 약점 칩·배너·플로팅. tests/test_elem_affinity.py 신규(배율10+통합3, 게이트 자동포함). u001 재확인: \U/8자리\u/U0001F 0건, 코드포인트 1f32a 정상. RUN_GATES:ALL_OK.
 [v805 2026-12-12] u001 오류 수복 — g1a:944 '\U0001F32A 멈춤'(8자리 \U) → '\uD83C\uDF2A 멈춤'. 대문자 \U 이스케이프 0건. + 보스 컨셉 기획서 docs/boss-concept-plan-v805.md(3레이어·9보스·오라4계열·상성 매트릭스 1.5/0.6·덱 공략·P1~P6). RUN_GATES:ALL_OK.

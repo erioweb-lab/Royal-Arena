@@ -358,7 +358,7 @@ const DECOC=[{x:1.9,y:12.6,k:'t1',s:1.05,rot:0.06,f:0},{x:16.1,y:19.3,k:'t1',s:1
 const S={scene:'title', over:false, shown:false, winner:null, t:300, overtime:false, double:false,
          crowns:{blue:0,red:0}, kills:{blue:0,red:0}, endTimer:0, slow:0, muted:(function(){ try{ return localStorage.getItem('ra_muted')==='1'; }catch(e){ return false; } })(), shake:0, theme:(function(){ try{ var t=localStorage.getItem('ra_theme_v1'); return (t&&window.THEMES&&THEMES[t])?t:'classic'; }catch(e){ return 'classic'; } })(), pre:0};   /* v222: 테마 선택 기억 */
 const ELX_MAX=15;   /* v676: A안 — 상한 15(회복률 2.8 유지, 경기 총량 107 불변) */
-const HAND_N=5;      /* v676: 손패 4→5 */
+const HAND_N=4;      /* v676: 손패 4→5 */
 /* v678: 유물 다중 착용(승수에 따라 1~2칸) + 8종 헬퍼 — 모든 적용 지점은 이 함수만 참조 */
 function __rlList(){ try{ return String(localStorage.getItem('ra_relic_v1')||'').split(',').filter(Boolean); }catch(e){ return []; } }
 function __rlHas(id){ try{ if(typeof S!=='undefined'&&S&&S.relicList&&S.relicList.length) return S.relicList.indexOf(id)>=0; return __rlList().indexOf(id)>=0; }catch(e){ return false; } }

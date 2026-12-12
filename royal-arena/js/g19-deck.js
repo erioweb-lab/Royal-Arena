@@ -17,7 +17,7 @@
     ['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon'],
     ['prince','wizard','sniper','valk','boar','bomber','babyd','cleric']
   ];
-  var HAND_N = 5;
+  var HAND_N = 4;
   var DECK_SIZE = 8;   /* v794: 전투 덱 10 → 8장 */
 
   function cards(){ try{ return CARDS; }catch(e){ return window.CARDS||{}; } }
