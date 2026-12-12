@@ -168,13 +168,18 @@
     imp(p.querySelector('.pa-tiles'), {'display':'grid','grid-template-columns':'repeat(3,minmax(0,1fr))','gap':'6px',
       'width':'100%','flex':'0 0 auto'});
     Array.prototype.forEach.call(p.querySelectorAll('.pa-tile'), function(t){
-      imp(t, {'display':'flex','flex-direction':'column','align-items':'center','justify-content':'center','gap':'1px',
+      /* v799: 상태창 타일에 그래픽 아트(문양 텍스처 + 금테 + 광택) — 버튼과 동일한 비스트레치 기법 */
+      imp(t, {'position':'relative','display':'flex','flex-direction':'column','align-items':'center','justify-content':'center','gap':'1px',
         'height':'46px','min-height':'46px','width':'100%','min-width':'0','box-sizing':'border-box','padding':'0 2px',
-        'border':'1px solid rgba(200,155,60,.45)','border-radius':'10px',
-        'background-image':'linear-gradient(180deg,rgba(30,48,82,.96),rgba(12,21,38,.96))',
-        'box-shadow':'inset 0 1px 0 rgba(255,255,255,.10)'});
-      imp(t.querySelector('.k'), {'font-size':'8.5px','line-height':'1.1','letter-spacing':'0','color':'#9fb0cc','white-space':'nowrap'});
-      imp(t.querySelector('.v'), {'font-family':F_BODY,'font-size':'15.5px','line-height':'1.15','font-weight':'700','color':'#ffe6a6',
+        'border':'1px solid rgba(214,170,86,.72)','border-radius':'10px',
+        'background-color':'transparent',
+        'background-image':'linear-gradient(180deg,rgba(16,26,46,.55),rgba(8,13,24,.72)),radial-gradient(130% 150% at 50% -35%,rgba(255,232,160,.26),rgba(255,232,160,0) 60%),url("assets/ra_btn_plaque.webp")',
+        'background-size':'auto,auto,auto 100%','background-position':'center,center,center','background-repeat':'no-repeat,no-repeat,repeat-x',
+        'box-shadow':'inset 0 1px 0 rgba(255,236,170,.38),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.4)'});
+      imp(t.querySelector('.i'), {'position':'absolute','left':'4px','top':'3px','font-size':'10px','line-height':'1','opacity':'.9','pointer-events':'none'});
+      imp(t.querySelector('.k'), {'font-size':'8.5px','line-height':'1.1','letter-spacing':'0','color':'#c8d6f0','white-space':'nowrap',
+        'text-shadow':'0 1px 2px rgba(0,0,0,.9)'});
+      imp(t.querySelector('.v'), {'font-family':F_BODY,'font-size':'16px','line-height':'1.15','font-weight':'700','color':'#ffe6a6',
         'text-shadow':'0 0 8px rgba(247,197,49,.35)','white-space':'nowrap'});
     });
 
@@ -313,7 +318,7 @@
      칩 자체에 문양 텍스처를 입히고 등급별 금색 그라데이션·광택을 덧씌운다.
      tick(900ms)이 textContent를 다시 써도 칩 백그라운드는 유지된다. */
   var CHIP='__raChipArt';
-  function chipArt(){
+  function chipArt(){ if(1) return false;   /* v799: 타이틀 상태창 아트 원복(사용자 지시) — 프로필 내부 상태창으로 이동 */
     var c=document.getElementById('ra-prof-chip'); if(!c) return false;
     var tro=0; try{ tro=(typeof loadTrophies==='function')?loadTrophies():(parseInt(localStorage.getItem('ra_trophies_v1')||'0',10)||0); }catch(e){}
     var tier = tro>=4000?2:(tro>=1500?1:0);   /* 0 청동 / 1 은 / 2 금 */
@@ -384,7 +389,8 @@
     return ov;
   }
 
-  function tile(k,v){ return '<div class="pa-tile"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'; }
+  var TILE_ICO={'트로피':'🏆','승리':'⚔️','보유 카드':'🃏','해금 지도':'🗺️','스킬 포인트':'✦','지휘관':'👑'};
+  function tile(k,v){ return '<div class="pa-tile"><span class="i">'+(TILE_ICO[k]||'◆')+'</span><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'; }
 
   function render(){
     var d=db(), act=d.active, st=statsOf(act,true);
@@ -502,10 +508,13 @@
   try{ setTimeout(function(){ try{ migrate(); }catch(e){} }, 1600); }catch(e){}
   try{ setTimeout(function(){ try{ migrate(); }catch(e){} }, 3200); }catch(e){}
 
-  /* 칩 아트 정합 루프 — profChip()이 900ms마다 textContent를 덮어써도 백그라운드는 유지 */
-  try{ setInterval(function(){ try{ chipArt(); }catch(e){} }, 500); }catch(e){}
-  try{ setTimeout(function(){ try{ chipArt(); }catch(e){} }, 700); }catch(e){}
-  try{ setTimeout(function(){ try{ chipArt(); }catch(e){} }, 2200); }catch(e){}
+  /* v799: 칩 정합 루프 폐기 — 전체화면 원복. 남아 있던 인라인 스킨도 제거한다. */
+  try{
+    var _c=document.getElementById('ra-prof-chip');
+    if(_c && _c.style){ ['background-image','background-size','background-repeat','background-color','border','border-radius','box-shadow','color','text-shadow','padding','font-family','font-size','font-weight','letter-spacing','height','min-height','margin','display','align-items','justify-content','gap','overflow','cursor','box-sizing','max-width'].forEach(function(k){ try{ _c.style.removeProperty(k); }catch(e){} }); }
+    if(_c && _c.dataset){ try{ delete _c.dataset.raChip; }catch(e){} }
+    var _st=document.getElementById('ui-v798-chip'); if(_st) _st.remove();
+  }catch(e){}
 
   window.__raChipArtDiag = function(){
     var c=document.getElementById('ra-prof-chip'); if(!c) return {miss:true};
