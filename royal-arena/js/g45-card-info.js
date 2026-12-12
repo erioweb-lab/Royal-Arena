@@ -24,8 +24,30 @@
     time:      {ko:'시간', ico:'\u23F3',      col:'#c9a6ff'},
     physical:  {ko:'물리', ico:'\u2694',      col:'#cfd8ea'}
   };
-  var GR = [['legend','전설','#ffb347'], ['epic','영웅','#c77dff'],
-            ['rare','희귀','#5cc8ff'],   ['common','일반','#9fb0cc']];
+  /* 등급 라벨은 게임 기존 표기(노멀/레어/유니크, g1a:137)와 동일하게 맞춘다 — 두 표기가 갈라지지 않게 */
+  var GR = [['unique','유니크','#ffb347'], ['legend','유니크','#ffb347'], ['epic','레어','#c77dff'],
+            ['rare','레어','#5cc8ff'],     ['normal','노멀','#9fb0cc'],   ['common','노멀','#9fb0cc']];
+
+  /* ── v810: 원소 정정표 ──────────────────────────────────────────────
+     근거 = 카드 아트·이름·설명. 물리로 떨어지던 원소 카드(눈보라 등)와
+     정체성과 어긋난 지정을 바로잡는다. 이 표가 g43 elemOf 의 최우선 판정이 되어
+     화면 표기와 실제 상성 피해가 동시에 바뀐다(이중 소스 금지). */
+  var FIX = {
+    /* 원소가 없어 '물리'로 표기되던 카드 */
+    blizzard:'ice', healwind:'holy', cleric:'holy', tover:'time',
+    golemm:'fire', phoenix:'fire', nseed:'shadow', slassin:'shadow', batqueen:'shadow',
+    mtamer:'thunder', campfire:'fire', buzzer:'fire',
+    /* 정체성과 어긋나 있던 카드 */
+    giant:'earth',          /* 🗿 석상 거인 — 냉기 근거 없음 */
+    boar:'physical',        /* 철갑 돌진 — 화염 아님 */
+    prince:'physical',      /* 기병 돌진 */
+    musketeer:'physical', sniper:'physical', xbow:'physical',   /* 총기·석궁 = 물리 사격 */
+    minions:'shadow',       /* 임프 소환 */
+    lordknight:'physical'   /* 중장 기사단장 */
+  };
+  try{ window.__raElemFix = FIX; }catch(e){}
+  /* 근접 원소 콤보(g1a __raCombo)도 같은 값을 보도록 ELEM_OF 를 직접 갱신 */
+  try{ if(typeof ELEM_OF!=='undefined' && ELEM_OF) for(var __fk in FIX){ ELEM_OF[__fk]=FIX[__fk]; } }catch(e){}
 
   function cards(){ try{ return (typeof CARDS!=='undefined'&&CARDS)||window.CARDS||{}; }catch(e){ return window.CARDS||{}; } }
 
@@ -33,8 +55,10 @@
     try{ if(window.__raAffElemOf){ var e=window.__raAffElemOf({key:k}); if(e && EL[e]) return e; } }catch(e){}
     return 'physical';
   }
-  function gradeOf(c){
+  function gradeOf(c, k){
     var g = c && (c.grade || c.tier || c.rarity);
+    /* 카드 객체에 등급이 없으면 게임의 등급표(__GRADE)를 쓴다 — 43장 전 카드가 등급을 갖고 있다 */
+    if(!g){ try{ if(k && typeof __GRADE!=='undefined' && __GRADE && __GRADE[k]) g = __GRADE[k]; }catch(e){} }
     if(!g) return null;
     var s = String(g).toLowerCase();
     for(var i=0;i<GR.length;i++){ if(GR[i][0]===s || GR[i][1]===g) return GR[i]; }
@@ -58,7 +82,7 @@
   function strip(k){
     var c = cards()[k] || {};
     var e = EL[elemOf(k)];
-    var g = gradeOf(c);
+    var g = gradeOf(c, k);
     var d = dmgOf(c);
     var hp = c.hp ? c.hp : null;
     return {
@@ -93,6 +117,31 @@
     return sp;
   }
 
+  /* 손패 카드 3행 레이아웃 — 스타일시트 순서에 의존하지 않도록 인라인 !important 로 고정.
+     (v809~810 에서 <body> 내부 규칙이 남아 78px 로 되돌아가는 문제가 반복됐다) */
+  function handLayout(card){
+    if(!card || card.closest && card.closest('#next-slot')) return;
+    var vh = window.innerHeight || 9999;
+    var h = (vh < 660) ? 84 : 92;
+    var st = card.style;
+    st.setProperty('height', h+'px', 'important');
+    st.setProperty('min-height', h+'px', 'important');
+    st.setProperty('max-height', h+'px', 'important');
+    st.setProperty('display', 'grid', 'important');
+    st.setProperty('grid-template-rows', 'minmax(0,1fr) 13px 17px', 'important');
+    st.setProperty('row-gap', '0', 'important');
+    st.setProperty('padding', '0', 'important');
+    st.setProperty('overflow', 'hidden', 'important');
+    var nm = card.querySelector('.nm');
+    if(nm){ nm.style.setProperty('grid-row','2','important');
+            nm.style.setProperty('height','13px','important');
+            nm.style.setProperty('line-height','13px','important'); }
+    var em = card.querySelector('.emoji');
+    if(em){ em.style.setProperty('grid-row','1','important');
+            em.style.setProperty('min-height','0','important');
+            em.style.setProperty('overflow','hidden','important'); }
+  }
+
   /* 손패 카드 폭(61px)이 좁아 '⚔73 ❤1240' 같은 값이 넘칠 수 있다 → 넘칠 때만 글자를 단계 축소 */
   function fitStat(el){
     if(!el) return;
@@ -107,12 +156,27 @@
     if(!card || !k) return;
     if(card.dataset.raInfo === k + '|' + where) return;   /* 이미 같은 값으로 표기됨 */
     var s = strip(k);
-    var old = card.querySelectorAll('.ra-el,.ra-st2,.ra-gr');
+    var old = card.querySelectorAll('.ra-el,.ra-st2,.ra-gr,.ra-meta');
     for(var i=0;i<old.length;i++){ old[i].remove(); }
-    card.appendChild(chipEl(s, where));
-    if(s.grade) card.appendChild(gradeEl(s));
+    /* 원소칩과 등급칩을 하나의 flex 행에 넣는다 — absolute 로 따로 두면 좁은 카드에서
+       서로 밀고 들어가 겹친다. flex 배치는 구조적으로 겹칠 수 없다. */
+    var meta = document.createElement('div');
+    meta.className = 'ra-meta ' + (where === 'deck' ? 'in-deck' : 'in-hand');
+    meta.appendChild(chipEl(s, where));
+    if(s.grade) meta.appendChild(gradeEl(s));
+    card.appendChild(meta);
+    if(where === 'hand'){
+      handLayout(card);
+      var sn0 = null;
+      var __meta = card.querySelector('.ra-meta');
+      if(__meta) __meta.style.setProperty('top','2px','important');
+    }
     if(where === 'hand' && s.statText){
       var sn = statEl(s, where);
+      sn.style.setProperty('grid-row','3','important');
+      sn.style.setProperty('height','17px','important');
+      sn.style.setProperty('line-height','17px','important');
+      sn.style.setProperty('font-size','9px','important');
       card.appendChild(sn);
       var fitIt = function(){ fitStat(sn); };
       try{ requestAnimationFrame(fitIt); setTimeout(fitIt, 60); }catch(e){ fitIt(); }
@@ -142,6 +206,14 @@
       var k = keyFromCard(cd, 'deck');
       if(k) decorate(cd, k, 'deck');
     }
+    /* 3) 덱 화면에서 버전칩이 하단 버튼과 겹친다 → 그 화면에선 숨김 */
+    try{
+      var vc = document.getElementById('verchip');
+      var de = document.getElementById('deck-edit');
+      var deOn = false;
+      try{ deOn = !!de && !!de.getClientRects().length && getComputedStyle(de).display !== 'none'; }catch(e0){}
+      if(vc) vc.style.setProperty('display', deOn ? 'none' : '', 'important');
+    }catch(e){}
     /* 2) 전투 손패 카드 */
     var handCards = document.querySelectorAll('#hand-row .card');
     for(var j=0;j<handCards.length;j++){
@@ -191,7 +263,23 @@
     (document.body || document.head).appendChild(st);
   }
 
-  style();
+  /* ── v810: 칩행 레이아웃 — 기존 absolute 칩 규칙을 무력화하고 flex 행으로 통일 ── */
+  function styleChips(){
+    if(document.getElementById('ui-v810-chips')) return;
+    var st = document.createElement('style'); st.id = 'ui-v810-chips';
+    st.textContent =
+      'html body .ra-meta{display:flex;align-items:center;gap:2px;overflow:hidden;pointer-events:none;z-index:7}'
+      + 'html body #deck-edit .card .ra-meta.in-deck{position:absolute;left:2px;right:2px;bottom:26px;justify-content:space-between}'
+      + 'html body #screen-battle #hand-row .card .ra-meta.in-hand{position:absolute;left:22px;right:2px;top:2px;justify-content:flex-end;gap:1px}'
+      + 'html body .ra-meta .ra-el,html body .ra-meta .ra-gr{position:static !important;'
+      + 'left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;'
+      + 'flex:0 1 auto !important;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;'
+      + 'text-overflow:ellipsis;font-size:7px !important;line-height:1;padding:1px 3px}'
+      + 'html body #screen-battle #hand-row .card .ra-meta.in-hand .ra-el,'
+      + 'html body #screen-battle #hand-row .card .ra-meta.in-hand .ra-gr{font-size:6.5px !important;padding:1px 2px}';
+    (document.body || document.head).appendChild(st);
+  }
+  styleChips();
   run();
   try{ setTimeout(run, 300); }catch(e){}
   try{ setTimeout(run, 1200); }catch(e){}
@@ -202,6 +290,8 @@
       mo.observe(document.body, {childList:true, subtree:true});
     }
   }catch(e){}
+
+  try{ window.addEventListener('resize', function(){ try{ run(); }catch(e){} }); }catch(e){}
 
   window.__raCardInfoDiag = function(){
     var out=[];

@@ -77,6 +77,13 @@
     if(!src) return 'physical';
     try{ if(src.elem) { var n1=norm(src.elem); if(n1) return n1; } }catch(e){}
     try{ if(src.c && src.c.elem){ var n2=norm(src.c.elem); if(n2) return n2; } }catch(e){}
+    /* v810: 카드 원소 정정표(g45)를 EXTRA/ELEM_OF 보다 먼저 본다 — 표기와 피해 배율의 단일 소스 */
+    try{
+      var _fk = src.key || null;
+      if(_fk && window.__raElemFix && window.__raElemFix[_fk]){
+        var nf = norm(window.__raElemFix[_fk]); if(nf) return nf;
+      }
+    }catch(e){}
     var k = null;
     try{ k = src.key || null; }catch(e){}
     if(k){
