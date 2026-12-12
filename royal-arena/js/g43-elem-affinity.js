@@ -54,6 +54,9 @@
     return null;
   }
 
+  /* S 는 전역 렉시컬 바인딩(let/const)일 수 있어 window.S 로만 판정하면 항상 실패한다(g27 과 동일 패턴) */
+  function ST(){ try{ return (typeof S!=='undefined'&&S)||window.S||null; }catch(e){ return window.S||null; } }
+
   function bossElem(){
     try{
       if(window.__bossElemInfo){
@@ -151,7 +154,7 @@
   var announced=0;
   function announce(){
     try{
-      var S=(typeof window.S!=='undefined'&&window.S)||null;
+      var S=ST();
       if(!S || !S.boss || S.boss.dead){ hideChip(); return; }
       var be=bossElem(); if(!be) return;
       chip(be);
@@ -167,7 +170,7 @@
 
   window.__raAffDiag = function(){
     var be=bossElem();
-    var S=(typeof window.S!=='undefined'&&window.S)||null;
+    var S=ST();
     return { wrapped: !!(window.dealDamage && window.dealDamage.__aff),
       bossElem: be, bossElemKo: be?(ELEM_KO[be]||''):null, weakIco: be?(WEAK_ICO[be]||''):null,
       bossAlive: !!(S && S.boss && !S.boss.dead),
