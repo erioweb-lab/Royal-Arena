@@ -222,21 +222,89 @@
     /* 입력 행·하단 */
     Array.prototype.forEach.call(p.querySelectorAll('.pa-row2'), function(r2){
       imp(r2, {'display':'grid','grid-template-columns':'1fr auto','gap':'6px','width':'100%','flex':'0 0 auto'});
-      imp(r2.querySelector('input'), {'width':'100%','min-width':'0','box-sizing':'border-box','height':'32px','padding':'0 9px',
+      imp(r2.querySelector('input'), {'width':'100%','min-width':'0','box-sizing':'border-box','height':'34px','padding':'0 9px',
         'border':'1px solid #3d4c73','border-radius':'9px','background-color':'#0B0E1B','color':INK,'font-family':F_BODY,'font-size':'12px'});
-      imp(r2.querySelector('button'), {'height':'32px','min-height':'32px','padding':'0 10px','border':'1px solid #c89b3c','border-radius':'9px',
+      imp(r2.querySelector('button'), {'height':'34px','min-height':'34px','padding':'0 10px','border':'1px solid #c89b3c','border-radius':'9px',
         'font-family':F_BODY,'font-size':'11.5px','color':'#ffe9b8','background-image':'linear-gradient(180deg,#2f3a58,#1b2338)'});
     });
     var foot=p.querySelector('.pa-foot');
     imp(foot, {'display':'grid','grid-template-columns':'repeat(3,minmax(0,1fr))','gap':'6px','width':'100%','flex':'0 0 auto'});
     Array.prototype.forEach.call(foot?foot.querySelectorAll('button'):[], function(b){
-      imp(b, {'width':'100%','box-sizing':'border-box','height':'32px','min-height':'32px','padding':'0 4px','border':'1px solid #c89b3c',
-        'border-radius':'9px','font-family':F_BODY,'font-size':'11px','line-height':'1.1','color':'#ffe9b8',
+      imp(b, {'width':'100%','box-sizing':'border-box','height':'34px','min-height':'34px','padding':'0 4px','border':'1.5px solid #c89b3c',
+        'border-radius':'10px','font-family':F_BODY,'font-size':'11.5px','line-height':'1.1','color':'#ffe9b8',
         'background-image':'linear-gradient(180deg,#2f3a58,#1b2338)','white-space':'nowrap','overflow':'hidden','text-overflow':'ellipsis'});
     });
-    imp(p.querySelector('#pa-close'), {'grid-column':'1 / -1','width':'100%','box-sizing':'border-box','height':'36px','min-height':'36px',
-      'border':'1px solid #c89b3c','border-radius':'11px','font-family':F_BODY,'font-size':'13px','color':'#ffe9b8',
+    imp(p.querySelector('#pa-close'), {'grid-column':'1 / -1','width':'100%','box-sizing':'border-box','height':'38px','min-height':'38px',
+      'border':'1.5px solid #c89b3c','border-radius':'12px','font-family':F_BODY,'font-size':'13.5px','color':'#ffe9b8',
       'background-image':'linear-gradient(180deg,#33405f,#1b2338)'});
+    try{ artButtons(p); }catch(e){}
+  }
+
+  /* ── 5c) 버튼 그래픽 아트 스킨(v797) ─────────────────────────────
+     게임의 다른 팝업과 같은 문법: 주요=금색 문양(ra_btn_gold), 보조=청동 문양(ra_btn_plaque),
+     소형/유틸=남색(ra_btn_navy), 파괴=남색+적색 틴트. 텍스처는 100% 100%로 늘려 크기 무관. */
+  var ART_GOLD='assets/ra_btn_gold.webp', ART_PLAQUE='assets/ra_btn_plaque.webp',
+      ART_NAVY='assets/ra_btn_navy.webp', ART_SMALL='assets/ra_btn_small.webp';
+  function skin(b, opt){
+    if(!b) return;
+    var o = opt||{};
+    var tint = o.tint || 'linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,0))';
+    imp(b, {
+      'background-color':'transparent',
+      'background-image': tint+', url("'+o.art+'")',
+      'background-size':'auto,auto 100%',        /* v797c: 자연 비율 유지(스트레치 제거) */
+      'background-position':'center,center',
+      'background-repeat':'no-repeat,repeat-x',  /* v797c: 가로는 문양 반복 — 9-slice에 준하는 처리 */
+      'border': o.border || '1.5px solid #c89b3c',
+      'border-radius': o.radius || '12px',
+      'color': o.color || '#ffe9b8',
+      'font-family': o.font || F_BODY,
+      'font-size': o.size || '12px',
+      'font-weight': o.weight || '700',
+      'line-height': '1.05',
+      'letter-spacing': o.ls || '.2px',
+      'text-shadow': o.shadow || '0 1px 2px rgba(0,0,0,.85)',
+      'box-shadow': o.box || 'inset 0 1px 0 rgba(255,236,170,.32),0 3px 0 rgba(0,0,0,.45),0 6px 12px rgba(0,0,0,.35)',
+      'overflow':'hidden'
+    });
+  }
+  function artButtons(p){
+    if(!p) return;
+    /* 주요 CTA — 금색 문양 + 검은 금속 글자 */
+    skin(p.querySelector('#pa-apply'), {art:ART_GOLD, color:'#2b1c05', font:F_TITLE, size:'17px', weight:'400', ls:'1px',
+      border:'1.5px solid #8a5d13', radius:'12px', shadow:'0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(90,55,0,.9)',
+      box:'inset 0 2px 0 rgba(255,246,200,.85),inset 0 -3px 6px rgba(80,48,0,.45),0 4px 0 #6b4a08,0 8px 16px rgba(0,0,0,.5)'});
+    /* 보조 대표 — 청동 문양 */
+    skin(p.querySelector('#pa-new'), {art:ART_PLAQUE, color:'#ffeec2', size:'12.5px',
+      box:'inset 0 2px 0 rgba(255,236,170,.45),inset 0 -2px 4px rgba(40,26,4,.5),0 4px 0 #1b2338,0 7px 14px rgba(0,0,0,.4)'});
+    /* 입력 행 확인 — 남색 문양 */
+    skin(p.querySelector('#pa-newok'), {art:ART_NAVY, size:'11.5px', radius:'10px', border:'1.5px solid #c89b3c'});
+    skin(p.querySelector('#pa-renameok'), {art:ART_NAVY, size:'11.5px', radius:'10px', border:'1.5px solid #c89b3c'});
+    /* 파괴 계열 — 남색 + 적색 틴트 */
+    var redTint='linear-gradient(180deg,rgba(140,26,34,.42),rgba(90,12,18,.55))';
+    skin(p.querySelector('#pa-reset'), {art:ART_NAVY, tint:redTint, color:'#ffc9c9', size:'11px', border:'1.5px solid #b3434f',
+      box:'inset 0 1px 0 rgba(255,180,180,.28),0 3px 0 #2a0d12,0 6px 12px rgba(0,0,0,.4)'});
+    skin(p.querySelector('#pa-del'), {art:ART_NAVY, tint:redTint, color:'#ffc9c9', size:'11px', border:'1.5px solid #b3434f',
+      box:'inset 0 1px 0 rgba(255,180,180,.28),0 3px 0 #2a0d12,0 6px 12px rgba(0,0,0,.4)'});
+    /* 복원·닫기 — 남색 문양 */
+    skin(p.querySelector('#pa-undo'), {art:ART_NAVY, size:'11px'});
+    skin(p.querySelector('#pa-close'), {art:ART_PLAQUE, size:'13.5px', radius:'12px', color:'#fff4d2'});
+    /* 목록 내 소형 삭제(X) — 소형 문양 + 적색 틴트 */
+    Array.prototype.forEach.call(p.querySelectorAll('.pa-del'), function(b){
+      skin(b, {art:ART_SMALL, tint:'linear-gradient(180deg,rgba(150,30,40,.5),rgba(80,10,16,.62))', color:'#ffd0d0',
+        size:'11px', radius:'8px', border:'1px solid #b3434f',
+        box:'inset 0 1px 0 rgba(255,190,190,.3),0 2px 0 #2a0d12', shadow:'0 1px 2px rgba(0,0,0,.9)'});
+    });
+    /* 활성/눌림 — 시트 규칙(의사클래스는 인라인 불가) */
+    if(!document.getElementById('ui-v797-pa')){
+      var st=document.createElement('style'); st.id='ui-v797-pa';
+      st.textContent = 'html body #overlay-profile .pa-panel button{transition:filter .1s,transform .06s,box-shadow .1s !important}'
+        + 'html body #overlay-profile .pa-panel button:hover{filter:brightness(1.13) saturate(1.04) !important}'
+        + 'html body #overlay-profile .pa-panel button:active{transform:translateY(2px) !important;filter:brightness(1.05) !important}'
+        + 'html body #overlay-profile .pa-panel #pa-apply[disabled]{filter:grayscale(.45) brightness(.72) !important;box-shadow:none !important}'
+        + 'html body #overlay-profile .pa-panel button:focus-visible{outline:2px solid #ffd76a !important;outline-offset:1px !important}';
+      (document.body||document.head).appendChild(st);
+    }
   }
 
   /* 현재 아레나 아트 — 프로필 배너를 게임 화면과 매칭시킨다 */
