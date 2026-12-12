@@ -86,7 +86,7 @@ for(var __ck in CARDS){ var __cc=CARDS[__ck], __cd=__DIFFG[__cc.grade];
 try{ var __col=JSON.parse(localStorage.getItem('ra_collection_v1')||'null'); if(!__col){ __col={owned:__STARTER.slice()}; localStorage.setItem('ra_collection_v1',JSON.stringify(__col)); } }catch(e){}
 try{ __raSanitizeDecks(); }catch(e){}   /* v564 */
 function __raSanitizeDecks(){ try{   /* v564: 구버전 저장 덱에서 미보유 카드 제거 */
-  ['ra_deck_slot1','ra_deck_slot2'].forEach(function(sk){ var d=JSON.parse(localStorage.getItem(sk)||'null'); if(!Array.isArray(d)) return;
+  ['ra_deck_slot1','ra_deck_slot2','ra_deck_slot3','ra_deck_slot4','ra_deck_slot5','ra_deck_slot6','ra_deck_slot7','ra_deck_slot8'].forEach(function(sk){ var d=JSON.parse(localStorage.getItem(sk)||'null'); if(!Array.isArray(d)) return;
     var f=d.filter(function(k){ return CARDS[k]&&__raOwned(k); });
     if(f.length!==d.length){ while(f.length<10&&f.length<DECK.length){ var cand=DECK.filter(function(k){return __raOwned(k)&&f.indexOf(k)<0;})[0]; if(!cand)break; f.push(cand); } localStorage.setItem(sk,JSON.stringify(f)); } });
 }catch(e){} }
@@ -508,7 +508,7 @@ function toast(txt,ms){
 
 /* ---------- 덱 사이클 ---------- */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
-const DECK_SLOTS=['ra_deck_slot1','ra_deck_slot2'];   /* v262: 슬롯 3 제거 — activeSlot()이 1·2만 사용하는 유령 슬롯 */
+const DECK_SLOTS=['ra_deck_slot1','ra_deck_slot2','ra_deck_slot3','ra_deck_slot4','ra_deck_slot5','ra_deck_slot6','ra_deck_slot7','ra_deck_slot8'];   /* v792: 슬롯 8개 */
 const DECK_DEFAULTS=[['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon'],
                      ['prince','wizard','sniper','valk','boar','bomber','babyd','cleric']];
 function loadDeckSlot(n){ try{ if(typeof localStorage==='undefined') return null;

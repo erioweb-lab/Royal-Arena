@@ -1,0 +1,110 @@
+# v792 회귀 방지: v784~v791에서 수복한 UI 기하 결함을 상시 검증한다.
+# ① 덱 카드 등급 배지가 이름/스탯행을 덮지 않는다 ② 전투 손패가 화면 안에 들어온다
+# ③ 날씨 사거리 보정이 전 유닛에 걸리고 날씨 변경 시 원복된다 ④ 카드 선택 상태 탭도 전체보기(배치 유지)
+# ⑤ 덱 슬롯 8개·타이틀 덱 선택 8개·도감 4열이 화면 안에 들어온다
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+BASE = os.environ.get('BASE', 'http://127.0.0.1:4183/index.html')
+VPS = [(360, 601), (393, 873)]
+ok = True
+
+
+def chk(cond, label):
+    global ok
+    print(('PASS ' if cond else 'FAIL ') + label + ' ' + str(cond))
+    if not cond:
+        ok = False
+
+
+DECK = """()=>{const R=e=>e.getBoundingClientRect();
+ const hit=(a,b)=>!(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5);
+ const cs=[...document.querySelectorAll('#deck-edit .card')];
+ let badges=0,coverNm=0,coverSt=0,outCard=0;
+ for(const c of cs){const b=c.querySelector('.grb'); if(!b)continue; badges++;
+  const cb=R(c),bb=R(b),nm=c.querySelector('.nm'),st=c.querySelector('.st');
+  if(bb.left<cb.left-.5||bb.right>cb.right+.5||bb.top<cb.top-.5||bb.bottom>cb.bottom+.5)outCard++;
+  if(nm&&hit(bb,R(nm)))coverNm++; if(st&&hit(bb,R(st)))coverSt++;}
+ const sb=[...document.querySelectorAll('#dk-slots button')];
+ let slotOver=0; const vw=innerWidth;
+ sb.forEach(b=>{const r=R(b); if(r.left<0||r.right>vw)slotOver++;});
+ return {n:cs.length,badges,coverNm,coverSt,outCard,slots:sb.length,slotOver};}"""
+
+HAND = """()=>{const R=e=>e.getBoundingClientRect();const vw=innerWidth;
+ const cards=document.getElementById('cards');const hand=[...cards.querySelectorAll('.card')];
+ const ns=document.getElementById('next-slot');const nsR=R(ns);
+ let ov=0;for(let i=0;i<hand.length-1;i++){const a=R(hand[i]),b=R(hand[i+1]);if(a.x+a.w>b.x+.5)ov++;}
+ const off=[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return false;const r=e.getBoundingClientRect();return r.width>8&&(r.right>vw+1||r.left<-1)&&r.bottom>0;}).length;
+ const first=hand[0]?R(hand[0]):null;
+ return {n:hand.length,ov,off,nextGap:first?Math.max(0,(nsR.x+nsR.width)-first.x):0};}"""
+
+RANGE = """async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));
+ const snap=()=>units.filter(u=>u&&u.team==='blue'&&!u.isTower).map(u=>+(u.c.range||0).toFixed(2));
+ if(window.__raWeatherSet)window.__raWeatherSet('clear',false);await w(400);
+ for(let i=0;i<3;i++){try{window.spawnCard('knight','blue',6+i*0.4,24);}catch(e){}}
+ await w(500);const a=snap();
+ window.__raWeatherSet('fog',false);await w(500);const b=snap();
+ window.__raWeatherSet('clear',false);await w(500);const c=snap();
+ return {clear:a,fog:b,back:c};}"""
+
+TAP = """async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const RC=window.RACamera;
+ const cv=document.getElementById('arena');const cnt=()=>units.filter(u=>u&&u.team==='blue'&&!u.isTower).length;
+ const tap=async(fx,fy)=>{const r=cv.getBoundingClientRect();const cx=r.left+r.width*fx,cy=r.top+r.height*fy;
+  cv.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,clientX:cx,clientY:cy,bubbles:true,button:0,isPrimary:true}));await w(60);
+  cv.dispatchEvent(new PointerEvent('pointerup',{pointerId:1,clientX:cx,clientY:cy,bubbles:true,button:0,isPrimary:true}));await w(480);};
+ RC.setMode('auto');await w(200);P.sel=0;syncHand();await w(200);
+ try{P.elixir=10;}catch(e){} const c0=cnt();await tap(0.5,0.72);
+ return {mode:RC.snapshot().mode,before:c0,after:cnt()};}"""
+
+PICK = """()=>{const bs=[...document.querySelectorAll('#deck-pick .dkpick')];const vw=innerWidth;
+ const off=bs.filter(b=>{const r=b.getBoundingClientRect();return r.left<0||r.right>vw;}).length;
+ const g=document.querySelector('.t-codex');
+ return {n:bs.length,off,cols:g?(function(m){return m?parseInt(m[1],10):0;})(/repeat\((\d+)/.exec(getComputedStyle(g).gridTemplateColumns)):0,cards:g?g.querySelectorAll('.cx').length:0};}"""
+
+
+async def main():
+    async with async_playwright() as pw:
+        b = await pw.chromium.launch(args=['--no-sandbox'])
+        for w, h in VPS:
+            c = await b.new_context(viewport={'width': w, 'height': h}, service_workers='block',
+                                    has_touch=True, is_mobile=True)
+            pg = await c.new_page()
+            errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+
+            await pg.goto(BASE + '?qa=deck&hold=1', wait_until='load')
+            await pg.wait_for_timeout(3400)
+            await pg.evaluate("()=>{const b=document.getElementById('btn-deck');if(b)b.click();}")
+            await pg.wait_for_timeout(2500)
+            d = await pg.evaluate(DECK)
+            chk(d['n'] == 43 and d['badges'] == 43, f'{w}x{h} 덱 카드·배지 43')
+            chk(d['coverNm'] == 0 and d['coverSt'] == 0 and d['outCard'] == 0, f'{w}x{h} 배지 겹침·넘침 0')
+            chk(d['slots'] == 8 and d['slotOver'] == 0, f'{w}x{h} 덱 슬롯 8개·화면 내')
+
+            await pg.goto(BASE, wait_until='load')
+            await pg.wait_for_timeout(3200)
+            await pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].find(x=>/도감/.test(x.textContent||''));if(b)b.click();}")
+            await pg.wait_for_timeout(1400)
+            pk = await pg.evaluate(PICK)
+            chk(pk['n'] == 8 and pk['off'] == 0, f'{w}x{h} 타이틀 덱 선택 8개·화면 내')
+            chk(pk['cols'] == 4 and pk['cards'] == 43, f'{w}x{h} 도감 4열·43장')
+
+            await pg.evaluate("()=>{document.getElementById('btn-start').click();}")
+            await pg.wait_for_timeout(4300)
+            hd = await pg.evaluate(HAND)
+            chk(hd['off'] == 0 and hd['ov'] == 0 and hd['nextGap'] <= 1, f'{w}x{h} 손패 5장 화면 내·겹침 0')
+
+            rg = await pg.evaluate(RANGE)
+            chk(len(rg['clear']) == 3 and all(abs(x - 0.9) < 0.01 for x in rg['clear']), f'{w}x{h} 맑음 사거리 0.9 x3')
+            chk(all(abs(x - 0.4) < 0.01 for x in rg['fog']), f'{w}x{h} 안개 사거리 0.4 전 유닛')
+            chk(all(abs(x - 0.9) < 0.01 for x in rg['back']), f'{w}x{h} 맑음 복귀 원복')
+
+            tp = await pg.evaluate(TAP)
+            chk(tp['mode'] == 'overview' and tp['after'] > tp['before'], f'{w}x{h} 선택 탭 → 전체보기 + 배치')
+            chk(len(errs) == 0, f'{w}x{h} 콘솔 에러 0 {errs[:2]}')
+            await c.close()
+        await b.close()
+    print('UI_GEOMETRY:' + ('OK' if ok else 'FAIL'))
+    sys.exit(0 if ok else 1)
+
+
+asyncio.run(main())

@@ -12,7 +12,7 @@
   if(window.__RA_DECK_OWNER) return;
   window.__RA_DECK_OWNER = 1;
 
-  var SLOTS = ['ra_deck_slot1','ra_deck_slot2'];
+  var SLOTS = ['ra_deck_slot1','ra_deck_slot2','ra_deck_slot3','ra_deck_slot4','ra_deck_slot5','ra_deck_slot6','ra_deck_slot7','ra_deck_slot8'];   /* v792: 슬롯 2→8 */
   var DEFAULTS = [
     ['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon'],
     ['prince','wizard','sniper','valk','boar','bomber','babyd','cleric']
@@ -86,7 +86,7 @@
   window.__raDeckSave = save;
   window.__raDeckPad = pad10;
   window.__raDeckState = function(){
-    return { slot: slotIdx(), stored: [load(0), load(1)], active: window.getActiveDeck() };
+    return { slot: slotIdx(), stored: SLOTS.map(function(_,i){ return load(i); }), active: window.getActiveDeck() };
   };
 
   /* ---- 편집기 (단일 구현 · 타이머 없음 · 렌더는 사용자 조작 시에만) ---- */
@@ -95,9 +95,9 @@
    + '#deck-edit *{box-sizing:border-box}'
    + '#dk-head{font-size:20px;color:#f7c531;line-height:1.25;margin-top:1px;white-space:nowrap}'
    + '#dk-fold{margin:3px 0 0;background:rgba(20,32,56,.9);border:1px solid #4a6fa5;color:#c3d2f2;border-radius:10px;padding:3px 13px;font-family:Jua,sans-serif;font-size:12px}'
-   + '#dk-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px;margin-top:5px}'
-   + '#dk-slots button{height:40px;padding:2px 6px;border-radius:12px;border:2px solid #3d4c73;background:#101a30;color:#dfe8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Jua,sans-serif;line-height:1.1}'
-   + '#dk-slots button .e{font-size:16px}#dk-slots button .n{font-size:11px;color:#cfd8ea}'
+   + '#dk-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:360px;margin-top:5px}'
+   + '#dk-slots button{height:34px;padding:2px 6px;border-radius:12px;border:2px solid #3d4c73;background:#101a30;color:#dfe8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Jua,sans-serif;line-height:1.1}'
+   + '#dk-slots button .e{font-size:13px;font-weight:800;color:#ffd75e;line-height:1}#dk-slots button .n{font-size:9.5px;color:#cfd8ea;line-height:1.05}'
    + '#dk-slots button.on{border-color:#f7c531;box-shadow:0 0 10px rgba(247,197,49,.5)}'
    + '#dk-stat{font-size:12px;color:#c3d2f2;margin-top:4px;text-align:center;line-height:1.4}'
    + '#dk-diag-wrap{width:100%;max-width:430px;margin-top:4px}'
@@ -259,8 +259,8 @@
         + '<div id="dk-head">🃏 덱 편성</div>'
         + '<button id="dk-fold" type="button">'+(foldOpen?'📊 덱 진단·시너지 접기 ▴':'📊 덱 진단·시너지 보기 ▾')+'</button>'
         + '<div id="dk-slots">'
-          + [0,1].map(function(i){
-              return '<button data-slot="'+i+'" class="'+(i===slot?'on':'')+'"><span class="e">'+(i===0?'🅰':'🅱')+'</span><span class="n">덱 슬롯 '+(i+1)+'</span></button>';
+          + SLOTS.map(function(_,i){
+              return '<button data-slot="'+i+'" class="'+(i===slot?'on':'')+'"><span class="e">'+(i+1)+'</span><span class="n">덱 '+(i+1)+'</span></button>';
             }).join('')
         + '</div>'
         + '<div id="dk-stat">평균 엘릭서 '+(Math.round(cost/n*10)/10)+' · 평균 DPS '+Math.round(dps/n)+' · 슬롯 '+(slot+1)+' 편집 중</div>'
@@ -387,8 +387,9 @@
     }catch(e){ return false; }
   }
   function slotUsable(n){
-    if(slotSaved(0) || slotSaved(1)) return !!slotSaved(n);   /* 하나라도 구성됐으면 미구성 슬롯은 비활성 */
-    return true;                                             /* 첫 실행 — 둘 다 기본 덱으로 플레이 가능 */
+    var any=false; for(var i=0;i<SLOTS.length;i++){ if(slotSaved(i)){ any=true; break; } }
+    if(any) return !!slotSaved(n);   /* 하나라도 구성됐으면 미구성 슬롯은 비활성 */
+    return true;                     /* 첫 실행 — 기본 덱으로 플레이 가능 */
   }
   window.__raDeckSlotSaved = slotSaved;
   window.__raDeckSlotUsable = slotUsable;
@@ -397,7 +398,7 @@
     try{
       var s = slotIdx();
       if(slotUsable(s)) return;
-      var alt = slotUsable(0) ? 0 : (slotUsable(1) ? 1 : s);
+      var alt = s; for(var i=0;i<SLOTS.length;i++){ if(slotUsable(i)){ alt=i; break; } }
       if(alt !== s) localStorage.setItem('ra_deck_active', String(alt));
     }catch(e){}
   }
