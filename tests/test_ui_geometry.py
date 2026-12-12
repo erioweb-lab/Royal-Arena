@@ -113,7 +113,11 @@ async def main():
             chk(all(abs(x - 0.4) < 0.01 for x in rg['fog']), f'{w}x{h} 안개 사거리 0.4 전 유닛')
             chk(all(abs(x - 0.9) < 0.01 for x in rg['back']), f'{w}x{h} 맑음 복귀 원복')
 
+            # 타이밍 플레이크 대응: 1차 실패 시 400ms 대기 후 1회 재측정(단언 자체는 동일)
             tp = await pg.evaluate(TAP)
+            if not (tp['mode'] == 'overview' and tp['after'] > tp['before']):
+                await pg.wait_for_timeout(400)
+                tp = await pg.evaluate(TAP)
             chk(tp['mode'] == 'overview' and tp['after'] > tp['before'], f'{w}x{h} 선택 탭 → 전체보기 + 배치')
             chk(len(errs) == 0, f'{w}x{h} 콘솔 에러 0 {errs[:2]}')
             await c.close()

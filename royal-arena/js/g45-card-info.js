@@ -96,9 +96,9 @@
   /* 손패 카드 폭(61px)이 좁아 '⚔73 ❤1240' 같은 값이 넘칠 수 있다 → 넘칠 때만 글자를 단계 축소 */
   function fitStat(el){
     if(!el) return;
-    var size = 7.5, guard = 0;
+    var size = 9, guard = 0;
     el.style.setProperty('font-size', size+'px','important');
-    while(el.scrollWidth > el.clientWidth + 1 && size > 5.6 && guard++ < 12){
+    while(el.scrollWidth > el.clientWidth + 1 && size > 6.4 && guard++ < 14){
       size -= 0.25; el.style.setProperty('font-size', size.toFixed(2)+'px','important');
     }
   }
@@ -168,14 +168,27 @@
       /* 덱 편성: 카드 80px(아트/이름 11px/스탯 12px) → 아트 하단 우측에 원소, 좌측에 등급 */
       + '#deck-edit .card .ra-el.in-deck{right:2px;bottom:25px;font-size:7px;padding:1px 3px}'
       + '#deck-edit .card .ra-gr{left:2px;bottom:25px;font-size:7px;padding:1px 3px}'
-      /* 전투 손패: 상단 좌측(코스트 옆)에 스탯, 우측에 원소/등급 */
-      + '#hand-row .card .ra-st2{position:absolute;z-index:6;pointer-events:none;left:17px;top:2px;right:2px;'
-      + 'font-family:Jua,"Noto Sans KR",sans-serif;font-size:7.5px;line-height:1.15;color:#ffd9a0;'
-      + 'text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
-      + 'text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)}'
-      + '#hand-row .card .ra-el.in-hand{right:2px;top:14px;font-size:7px;padding:1px 3px}'
-      + '#hand-row .card .ra-gr{right:2px;top:26px;font-size:6.5px;padding:1px 3px}';
-    document.head.appendChild(st);
+      /* 전투 손패: 덱 편성 카드와 동일한 3행 구조(아트 / 이름 / 스탯)로 통일 — 시인성 동일화 */
+      + 'html body #screen-battle #hand-row .card{height:92px !important;min-height:92px !important;max-height:92px !important;'
+      + 'flex:0 0 61px !important;display:grid !important;grid-template-rows:minmax(0,1fr) 13px 17px !important;row-gap:0 !important;'
+      + 'align-items:stretch !important;justify-items:stretch !important;overflow:hidden !important;padding:0 !important}'
+      + 'html body #screen-battle #hand-row .card .emoji{grid-row:1 !important;min-height:0 !important;max-height:none !important;'
+      + 'overflow:hidden !important;position:relative !important;display:block !important}'
+      + 'html body #screen-battle #hand-row .card .emoji img{width:100% !important;height:100% !important;object-fit:cover !important;display:block !important}'
+      + 'html body #screen-battle #hand-row .card .nm{grid-row:2 !important;font-size:9.5px !important;height:13px !important;line-height:13px !important;'
+      + 'text-align:center !important;margin:0 !important;padding:0 1px !important;z-index:5 !important;'
+      + 'background:linear-gradient(180deg,rgba(11,19,34,0),rgba(11,19,34,.94) 22%) !important}'
+      + 'html body #screen-battle #hand-row .card .ra-st2{grid-row:3 !important;position:static !important;'
+      + 'font-family:Jua,"Noto Sans KR",sans-serif;font-weight:700;font-size:9px;line-height:17px;'
+      + 'height:17px;color:#9ff0b6;text-align:center;white-space:nowrap;overflow:hidden;'
+      + 'background:#0b1322;z-index:5;display:flex;align-items:center;justify-content:center;letter-spacing:-.3px}'
+      + 'html body #screen-battle #hand-row .card .ra-el.in-hand{right:2px;top:2px;font-size:7px;padding:1px 3px}'
+      + 'html body #screen-battle #hand-row .card .ra-gr{left:2px;top:23px;font-size:6.5px;padding:1px 3px}'
+      + '@media (max-height:660px){html body #screen-battle #hand-row .card{height:84px !important;min-height:84px !important;max-height:84px !important}'
+      + 'html body #screen-battle #hand-row .card .ra-st2{height:16px;line-height:16px}}';
+    /* index.html 의 손패 규칙은 <body> 내부 <style>(ui-v788) 이라 head 주입분보다 문서 순서가 뒤다.
+       → body 끝에 붙이고, 선택자에 #screen-battle 을 더해 특이도로도 앞선다. */
+    (document.body || document.head).appendChild(st);
   }
 
   style();

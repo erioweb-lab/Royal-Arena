@@ -110,7 +110,12 @@
         if(e && !e.isTower && e.team==='red' && (e.key==='boss' || e.isBoss) && typeof dmg==='number' && dmg>0){
           var be = bossElem();
           if(be){
-            var ae = elemOf(source), mul = mulOf(ae, be);
+            /* 주문 피해는 source 없이 들어온다 → 시전 중인 주문 키(g46 브리지)로 원소 판정 */
+            var src = source;
+            /* __raSpellKey 는 '카드 키'가 아니라 '원소명'(thunder 등)이다 → elem 으로 넘겨야 elemOf 가 정규화한다.
+               key 로 넘기면 ELEM_OF['thunder'] 조회 실패로 물리(1.0)가 되어 표기와 배율이 어긋난다. */
+            if(!src && fromSpell && window.__raSpellKey) src = { elem: window.__raSpellKey, key: window.__raSpellKey };
+            var ae = elemOf(src), mul = mulOf(ae, be);
             if(mul!==1){ dmg = Math.max(1, Math.round(dmg*mul)); }
             /* 약점 명중 연출(1.1s 쿨) */
             if(mul>=1.45 && WEAK_CD<=0 && fromTeam==='blue'){
