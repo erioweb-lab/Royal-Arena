@@ -1,0 +1,179 @@
+/* =====================================================================
+   v806: 원소 상성(Damage Affinity) — 기획서 P2 구현
+   ─ 기획: docs/boss-concept-plan-v805.md §5
+   ─ 규칙: 약점 1.5배 / 저항 0.6배 / 중립 1.0 (3단만 사용)
+   ─ 대상: 보스(보스 유닛)만. 일반 적·타워·아군에는 영향 없음.
+   ─ 원소 판정: 투사체 elem → 유닛 ELEM_OF[키] → 주문 보정표 → 물리
+   ─ 적용: 전역 dealDamage 를 래핑해 배율만 곱한 뒤 원본 호출.
+     (원본이 다른 배율·치명타·콤보를 그대로 처리하므로 중복 계산 없음)
+   ─ 표시: 전투 시작 시 약점 배너 + 화면 좌상단 약점 칩(상시)
+   ===================================================================== */
+(function(){
+  'use strict';
+  if(window.__RA_ELEM_AFF) return; window.__RA_ELEM_AFF = 1;
+
+  /* 공격 원소 × 보스 원소 */
+  var M = {
+    ice     :{fire:1.5, ice:0.6, thunder:1.0, earth:1.0, poison:1.0, holy:1.2, shadow:1.0, time:1.0},
+    fire    :{fire:0.6, ice:1.5, thunder:1.0, earth:1.0, poison:1.2, holy:1.0, shadow:1.2, time:1.0},
+    thunder :{fire:1.0, ice:1.0, thunder:0.6, earth:1.5, poison:1.0, holy:1.0, shadow:1.0, time:1.2},
+    earth   :{fire:1.0, ice:1.0, thunder:1.0, earth:0.6, poison:1.2, holy:1.0, shadow:1.5, time:1.0},
+    poison  :{fire:1.0, ice:1.0, thunder:1.0, earth:1.2, poison:0.6, holy:1.5, shadow:1.0, time:1.0},
+    holy    :{fire:1.0, ice:1.0, thunder:1.0, earth:1.0, poison:1.2, holy:0.6, shadow:1.2, time:1.5},
+    physical:{fire:1.0, ice:1.0, thunder:1.0, earth:1.0, poison:1.0, holy:1.2, shadow:1.0, time:1.0}
+  };
+
+  /* g27 보스 상태 id → 원소 */
+  var BY_STATUS = {holy:'holy', freeze:'ice', burn:'fire', sand:'earth', poison:'poison',
+                   shock:'thunder', curse:'shadow', mark:'shadow', warp:'time', judge:'holy'};
+  /* 맵 테마 → 원소(상태정보가 없을 때 폴백) */
+  var BY_THEME = {royal:'holy', frost:'ice', lava:'fire', waste:'earth', abyss:'poison',
+                  sky:'thunder', tomb:'shadow', dusk:'time', divine:'holy'};
+
+  var ELEM_KO = {fire:'화염', ice:'냉기', thunder:'번개', earth:'대지', poison:'맹독',
+                 holy:'신성', shadow:'망령', time:'시간', physical:'물리'};
+  var WEAK_ICO = {fire:'\u2744', ice:'\uD83D\uDD25', thunder:'\u26F0', earth:'\u26A1',
+                  poison:'\u2728', holy:'\u2620', shadow:'\u26F0', time:'\u2728'};
+  /* 주문/유닛 보정 — ELEM_OF 에 없는 키만 */
+  var EXTRA = {fireball:'fire', meteor:'fire', plasma:'thunder', zap:'thunder', venom:'poison',
+               flamer:'fire', golem:'ice', xbow:'thunder', lordknight:'thunder', greed:'poison',
+               scarecrow:'poison', skarmory:'poison', skarmy:'poison'};
+
+  function norm(e){
+    if(!e) return null;
+    var s=String(e).toLowerCase();
+    if(s==='ice'||s==='frost'||s==='freeze'||s==='cold') return 'ice';
+    if(s==='fire'||s==='burn'||s==='lava'||s==='flame') return 'fire';
+    if(s==='thunder'||s==='bolt'||s==='shock'||s==='zap'||s==='lightning') return 'thunder';
+    if(s==='earth'||s==='sand'||s==='ground'||s==='rock') return 'earth';
+    if(s==='poison'||s==='rot'||s==='venom'||s==='toxic') return 'poison';
+    if(s==='holy'||s==='judge'||s==='light'||s==='divine') return 'holy';
+    if(s==='shadow'||s==='curse'||s==='mark'||s==='undead'||s==='tomb') return 'shadow';
+    if(s==='time'||s==='warp') return 'time';
+    if(s==='physical'||s==='none') return 'physical';
+    return null;
+  }
+
+  function bossElem(){
+    try{
+      if(window.__bossElemInfo){
+        var i=window.__bossElemInfo();
+        if(i && BY_STATUS[i.id]) return BY_STATUS[i.id];
+      }
+    }catch(e){}
+    try{
+      if(window.__mapTheme && window.__mapTheme.key){
+        var k=window.__mapTheme.key();
+        if(BY_THEME[k]) return BY_THEME[k];
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function elemOf(src){
+    if(!src) return 'physical';
+    try{ if(src.elem) { var n1=norm(src.elem); if(n1) return n1; } }catch(e){}
+    try{ if(src.c && src.c.elem){ var n2=norm(src.c.elem); if(n2) return n2; } }catch(e){}
+    var k = null;
+    try{ k = src.key || null; }catch(e){}
+    if(k){
+      if(EXTRA[k]) return EXTRA[k];
+      try{ if(typeof ELEM_OF!=='undefined' && ELEM_OF && ELEM_OF[k]){ var n3=norm(ELEM_OF[k]); if(n3) return n3; } }catch(e){}
+    }
+    return 'physical';
+  }
+
+  function mulOf(atk, boss){
+    try{
+      var a = (M[atk] ? atk : 'physical'), b = boss;
+      if(!b) return 1;
+      var row = M[a] || M.physical;
+      return (typeof row[b]==='number') ? row[b] : 1;
+    }catch(e){ return 1; }
+  }
+  /* 공개 API — 테스트/게임 공용 */
+  window.__raAffMul = mulOf;
+  window.__raAffTable = M;
+  window.__raAffBossElem = bossElem;
+  window.__raAffElemOf = elemOf;
+
+  /* ── dealDamage 래핑 ── */
+  var WEAK_CD = 0;
+  function wrap(){
+    if(!window.dealDamage || window.dealDamage.__aff) return !!window.dealDamage;
+    var orig = window.dealDamage;
+    var w = function(e, dmg, fromTeam, fromSpell, source){
+      try{
+        if(e && !e.isTower && e.team==='red' && (e.key==='boss' || e.isBoss) && typeof dmg==='number' && dmg>0){
+          var be = bossElem();
+          if(be){
+            var ae = elemOf(source), mul = mulOf(ae, be);
+            if(mul!==1){ dmg = Math.max(1, Math.round(dmg*mul)); }
+            /* 약점 명중 연출(1.1s 쿨) */
+            if(mul>=1.45 && WEAK_CD<=0 && fromTeam==='blue'){
+              WEAK_CD=1.1;
+              try{
+                floats.push({dx:(Math.random()*12-6),dy:0,x:e.x,y:e.y-(e.r||0.6)-1.9,
+                  txt:(WEAK_ICO[be]||'')+' 약점! ×1.5',t:0.85,col:'#8fe8ff',big:true});
+              }catch(x){}
+            }
+          }
+        }
+      }catch(x){}
+      return orig.call(this, e, dmg, fromTeam, fromSpell, source);
+    };
+    w.__aff = 1;
+    window.dealDamage = w;
+    try{ dealDamage = w; }catch(e){}   /* 전역 바인딩 동기화 */
+    return true;
+  }
+  if(!wrap()){ var t0=setInterval(function(){ if(wrap()) clearInterval(t0); },120); setTimeout(function(){ try{ clearInterval(t0); }catch(e){} }, 6000); }
+
+  /* ── 약점 칩 + 배너 ── */
+  function chip(be){
+    if(!be) return;
+    var el=document.getElementById('ra-aff-chip');
+    if(!el){
+      el=document.createElement('div'); el.id='ra-aff-chip';
+      el.style.cssText='position:fixed;left:8px;top:64px;z-index:1201;pointer-events:none;'
+        +'display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:9px;'
+        +'font-family:Jua,"Noto Sans KR",sans-serif;font-size:11px;line-height:1.2;'
+        +'color:#bfefff;background:linear-gradient(180deg,rgba(10,28,48,.82),rgba(6,16,30,.9));'
+        +'border:1px solid rgba(120,214,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);';
+      document.body.appendChild(el);
+    }
+    var w = be ? (WEAK_ICO[be]||'\u2728') : '';
+    el.textContent = '약점 ' + w + ' ' + (ELEM_KO[be]||'');
+    el.style.display='flex';
+  }
+  function hideChip(){ var el=document.getElementById('ra-aff-chip'); if(el) el.style.display='none'; }
+
+  var announced=0;
+  function announce(){
+    try{
+      var S=(typeof window.S!=='undefined'&&window.S)||null;
+      if(!S || !S.boss || S.boss.dead){ hideChip(); return; }
+      var be=bossElem(); if(!be) return;
+      chip(be);
+      if(!announced){
+        announced=1;
+        if(typeof banner==='function'){
+          banner((WEAK_ICO[be]||'')+' 약점 '+(ELEM_KO[be]||'')+' — 이 속성 공격이 1.5배', 1800);
+        }
+      }
+    }catch(e){}
+  }
+  setInterval(function(){ try{ if(WEAK_CD>0) WEAK_CD-=0.5; announce(); }catch(e){} }, 500);
+
+  window.__raAffDiag = function(){
+    var be=bossElem();
+    var S=(typeof window.S!=='undefined'&&window.S)||null;
+    return { wrapped: !!(window.dealDamage && window.dealDamage.__aff),
+      bossElem: be, bossElemKo: be?(ELEM_KO[be]||''):null, weakIco: be?(WEAK_ICO[be]||''):null,
+      bossAlive: !!(S && S.boss && !S.boss.dead),
+      chipShown: !!(document.getElementById('ra-aff-chip') && document.getElementById('ra-aff-chip').style.display!=='none'),
+      chipRect: (function(){ var c=document.getElementById('ra-aff-chip'); if(!c) return null;
+        var r=c.getBoundingClientRect(); return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}; })(),
+      table: M };
+  };
+})();
