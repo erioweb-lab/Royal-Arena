@@ -356,7 +356,7 @@
     if(!cancelled&&p.moved&&state.mode==='overview') state.autoResume=2;
     if(!state.points.size||cancelled) state.dragFromAuto=false;
     /* v596: 수동 모드 줼 상태 탭 → 1.0배+자동 관전 복귀(사용자 제보 — v595는 auto 추적 중만 커버). 카드 선택 탭 배치는 제외 */
-    if(!cancelled&&!p.moved&&state.points.size===1&&!(typeof P!=='undefined'&&P&&P.sel!=null)){
+    if(!cancelled&&!p.moved&&state.points.size===1){   /* v790: 카드 선택 상태에서도 탭 = 전체 보기 (사용자 지시). 배치는 상위(document) 핸들러가 좌표로 처리하므로 영향 없음 — 실측으로 확인 */
       /* v764: 진영 무관 — 화면 터치 시 전체보기 → 2초 뒤 자동관전 (drag/pinch 는 수동 유지) */
       if(state.mode!=='overview'){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 전체 보기 — 2초 뒤 자동 관전',1400); }catch(__e){} }
       else { state.autoResume=2; }   /* 전체 보기 중 재터치 → 타이머 연장 */
