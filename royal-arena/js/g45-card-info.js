@@ -206,16 +206,20 @@
       var k = keyFromCard(cd, 'deck');
       if(k) decorate(cd, k, 'deck');
     }
-    /* 3-b) 덱 편성 스크롤 영역이 하단 버튼 바에 가려 카드가 잘려 보인다 → 아래 여백 확보 */
+    /* 3-b) 덱 편성 카드 목록 끝에 스페이서 — 하단 '저장/랜덤/닫기' 바에 마지막 줄이 가리지 않게 */
     try{
       var deo = document.getElementById('deck-edit');
       if(deo && deo.getClientRects().length){
-        var kids = deo.querySelectorAll('div'), sc = null;
-        for(var i3=0;i3<kids.length;i3++){
-          var k3 = kids[i3];
-          if(k3.scrollHeight > k3.clientHeight + 8 && k3.clientHeight > 120) sc = k3;
+        var dcs = deo.querySelectorAll('.card');
+        if(dcs.length){
+          var box = dcs[0].parentNode;
+          if(box && box.getBoundingClientRect().height > 120 && !document.getElementById('ra-deck-tail')){
+            var tail = document.createElement('div');
+            tail.id = 'ra-deck-tail';
+            tail.style.cssText = 'grid-column:1/-1;height:78px;width:100%;pointer-events:none';
+            box.appendChild(tail);
+          }
         }
-        if(sc) sc.style.setProperty('padding-bottom','64px','important');
       }
     }catch(e){}
     /* 3) 덱 화면에서 버전칩이 하단 버튼과 겹친다 → 그 화면에선 숨김 */
@@ -245,10 +249,11 @@
     st.textContent =
       '.ra-el{position:absolute;z-index:6;pointer-events:none;font-family:Jua,"Noto Sans KR",sans-serif;'
       + 'font-weight:700;line-height:1;border-radius:5px;letter-spacing:-.2px;'
-      + 'background:rgba(6,10,20,.88);border:1px solid currentColor;text-shadow:0 1px 2px rgba(0,0,0,.9)}'
+      + 'background:#070c16;border:1px solid currentColor;'
+      + 'box-shadow:0 1px 3px rgba(0,0,0,.85),inset 0 0 0 1px rgba(0,0,0,.5);text-shadow:0 1px 2px #000}'
       + '.ra-gr{position:absolute;z-index:6;pointer-events:none;font-family:Jua,sans-serif;font-weight:700;'
-      + 'line-height:1;border-radius:5px;background:rgba(6,10,20,.88);border:1px solid currentColor;'
-      + 'text-shadow:0 1px 2px rgba(0,0,0,.9)}'
+      + 'line-height:1;border-radius:5px;background:#070c16;border:1px solid currentColor;'
+      + 'box-shadow:0 1px 3px rgba(0,0,0,.85);text-shadow:0 1px 2px #000}'
       /* 덱 편성: 카드 80px(아트/이름 11px/스탯 12px) → 아트 하단 우측에 원소, 좌측에 등급 */
       + '#deck-edit .card .ra-el.in-deck{right:2px;bottom:25px;font-size:7px;padding:1px 3px}'
       + '#deck-edit .card .ra-gr{left:2px;bottom:25px;font-size:7px;padding:1px 3px}'
@@ -291,7 +296,7 @@
       + 'html body .ra-meta .ra-el,html body .ra-meta .ra-gr{position:static !important;'
       + 'left:auto !important;right:auto !important;top:auto !important;bottom:auto !important;'
       + 'flex:0 0 auto !important;min-width:0;white-space:nowrap;overflow:visible;'
-      + 'font-size:7px !important;line-height:1;padding:1px 3px;letter-spacing:-.2px}'
+      + 'font-size:7.5px !important;line-height:1;padding:1px 3px;letter-spacing:-.2px}'
       + 'html body #screen-battle #hand-row .card .ra-meta.in-hand .ra-el,'
       + 'html body #screen-battle #hand-row .card .ra-meta.in-hand .ra-gr{font-size:6.5px !important;padding:1px 2px}';
     (document.body || document.head).appendChild(st);
