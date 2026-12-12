@@ -24,10 +24,11 @@ DECK = """()=>{const R=e=>e.getBoundingClientRect();
   const cb=R(c),bb=R(b),nm=c.querySelector('.nm'),st=c.querySelector('.st');
   if(bb.left<cb.left-.5||bb.right>cb.right+.5||bb.top<cb.top-.5||bb.bottom>cb.bottom+.5)outCard++;
   if(nm&&hit(bb,R(nm)))coverNm++; if(st&&hit(bb,R(st)))coverSt++;}
+ const dc=document.querySelectorAll('#dk-deck .card').length; const sec=[...document.querySelectorAll('#deck-edit .sec')].map(e=>e.textContent).join('|');
  const sb=[...document.querySelectorAll('#dk-slots button')];
  let slotOver=0; const vw=innerWidth;
  sb.forEach(b=>{const r=R(b); if(r.left<0||r.right>vw)slotOver++;});
- return {n:cs.length,badges,coverNm,coverSt,outCard,slots:sb.length,slotOver};}"""
+ return {n:cs.length,badges,coverNm,coverSt,outCard,slots:sb.length,slotOver,deckN:dc,label8:/전투 덱 8\/8/.test(sec)};}"""
 
 HAND = """()=>{const R=e=>e.getBoundingClientRect();const vw=innerWidth;
  const cards=document.getElementById('cards');const hand=[...cards.querySelectorAll('.card')];
@@ -91,14 +92,15 @@ async def main():
             d = await pg.evaluate(DECK)
             chk(d['n'] == 43 and d['badges'] == 43, f'{w}x{h} 덱 카드·배지 43')
             chk(d['coverNm'] == 0 and d['coverSt'] == 0 and d['outCard'] == 0, f'{w}x{h} 배지 겹침·넘침 0')
-            chk(d['slots'] == 8 and d['slotOver'] == 0, f'{w}x{h} 덱 슬롯 8개·화면 내')
+            chk(d['slots'] == 2 and d['slotOver'] == 0, f'{w}x{h} 덱 슬롯 2개·화면 내')
+            chk(d['deckN'] == 8 and d['label8'], f'{w}x{h} 전투 덱 8장·라벨 8/8')
 
             await pg.goto(BASE, wait_until='load')
             await pg.wait_for_timeout(3200)
             await pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].find(x=>/도감/.test(x.textContent||''));if(b)b.click();}")
             await pg.wait_for_timeout(1400)
             pk = await pg.evaluate(PICK)
-            chk(pk['n'] == 8 and pk['off'] == 0, f'{w}x{h} 타이틀 덱 선택 8개·화면 내')
+            chk(pk['n'] == 2 and pk['off'] == 0, f'{w}x{h} 타이틀 덱 선택 2개·화면 내')
             chk(pk['cols'] == 4 and pk['cards'] == 43, f'{w}x{h} 도감 4열·43장')
 
             await pg.evaluate("()=>{document.getElementById('btn-start').click();}")

@@ -75,7 +75,7 @@ window.__deckPick=function(){ try{
   if(!box){ box=document.createElement('div'); box.id='deck-pick';
     box.style.cssText='display:flex;gap:10px;justify-content:center;width:100%;max-width:560px;margin:2px auto 0';
     ta.parentNode.insertBefore(box,ta); }
-  var cur=activeSlot(); var N=8; var all=[];
+  var cur=activeSlot(); var N=2; var all=[];   /* v794: 덱 슬롯 2개 */
   for(var __i=0;__i<N;__i++){ var __d=loadDeckSlot(__i); all.push((__d&&__d.length)?__d:DECK); }
   var d0=all[cur]||DECK;
   var sig=cur+'|'+all.map(function(x){return x.join(',');}).join('|'); if(window.__dpSig===sig) return; window.__dpSig=sig;   /* v233 */
@@ -85,9 +85,9 @@ window.__deckPick=function(){ try{
   all.forEach(function(dk,n){
     var avg=Math.round(dk.reduce(function(a,k){return a+(CARDS[k]?CARDS[k].cost||0:0);},0)/Math.max(1,dk.length)*10)/10;
     var on=(n===cur);
-    html+='<button class="dkpick'+(on?' on':'')+'" data-slot="'+n+'" style="flex:1;cursor:pointer;background:'+(on?'linear-gradient(180deg,rgba(247,197,49,.22),rgba(13,22,40,.92))':'rgba(13,22,40,.78)')+';border:2px solid '+(on?'rgba(247,197,49,.95)':'rgba(120,140,180,.45)')+';border-radius:12px;padding:3px 2px;height:46px;min-height:46px;text-align:center;box-shadow:'+(on?'0 0 14px rgba(247,197,49,.35)':'none')+';display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box'+(on?'0 0 14px rgba(247,197,49,.35)':'none')+'">'   /* v233 */
-      +'<div style="font-family:Jua,sans-serif;font-size:12px;color:'+(on?'#ffe08a':'#cfd8ea')+'">덱 '+(n+1)+'<span style="font-size:9.5px;visibility:'+(on?'visible':'hidden')+'">·선택</span>'+'</div>'
-      +'<div style="font-size:9px;color:#9fb0cc;margin-top:0">평균 '+avg+'</div>'   /* v233: 설명은 선택 덱만 하단 단일 표시 */
+    html+='<button class="dkpick'+(on?' on':'')+'" data-slot="'+n+'" style="flex:1;cursor:pointer;background:'+(on?'linear-gradient(180deg,rgba(247,197,49,.22),rgba(13,22,40,.92))':'rgba(13,22,40,.78)')+';border:2px solid '+(on?'rgba(247,197,49,.95)':'rgba(120,140,180,.45)')+';border-radius:14px;padding:4px 3px;height:56px;min-height:56px;text-align:center;box-shadow:'+(on?'0 0 14px rgba(247,197,49,.35)':'none')+';display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box'+(on?'0 0 14px rgba(247,197,49,.35)':'none')+'">'   /* v233 */
+      +'<div style="font-family:Jua,sans-serif;font-size:14px;color:'+(on?'#ffe08a':'#cfd8ea')+'">덱 '+(n+1)+'<span style="font-size:10.5px;visibility:'+(on?'visible':'hidden')+'">·선택</span>'+'</div>'
+      +'<div style="font-size:10.5px;color:#9fb0cc;margin-top:1px">평균 '+avg+'</div>'   /* v233: 설명은 선택 덱만 하단 단일 표시 */
       +'</button>';
   });
   box.innerHTML=html;

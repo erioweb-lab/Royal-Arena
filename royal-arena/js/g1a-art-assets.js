@@ -86,7 +86,7 @@ for(var __ck in CARDS){ var __cc=CARDS[__ck], __cd=__DIFFG[__cc.grade];
 try{ var __col=JSON.parse(localStorage.getItem('ra_collection_v1')||'null'); if(!__col){ __col={owned:__STARTER.slice()}; localStorage.setItem('ra_collection_v1',JSON.stringify(__col)); } }catch(e){}
 try{ __raSanitizeDecks(); }catch(e){}   /* v564 */
 function __raSanitizeDecks(){ try{   /* v564: 구버전 저장 덱에서 미보유 카드 제거 */
-  ['ra_deck_slot1','ra_deck_slot2','ra_deck_slot3','ra_deck_slot4','ra_deck_slot5','ra_deck_slot6','ra_deck_slot7','ra_deck_slot8'].forEach(function(sk){ var d=JSON.parse(localStorage.getItem(sk)||'null'); if(!Array.isArray(d)) return;
+  ['ra_deck_slot1','ra_deck_slot2'].forEach(function(sk){ var d=JSON.parse(localStorage.getItem(sk)||'null'); if(!Array.isArray(d)) return;
     var f=d.filter(function(k){ return CARDS[k]&&__raOwned(k); });
     if(f.length!==d.length){ while(f.length<10&&f.length<DECK.length){ var cand=DECK.filter(function(k){return __raOwned(k)&&f.indexOf(k)<0;})[0]; if(!cand)break; f.push(cand); } localStorage.setItem(sk,JSON.stringify(f)); } });
 }catch(e){} }
@@ -508,7 +508,7 @@ function toast(txt,ms){
 
 /* ---------- 덱 사이클 ---------- */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
-const DECK_SLOTS=['ra_deck_slot1','ra_deck_slot2','ra_deck_slot3','ra_deck_slot4','ra_deck_slot5','ra_deck_slot6','ra_deck_slot7','ra_deck_slot8'];   /* v792: 슬롯 8개 */
+const DECK_SLOTS=['ra_deck_slot1','ra_deck_slot2'];   /* v794: 슬롯 2개 원복 */
 const DECK_DEFAULTS=[['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon'],
                      ['prince','wizard','sniper','valk','boar','bomber','babyd','cleric']];
 function loadDeckSlot(n){ try{ if(typeof localStorage==='undefined') return null;
@@ -518,19 +518,19 @@ function loadDeckSlot(n){ try{ if(typeof localStorage==='undefined') return null
   const ok=s.filter(k=>CARDS[k]);
   ok=ok.filter(function(k){ return k!=='fort'; });   /* v706: 최전방 요새 카드 삭제 — 저장된 덱에서도 제거 */
   if(ok.length<8){ DECK_DEFAULTS[n].forEach(function(k){ if(ok.length<8&&ok.indexOf(k)<0) ok.push(k); }); }
-  return (ok.length>=8&&ok.length<=10)?ok:DECK_DEFAULTS[n];   /* v414: 8~10장 모두 수용 */ }catch(e){ return DECK_DEFAULTS[n]; } }
+  return (ok.length>=8)?ok.slice(0,8):DECK_DEFAULTS[n];   /* v794: 8장 기준(구버전 9~10장은 절단) */ }catch(e){ return DECK_DEFAULTS[n]; } }
 function activeSlot(){ try{ if(typeof localStorage==='undefined') return 0;
   return parseInt(localStorage.getItem('ra_deck_active')||'0',10)===1?1:0; }catch(e){ return 0; } }
 function getActiveDeck(){ if(typeof localStorage==='undefined') return null; return loadDeckSlot(activeSlot()); }
 function initDeck(p,rd){ if(!rd){ const q=shuffle([...(getActiveDeck()||DECK)]); p.hand=q.slice(0,HAND_N); p.queue=q.slice(HAND_N); return; }
   var __df=0; try{ __df=parseInt(localStorage.getItem('ra_diff_v1')||'0',10)||0; }catch(e){}
   var __bias=1+0.35*__df, __pool=DECK.slice(), __q=[];
-  while(__q.length<10&&__pool.length){   /* v414: 잔여 8리밋 수복 — 전투 랜덤 덱도 10장 */ var __bi=0,__bsc=-1; for(var __i=0;__i<__pool.length;__i++){ var __sc=Math.random()+CARDS[__pool[__i]].cost*0.09*__bias; if(__sc>__bsc){__bsc=__sc;__bi=__i;} } __q.push(__pool.splice(__bi,1)[0]); }
+  while(__q.length<8&&__pool.length){   /* v794: 전투 랜덤 덱도 8장 */ var __bi=0,__bsc=-1; for(var __i=0;__i<__pool.length;__i++){ var __sc=Math.random()+CARDS[__pool[__i]].cost*0.09*__bias; if(__sc>__bsc){__bsc=__sc;__bi=__i;} } __q.push(__pool.splice(__bi,1)[0]); }
   p.hand=__q.slice(0,HAND_N); p.queue=__q.slice(HAND_N); }   /* v192 랜덤 → v218: 난이도 고코스트 가중치 */
 /* v72: 덱 편성 오버레이 — 덱 슬롯 2개 + 카드 교체 */
 function openDeckEditor(){
   if(document.getElementById('deck-edit')) return;
-  let slot=activeSlot(); let deck=(loadDeckSlot(slot)||DECK.slice(0,10)).slice();   /* v414: 슬롯 빈 기본 10장 */
+  let slot=activeSlot(); let deck=(loadDeckSlot(slot)||DECK.slice(0,8)).slice();   /* v414: 슬롯 빈 기본 10장 */
   const ov=document.createElement('div'); ov.id='deck-edit';
   ov.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(5,8,18,.94);display:flex;flex-direction:column;align-items:center;padding:12px 12px 46px;overflow-y:auto;';
   const style=document.createElement('style');
@@ -609,20 +609,20 @@ function openDeckEditor(){
    '<div id="dk-diag-wrap">'+__deckDiagHTML(__deckDiag(deck))+'</div>'+
       
       
-     '<div style="font-family:Jua,sans-serif;color:#dfe8ff;font-size:14px;margin-top:10px">전투 덱 '+deck.length+'/10 — 카드를 누르면 빠짐</div>'+
+     '<div style="font-family:Jua,sans-serif;color:#dfe8ff;font-size:14px;margin-top:10px">전투 덱 '+deck.length+'/8 — 카드를 누르면 빠짐</div>'+
      '<div class="dkw" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:430px">'+deck.map(k=>
        '<div class="dk" data-rm="'+k+'"><div class="dke">'+(ART[k]?'<img class="art" style="width:34px" src="'+ART[k]+'">':CARDS[k].emoji)+'</div><div class="dkn">'+CARDS[k].name+'</div><div style="font-size:9.5px;color:#9fb0d0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(function(c2){ if(c2.dmg&&c2.hs) return 'DPS '+Math.round(c2.dmg/c2.hs); if(c2.dmg) return '즉발 '+c2.dmg; if(c2.heal) return '힐 '+c2.heal; return '—'; })(CARDS[k])+'</div>'+__affHTML(k)+'<div class="dkc">'+CARDS[k].cost+'</div></div>').join('')+'</div>'+
-     '<div style="font-family:Jua,sans-serif;color:#c3d2f2;font-size:13px;margin-top:10px;word-break:keep-all;line-height:1.45;text-align:center">보유 카드 풀 — 카드를 누르면 추가<br><span style="font-size:11.5px;color:#a9bce6">(10장이면 마지막 카드와 교체)</span></div>'+
+     '<div style="font-family:Jua,sans-serif;color:#c3d2f2;font-size:13px;margin-top:10px;word-break:keep-all;line-height:1.45;text-align:center">보유 카드 풀 — 카드를 누르면 추가<br><span style="font-size:11.5px;color:#a9bce6">(8장이면 마지막 카드와 교체)</span></div>'+
      '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:430px">'+Object.keys(CARDS).filter(k=>!deck.includes(k)).map(k=>
        '<div class="dk" '+(typeof __raOwned==='function'&&!__raOwned(k)?'style="opacity:.35;filter:grayscale(1);pointer-events:none" ':'')+'data-add="'+k+'"><div class="dke">'+(ART[k]?'<img class="art" style="width:34px" src="'+ART[k]+'">':CARDS[k].emoji)+'</div><div class="dkn">'+CARDS[k].name+'</div><div style="font-size:9.5px;color:#9fb0d0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(function(c2){ if(c2.dmg&&c2.hs) return 'DPS '+Math.round(c2.dmg/c2.hs); if(c2.dmg) return '즉발 '+c2.dmg; if(c2.heal) return '힐 '+c2.heal; return '—'; })(CARDS[k])+'</div>'+__affHTML(k)+'<div class="dkc">'+CARDS[k].cost+'</div></div>').join('')+'</div>'+
      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px auto 0;width:100%;max-width:300px">'+
       '<button id="dk-save" class="dk-act">💾 저장</button>'+
       '<button id="btn-deck-random" class="dk-sub">🎲 랜덤</button>'+
       '<button id="dk-close" class="dk-sub">닫기</button></div>';
-    ov.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{ slot=parseInt(b.dataset.slot,10); deck=(loadDeckSlot(slot)||DECK.slice(0,10)).slice();   /* v414: 슬롯 빈 기본 10장 */ render(); });
+    ov.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{ slot=parseInt(b.dataset.slot,10); deck=(loadDeckSlot(slot)||DECK.slice(0,8)).slice();   /* v414: 슬롯 빈 기본 10장 */ render(); });
     ov.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ deck=deck.filter(k=>k!==b.dataset.rm); render(); });
     ov.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(deck.includes(b.dataset.add)) return;
-      if(deck.length>=10) deck.shift(); deck.push(b.dataset.add); render(); });
+      if(deck.length>=8) deck.shift(); deck.push(b.dataset.add); render(); });
     (function(){   /* v711: 접기 토글 — 기본 접힘으로 카드·버튼 공간 확보 */
       var fb=ov.querySelector('#dk-fold'); var fold=true;
       function paint(){
@@ -637,7 +637,7 @@ function openDeckEditor(){
       window.__dkFold=paint;
     })();
     ov.querySelector('#dk-close').onclick=()=>{ ov.remove(); style.remove(); };
-    var __rb=ov.querySelector('#btn-deck-random'); if(__rb) __rb.onclick=function(){ var q=shuffle([...DECK]).slice(0,10);   /* v414: 랜덤 버튼 10장 */ try{ localStorage.setItem(DECK_SLOTS[slot],JSON.stringify(q)); }catch(e){} deck=q.slice(); render(); try{ toast('덱을 랜덤으로 구성했어요'); }catch(e){} try{ sfx('tap'); }catch(e){} };   /* v267: 랜덤 버튼 빌더 내장 — 렌더 후에도 생존·편집 슬롯에 저장 */
+    var __rb=ov.querySelector('#btn-deck-random'); if(__rb) __rb.onclick=function(){ var q=shuffle([...DECK]).slice(0,8);   /* v794: 랜덤 버튼 8장 */ try{ localStorage.setItem(DECK_SLOTS[slot],JSON.stringify(q)); }catch(e){} deck=q.slice(); render(); try{ toast('덱을 랜덤으로 구성했어요'); }catch(e){} try{ sfx('tap'); }catch(e){} };   /* v267: 랜덤 버튼 빌더 내장 — 렌더 후에도 생존·편집 슬롯에 저장 */
     ov.querySelector('#dk-save').onclick=()=>{   /* v711: 8~10장 모두 저장(구버전은 10장 아니면 무반응 = "저장 안 됨" 원인) */
       if(deck.length<8){ try{ toast('카드가 8장 이상이어야 저장됩니다 ('+deck.length+'/8)'); sfx('tap'); }catch(e){} return; }
       try{

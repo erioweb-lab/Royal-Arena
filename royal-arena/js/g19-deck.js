@@ -12,13 +12,13 @@
   if(window.__RA_DECK_OWNER) return;
   window.__RA_DECK_OWNER = 1;
 
-  var SLOTS = ['ra_deck_slot1','ra_deck_slot2','ra_deck_slot3','ra_deck_slot4','ra_deck_slot5','ra_deck_slot6','ra_deck_slot7','ra_deck_slot8'];   /* v792: 슬롯 2→8 */
+  var SLOTS = ['ra_deck_slot1','ra_deck_slot2'];   /* v794: 슬롯 2개 원복(v792의 8개 폐기) */
   var DEFAULTS = [
     ['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon'],
     ['prince','wizard','sniper','valk','boar','bomber','babyd','cleric']
   ];
   var HAND_N = 5;
-  var DECK_SIZE = 10;
+  var DECK_SIZE = 8;   /* v794: 전투 덱 10 → 8장 */
 
   function cards(){ try{ return CARDS; }catch(e){ return window.CARDS||{}; } }
   function poolAll(){ return Object.keys(cards()); }
@@ -35,7 +35,7 @@
   function slotIdx(){
     try{ return parseInt(localStorage.getItem('ra_deck_active')||'0',10)===1?1:0; }catch(e){ return 0; }
   }
-  /* 저장된 덱을 항상 "유효한 10장"으로 돌려준다. 실패 시 기본 덱(8장 유지). */
+  /* 저장된 덱을 항상 "유효한 8장"으로 돌려준다. 실패 시 기본 덱(8장). */
   function load(n){
     n = (n===1)?1:0;
     var def = DEFAULTS[n].slice();
@@ -55,7 +55,7 @@
       }
       if(out.length < 8) return def;        /* v414: 8장 미만이면 기본 덱 */
       if(out.length > DECK_SIZE) out = out.slice(0, DECK_SIZE);
-      return out;                           /* v719: 8~10장 그대로 반환 (const 재할당 버그 제거) */
+      return out;                           /* v794: 8장 (구버전 9~10장은 위에서 절단) */
     }catch(e){ return def; }
   }
   function save(n, deckArr){
@@ -69,8 +69,8 @@
       return true;
     }catch(e){ return false; }
   }
-  /* 10장 자동 패딩 — 부족분을 보유 풀에서 무작위로 채운다(사용자 요청: 10장 기본) */
-  function pad10(deckArr){
+  /* 8장 자동 패딩 — 부족분을 보유 풀에서 무작위로 채운다(v794: 10 → 8장) */
+  function padDeck(deckArr){
     var d = deckArr.slice();
     var rest = ownedPool().filter(function(k){ return d.indexOf(k)<0; });   /* v744: 잠금 카드 제외 */
     shuffleArr(rest);
@@ -84,7 +84,7 @@
   window.getActiveDeck = function(){ return load(slotIdx()); };
   window.__raDeckLoad = load;
   window.__raDeckSave = save;
-  window.__raDeckPad = pad10;
+  window.__raDeckPad = padDeck;
   window.__raDeckState = function(){
     return { slot: slotIdx(), stored: SLOTS.map(function(_,i){ return load(i); }), active: window.getActiveDeck() };
   };
@@ -95,9 +95,9 @@
    + '#deck-edit *{box-sizing:border-box}'
    + '#dk-head{font-size:20px;color:#f7c531;line-height:1.25;margin-top:1px;white-space:nowrap}'
    + '#dk-fold{margin:3px 0 0;background:rgba(20,32,56,.9);border:1px solid #4a6fa5;color:#c3d2f2;border-radius:10px;padding:3px 13px;font-family:Jua,sans-serif;font-size:12px}'
-   + '#dk-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:360px;margin-top:5px}'
-   + '#dk-slots button{height:34px;padding:2px 6px;border-radius:12px;border:2px solid #3d4c73;background:#101a30;color:#dfe8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Jua,sans-serif;line-height:1.1}'
-   + '#dk-slots button .e{font-size:13px;font-weight:800;color:#ffd75e;line-height:1}#dk-slots button .n{font-size:9.5px;color:#cfd8ea;line-height:1.05}'
+   + '#dk-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:340px;margin-top:5px}'
+   + '#dk-slots button{height:40px;padding:2px 6px;border-radius:12px;border:2px solid #3d4c73;background:#101a30;color:#dfe8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Jua,sans-serif;line-height:1.1}'
+   + '#dk-slots button .e{font-size:16px;font-weight:800;color:#ffd75e;line-height:1}#dk-slots button .n{font-size:11px;color:#cfd8ea;line-height:1.05}'
    + '#dk-slots button.on{border-color:#f7c531;box-shadow:0 0 10px rgba(247,197,49,.5)}'
    + '#dk-stat{font-size:12px;color:#c3d2f2;margin-top:4px;text-align:center;line-height:1.4}'
    + '#dk-diag-wrap{width:100%;max-width:430px;margin-top:4px}'
@@ -322,11 +322,11 @@
         st.setProperty('box-sizing','border-box','important');
       }
     }
-    function autosave(){ try{ save(slot, pad10(deck)); }catch(e){} }
+    function autosave(){ try{ save(slot, padDeck(deck)); }catch(e){} }
 
     function doSave(){
       if(window.__raSaveAt && Date.now()-window.__raSaveAt < 400) return; window.__raSaveAt = Date.now();
-      deck = pad10(deck);
+      deck = padDeck(deck);
       var ok = save(slot, deck);
       if(ok){
         try{ toast('덱 슬롯 '+(slot+1)+'에 '+deck.length+'장 저장했어요'); }catch(e){}
