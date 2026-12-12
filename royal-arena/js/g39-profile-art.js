@@ -173,7 +173,7 @@
         'height':'46px','min-height':'46px','width':'100%','min-width':'0','box-sizing':'border-box','padding':'0 2px',
         'border':'1px solid rgba(214,170,86,.72)','border-radius':'10px',
         'background-color':'transparent',
-        'background-image':'linear-gradient(180deg,rgba(16,26,46,.55),rgba(8,13,24,.72)),radial-gradient(130% 150% at 50% -35%,rgba(255,232,160,.26),rgba(255,232,160,0) 60%),url("assets/ra_btn_plaque.webp")',
+        'background-image':'linear-gradient(180deg,rgba(16,26,46,.26),rgba(8,13,24,.44)),radial-gradient(130% 150% at 50% -35%,rgba(255,236,170,.34),rgba(255,236,170,0) 62%),url("assets/ra_btn_plaque.webp")',
         'background-size':'auto,auto,auto 100%','background-position':'center,center,center','background-repeat':'no-repeat,no-repeat,repeat-x',
         'box-shadow':'inset 0 1px 0 rgba(255,236,170,.38),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.4)'});
       imp(t.querySelector('.i'), {'position':'absolute','left':'4px','top':'3px','font-size':'10px','line-height':'1','opacity':'.9','pointer-events':'none'});
