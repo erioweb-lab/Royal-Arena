@@ -266,6 +266,7 @@
     if(raw>0.5||gap>1||gap<0){ clearFocus(); cancelInput(); state.hits.clear(); dt=0; }
     else dt=Math.min(raw,0.05);
     state.time+=dt;
+    if(state.pendingOverview){ state.pendingOverview=0; clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); var __oc=camera(); __oc.z=1; var __oq=limits(1,__oc.x,__oc.y); __oc.x=__oq.x; __oc.y=__oq.y; aim(__oc.x,__oc.y,1); try{ banner('🔭 전체 보기 — 2초 뒤 자동 관전',1400); }catch(__oe){} }
     if(state.autoResume>0){ state.autoResume-=dt; if(state.autoResume<=0){ state.autoResume=0; if(state.mode==='overview') setMode('auto'); } }   /* v763: 전체보기만 자동복귀 — 수동관전은 유지 */   /* v662: 전체보기·수동 모두 2초 뒤 자동 복귀 */   /* v660: 자동→수동 터치 후 2초 뒤 자동 복귀 */ S._now=(finite(S._now)?S._now:0)+dt;
     if(state.mode==='manual'&&state.active){ if(state.points.size) state.manualIdle=0; }   /* v763: 수동관전 무조작 자동복귀 폐지 — 사용자 지시로 수동 유지 */
     if(S.focusGap>0) S.focusGap=Math.max(0,S.focusGap-dt);
@@ -358,7 +359,7 @@
     /* v596: 수동 모드 줼 상태 탭 → 1.0배+자동 관전 복귀(사용자 제보 — v595는 auto 추적 중만 커버). 카드 선택 탭 배치는 제외 */
     if(!cancelled&&!p.moved&&state.points.size===1){   /* v790: 카드 선택 상태에서도 탭 = 전체 보기 (사용자 지시). 배치는 상위(document) 핸들러가 좌표로 처리하므로 영향 없음 — 실측으로 확인 */
       /* v764: 진영 무관 — 화면 터치 시 전체보기 → 2초 뒤 자동관전 (drag/pinch 는 수동 유지) */
-      if(state.mode!=='overview'){ clearFocus(); state.pending=null; state.quietUntil=state.time+0.4; setMode('overview'); var __c3=camera(); __c3.z=1; var __q3=limits(1,__c3.x,__c3.y); __c3.x=__q3.x; __c3.y=__q3.y; aim(__c3.x,__c3.y,1); try{ banner('🔭 전체 보기 — 2초 뒤 자동 관전',1400); }catch(__e){} }
+      if(state.mode!=='overview'){ state.pendingOverview=1; }   /* v791: 같은 탭에서 배치가 먼저 좌표를 계산하도록 다음 프레임에 전환 */
       else { state.autoResume=2; }   /* 전체 보기 중 재터치 → 타이머 연장 */
     }
     state.points.delete(e.pointerId);
