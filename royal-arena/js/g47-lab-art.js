@@ -66,6 +66,14 @@
     var locked = false;
     try{ locked = (typeof wLv==='function' && d.tier>=2) ? (wLv(colIdOf(d, need)) < 2) : false; }catch(e){ locked = false; }
 
+    /* 이름 앞 이모지(⚔️/🛡️/🧪)는 아이콘 아트가 대신하므로 제거 — 좁은 카드에서 이름 폭을 먹는다 */
+    try{
+      var bEl = item.querySelector('b');
+      if(bEl && d.col && bEl.textContent.indexOf(d.col) === 0){
+        bEl.textContent = bEl.textContent.slice(d.col.length).replace(/^\s+/, '');
+      }
+    }catch(e){}
+
     item.dataset.raLab = '1';
     item.dataset.sk   = d.id;
     item.dataset.tier = String(d.tier||1);
@@ -281,6 +289,42 @@
     (document.body||document.head).appendChild(st);
   }
   style2();
+
+  /* ── v818: 상단 헤더 스트립 ─────────────────────────────────────────
+     배지가 본문·Lv 표기 위에 얹혀 겹치던 문제를 구조로 제거한다.
+     카드 상단에 18px 스트립을 예약하고 [T1] 좌 · [비활성] 우 로 배치,
+     이름은 그 아래에서 전폭 사용(말줄임 없음). */
+  function style3(){
+    if(document.getElementById('ui-v818-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v818-lab';
+    st.textContent =
+      'html body .sk-item,html body .tk-item{padding-top:24px !important;min-height:128px !important}'
+      /* 헤더 스트립 배경 */
+      + 'html body .sk-item::after,html body .tk-item::after{content:"";position:absolute;left:0;right:0;top:0;height:19px;'
+      + 'background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0));'
+      + 'border-bottom:1px solid rgba(255,255,255,.07);pointer-events:none;z-index:1}'
+      /* 잠금 해치 오버레이가 스트립까지 덮지 않게 */
+      + 'html body .sk-item.ra-lock::after,html body .tk-item.ra-lock::after{top:19px !important}'
+      + 'html body .sk-item .ra-sk-tier,html body .tk-item .ra-sk-tier{top:5px !important;left:7px !important;right:auto !important;'
+      + 'font-size:8px !important;letter-spacing:.6px !important;opacity:1 !important;color:#9fb0d0 !important;z-index:3 !important}'
+      + 'html body .sk-item .ra-sk-badge,html body .tk-item .ra-sk-badge{top:3px !important;bottom:auto !important;right:5px !important;'
+      + 'font-size:8px !important;padding:2.5px 5px !important;z-index:3 !important}'
+      /* 이름 전폭 · 2행 */
+      + 'html body .sk-item b,html body .tk-item b{padding-right:0 !important;font-size:11.5px !important;'
+      + 'line-height:1.3 !important;-webkit-line-clamp:2 !important;white-space:normal !important;'
+      + 'word-break:keep-all !important;overflow-wrap:break-word !important;overflow:visible !important;'
+      + '-webkit-box-orient:vertical !important;display:block !important;max-height:30px !important}'
+      + 'html body .sk-item small,html body .tk-item small{-webkit-line-clamp:2 !important;overflow:hidden !important}'
+      /* 아이콘은 헤더 아래로 */
+      + 'html body .sk-item .ra-sk-ic,html body .tk-item .ra-sk-ic{top:25px !important;left:6px !important;'
+      + 'width:30px !important;height:30px !important}'
+      + 'html body .sk-item > div:first-of-type,html body .tk-item > div:first-of-type{padding-left:38px !important}'
+      /* 버튼 */
+      + 'html body .sk-item button,html body .tk-item button{height:27px !important}'
+      + 'html body .sk-item .ra-b-ready,html body .tk-item .ra-b-ready{font-size:15px !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style3();
   var n=0, tick=function(){
     var ov=document.getElementById('overlay-skill');
     if(ov){ try{ run(); }catch(e){} }

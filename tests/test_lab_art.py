@@ -18,6 +18,9 @@ DIAG = """()=>{
   if(!ov) return {err:'no overlay'};
   const items=[...ov.querySelectorAll('.sk-item,.tk-item')];
   const rows=items.map(e=>{
+    const bEl=e.querySelector('b');
+    const nmClip = bEl ? (bEl.scrollWidth > bEl.clientWidth+1) || /…$/.test((bEl.textContent||'').trim()) : false;
+    const nmTxt = bEl ? (bEl.textContent||'').trim() : '';
     const ic=e.querySelector('.ra-sk-ic'), bd=e.querySelector('.ra-sk-badge');
     const r=e.getBoundingClientRect();
     const br=bd?bd.getBoundingClientRect():null;
@@ -25,7 +28,7 @@ DIAG = """()=>{
       t:(b.textContent||'').trim(), dis:b.disabled, op:getComputedStyle(b).opacity,
       col:getComputedStyle(b).color, brd:getComputedStyle(b).borderStyle,
       cls:[...b.classList].filter(c=>c.indexOf('ra-b-')===0).join(',')}));
-    return {sk:e.dataset.sk, tier:e.dataset.tier,
+    return {sk:e.dataset.sk, tier:e.dataset.tier, nmTxt:nmTxt, nmClip:nmClip,
       cls:[...e.classList].filter(c=>c.indexOf('ra-')===0).join(','),
       badge:bd?bd.textContent.trim():null,
       icon: ic ? (ic.naturalWidth>0?'ok':'broken') : 'none',
@@ -60,6 +63,7 @@ async def run_round(pw, rnd, bad, log):
             if not r['badge']: bad.append(f"ROUND{rnd} {tag} 상태 배지 없음")
             elif r['badge'] not in ('비활성','최대','활성 1/3','활성 2/3') and '잠금' not in r['badge']:
                 bad.append(f"ROUND{rnd} {tag} 알 수 없는 배지 '{r['badge']}'")
+            if r.get('nmClip'): bad.append(f"ROUND{rnd} {tag} 이름 말줄임/넘침 '{r.get('nmTxt')}'")
             if r['overflow'] > 2: bad.append(f"ROUND{rnd} {tag} 카드 내용 넘침 {r['overflow']}px")
             if r['badgeOut'] and r['badgeOut'] > 1: bad.append(f"ROUND{rnd} {tag} 배지 카드 밖")
             cls = r['cls'] or ''
