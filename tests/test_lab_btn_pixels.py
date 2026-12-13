@@ -95,9 +95,8 @@ async def round_once(pw, rnd, bad, log):
             edge = fill - bg
             ink = sum(1 for v in inner if abs(v-fill)>45)/len(inner)
             ok_edges.append(edge); ok_inks.append(ink)
-            # v830: 비활성 카드 버튼은 일부러 카드와 같은 톤이다. 금색 CTA 대비는
-            #       test_lab_btn_off.py 가 밝기(>=150)로 검증하므로, 여기서는 '기호가 읽히는가'만 본다.
-            if False:
+            # v830: 비활성 카드 버튼은 카드와 같은 톤이 되도록 일부러 어둡게 했다.
+            #       금색 CTA 밝기는 test_lab_btn_off.py 가 검증하므로 여기서는 기호 식별만 본다.
             if ink < MIN_INK:
                 bad.append(f"ROUND{rnd} {tag} 기호 밝기차 비율 {ink:.3f} (기준 {MIN_INK})")
             checked+=1
