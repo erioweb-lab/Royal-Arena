@@ -1,0 +1,273 @@
+/* =====================================================================
+   v816: 전술 연구소 아트 그래픽 + 활성/비활성 상태 표시
+   ─ 문제(실측)
+     · `.sk-item` 안에 img 0개 — g12(v608)가 g10의 아트 아이콘 렌더를
+       이모지 텍스트로 덮어써서 스킬 카드가 밋밋해졌다.
+     · 보유 SP 0 일 때 −/+ 버튼이 **둘 다 opacity .35** 로 같아 보여
+       "누를 수 있는지"를 구분할 수 없다.
+     · Lv 0(미투자)과 Lv>0(투자)이 테두리 색만 살짝 달라 상태 인지가 약하다.
+     · 잠금(선행 티어 Lv2 필요) 표시가 opacity 뿐이라 이유를 알 수 없다.
+   ─ 해결
+     ① 아트: 티어별 금속/보석 프레임 + 스킬 아이콘(기존 ra_tk_* 자산) +
+        브랜치 색 그라데이션. 아이콘이 없는 신규 6종은 같은 계열 최상위
+        아이콘을 재사용하되 '확장' 표식을 붙인다(허위 신규 아트 금지).
+     ② 상태 배지: 비활성 / 활성 / 최대 / 잠금 4단계를 색·문구·테두리로 구분.
+     ③ 버튼: 사유별로 다르게 — SP 부족(붉은 점선) / 레벨 0(회색) /
+        잠금(자물쇠). 누를 수 있는 + 는 금색으로 점등.
+   ===================================================================== */
+(function(){
+  'use strict';
+  if(window.__RA_LAB_ART) return; window.__RA_LAB_ART = 1;
+
+  var BR_ICON = {off:'ra_tk_off3', def:'ra_tk_def3', mag:'ra_tk_mag3'};
+  var BR_COL  = {off:'#ffb04a', def:'#5cc8ff', mag:'#c77dff'};
+  var TIER_LBL = {1:'T1',2:'T2',3:'T3',4:'T4',5:'T5',6:'T6'};
+
+  function ico(name){
+    try{ if(typeof icoSrc==='function') return icoSrc(name); }catch(e){}
+    return 'assets/'+name+'.webp?v=732';
+  }
+  function skills(){
+    try{ if(typeof SKILLS!=='undefined' && SKILLS) return SKILLS; }catch(e){}
+    return window.SKILLS||[];
+  }
+  function skillsObj(){
+    try{ if(typeof skillsObj==='function') return null; }catch(e){}
+    try{ return JSON.parse(localStorage.getItem('ra_skills')||'{}'); }catch(e){ return {}; }
+  }
+  function spNow(){
+    try{ var st=spState(); if(st) return +st.sp||0; }catch(e){}
+    return null;
+  }
+
+  /* 카드 텍스트 → 스킬 정의 매칭 (g12 는 data 속성을 심지 않는다) */
+  function defOf(item){
+    var b = item.querySelector('b');
+    var t = (b?b.textContent:'').trim();
+    var list = skills();
+    for(var i=0;i<list.length;i++){
+      var nm = list[i].name;
+      if(t.indexOf(nm) >= 0) return list[i];
+    }
+    return null;
+  }
+
+  function paint(item){
+    if(!item || item.dataset.raLab === '1') {
+      if(item && item.dataset.raLab === '1') restate(item);
+      return;
+    }
+    var d = defOf(item);
+    if(!d) return;
+    var lv = 0;
+    try{ lv = (typeof wLv==='function') ? wLv(d.id) : 0; }catch(e){ lv = 0; }
+    var sp = spNow();
+    var need = (d.tier>=2) ? (d.tier-1) : 0;
+    var locked = false;
+    try{ locked = (typeof wLv==='function' && d.tier>=2) ? (wLv(colIdOf(d, need)) < 2) : false; }catch(e){ locked = false; }
+
+    item.dataset.raLab = '1';
+    item.dataset.sk   = d.id;
+    item.dataset.tier = String(d.tier||1);
+    item.classList.add('ra-sk');
+    item.classList.toggle('ra-off',  lv === 0 && !locked);
+    item.classList.toggle('ra-on',   lv > 0 && lv < 3);
+    item.classList.toggle('ra-max',  lv >= 3);
+    item.classList.toggle('ra-lock', locked);
+    item.style.setProperty('--ra-sk-col', BR_COL[d.col==='🛡️'?'def':(d.col==='🧪'?'mag':'off')] || '#8fa3c8');
+
+    /* ① 아이콘 */
+    if(!item.querySelector('.ra-sk-ic')){
+      var br = d.id.slice(0,3);
+      var real = !!(d.id in {off1:1,off2:1,off3:1,def1:1,def2:1,def3:1,mag1:1,mag2:1,mag3:1});
+      var img = document.createElement('img');
+      img.className = 'ra-sk-ic' + (real ? '' : ' ra-ext');
+      img.alt = '';
+      img.src = real ? ico('ra_tk_'+d.id) : ico(BR_ICON[br]||'ra_rl_ui_lab');
+      if(!real) img.title = '계열 대표 아이콘 — 전용 아트 미생성';
+      img.onerror = function(){ this.style.visibility='hidden'; };
+      item.insertBefore(img, item.firstChild);
+    }
+    /* ② 상태 배지 + 티어 라벨 */
+    if(!item.querySelector('.ra-sk-badge')){
+      var bd = document.createElement('span'); bd.className='ra-sk-badge';
+      item.appendChild(bd);
+      var tt = document.createElement('span'); tt.className='ra-sk-tier';
+      tt.textContent = TIER_LBL[d.tier||1] || ('T'+(d.tier||1));
+      item.appendChild(tt);
+    }
+    restate(item, d, lv, locked, sp);
+  }
+
+  function colIdOf(d, tier){
+    /* 선행 티어의 같은 계열 스킬 id — T1 은 계열별 1개 */
+    if(tier <= 1) return d.id.slice(0,3)+'1';
+    if(tier === 2) return d.id.slice(0,3)+'1';
+    return d.id.slice(0,3)+'1';
+  }
+
+  function restate(item, d, lv, locked, sp){
+    d  = d  || defOf(item) || {};
+    lv = (lv==null) ? (function(){ try{ return wLv(d.id)||0; }catch(e){ return 0; } })() : lv;
+    sp = (sp==null) ? spNow() : sp;
+    var bd = item.querySelector('.ra-sk-badge');
+    if(!bd) return;
+    var txt, cls;
+    if(locked){ txt='🔒 잠금'; cls='lk'; item.title='선행 티어 Lv2 필요'; }
+    else if(lv>=3){ txt='최대'; cls='mx'; item.title='최대 레벨'; }
+    else if(lv>0){ txt='활성 '+lv+'/3'; cls='on'; item.title='투자됨 Lv'+lv; }
+    else { txt='비활성'; cls='off'; item.title='미투자 — + 로 투자'; }
+    bd.textContent = txt;
+    bd.className = 'ra-sk-badge ' + cls;
+
+    /* ③ 버튼 사유별 표시 */
+    var btns = item.querySelectorAll('button');
+    if(btns.length >= 2){
+      var minus = btns[0], plus = btns[1];
+      /* g12 는 [−, +] 순서, g10 은 btns 안에 [−, +] — 텍스트로 판별 */
+      if((minus.textContent||'').trim() === '+' && (plus.textContent||'').trim() === '−'){
+        var t0 = minus; minus = plus; plus = t0;
+      }
+      var canBuy = false;
+      try{ canBuy = (typeof wCanBuy==='function') ? !!wCanBuy(d) : false; }catch(e){ canBuy = false; }
+      minus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock');
+      plus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock');
+      if(lv <= 0) minus.classList.add('ra-b-dis');
+      else minus.classList.add('ra-b-ready');
+      if(locked) plus.classList.add('ra-b-lock');
+      else if(lv >= 3) plus.classList.add('ra-b-dis');
+      else if(sp !== null && sp < 1) plus.classList.add('ra-b-nosp');
+      else if(canBuy) plus.classList.add('ra-b-ready');
+      else plus.classList.add('ra-b-dis');
+      plus.title = locked ? '잠금: 선행 티어 Lv2 필요'
+        : (lv>=3 ? '최대 레벨' : ((sp!==null&&sp<1) ? 'SP 부족 — 지도 클리어로 획득' : '투자'));
+      minus.title = (lv<=0) ? '투자 없음' : '환불';
+    }
+  }
+
+  function run(){
+    var ov = document.getElementById('overlay-skill');
+    if(!ov) return;
+    var items = ov.querySelectorAll('.sk-item,.tk-item');
+    for(var i=0;i<items.length;i++) paint(items[i]);
+    /* SP 0 안내 */
+    try{
+      var spEl = document.getElementById('sk-sp');
+      if(spEl && !spEl.querySelector('.ra-sk-nosp')){
+        var sp = spNow();
+        if(sp !== null && sp < 1){
+          var s = document.createElement('span'); s.className='ra-sk-nosp';
+          s.textContent = '· SP 없음: + 비활성';
+          spEl.appendChild(s);
+        }
+      }
+    }catch(e){}
+  }
+
+  function style(){
+    if(document.getElementById('ui-v816-lab')) return;
+    var st = document.createElement('style'); st.id='ui-v816-lab';
+    st.textContent =
+      /* ── 카드 기본: 아트 프레임 ── */
+      'html body .sk-item,html body .tk-item{position:relative !important;overflow:hidden !important;border-radius:12px !important;'
+      + 'padding:7px 7px 7px 6px !important;box-sizing:border-box !important;text-align:left !important;'
+      + 'background:linear-gradient(160deg,rgba(28,38,64,.96),rgba(12,18,32,.98)) !important;'
+      + 'border:1.5px solid rgba(120,140,180,.45) !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.45) !important;'
+      + 'transition:box-shadow .18s,border-color .18s,transform .12s !important}'
+      /* 브랜치 색 상단 라인 */
+      + 'html body .sk-item::before,html body .tk-item::before{content:"";position:absolute;left:0;right:0;top:0;height:2.5px;'
+      + 'background:linear-gradient(90deg,var(--ra-sk-col,#8fa3c8),transparent 85%);opacity:.9}'
+      /* 아이콘 */
+      + 'html body .sk-item .ra-sk-ic,html body .tk-item .ra-sk-ic{position:absolute !important;left:6px !important;top:9px !important;'
+      + 'width:30px !important;height:30px !important;border-radius:8px !important;display:block !important;'
+      + 'box-shadow:0 0 0 1.5px rgba(255,255,255,.14),0 2px 5px rgba(0,0,0,.55) !important;'
+      + 'background:#0b1322 !important;object-fit:cover !important;z-index:2 !important}'
+      + 'html body .sk-item .ra-sk-ic.ra-ext,html body .tk-item .ra-sk-ic.ra-ext{filter:saturate(.55) brightness(.92) !important}'
+      /* 텍스트 영역을 아이콘 오른쪽으로 */
+      + 'html body .sk-item > div:first-of-type,html body .tk-item > div:first-of-type{padding-left:36px !important;min-width:0 !important}'
+      + 'html body .sk-item b,html body .tk-item b{font-size:11.5px !important;line-height:1.25 !important;'
+      + 'display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;'
+      + 'letter-spacing:-.2px !important;color:#eaf1ff !important;padding-right:44px !important}'
+      + 'html body .sk-item small,html body .tk-item small{font-size:9.5px !important;line-height:1.28 !important;color:#9fb0d0 !important;'
+      + 'margin:1px 0 2px !important;min-height:0 !important;padding-right:36px !important;'
+      + 'display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important}'
+      + 'html body .sk-item .sk-lv,html body .tk-item .sk-lv{font-size:10.5px !important;font-weight:800 !important;letter-spacing:-.2px !important}'
+      /* 상태 배지 · 티어 라벨 */
+      + 'html body .ra-sk-badge{position:absolute;font:800 8.5px/1 Jua,sans-serif;padding:2.5px 5px;border-radius:999px;'
+      + 'right:5px;bottom:5px;letter-spacing:-.2px;z-index:3;white-space:nowrap;border:1px solid;text-shadow:0 1px 1px #000}'
+      + 'html body .ra-sk-badge.off{color:#8b9ab5;border-color:#46536e;background:rgba(10,16,28,.9)}'
+      + 'html body .ra-sk-badge.on{color:#8fe6a8;border-color:#3f9a63;background:rgba(10,30,20,.92);box-shadow:0 0 6px rgba(90,220,140,.35)}'
+      + 'html body .ra-sk-badge.mx{color:#ffd75e;border-color:#c9a227;background:rgba(40,30,6,.92);box-shadow:0 0 8px rgba(255,215,94,.45)}'
+      + 'html body .ra-sk-badge.lk{color:#ff9d9d;border-color:#8a3a3a;background:rgba(34,12,14,.92)}'
+      + 'html body .ra-sk-tier{position:absolute;right:5px;top:5px;font:800 8px/1 Jua,sans-serif;color:#7f90ad;'
+      + 'letter-spacing:.4px;opacity:.85;z-index:3}'
+      /* ── 상태별 카드 ── */
+      + 'html body .sk-item.ra-on,html body .tk-item.ra-on{border-color:var(--ra-sk-col,#8fa3c8) !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 10px rgba(120,180,255,.28),0 2px 6px rgba(0,0,0,.5) !important}'
+      + 'html body .sk-item.ra-max,html body .tk-item.ra-max{border-color:#ffd75e !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 14px rgba(255,215,94,.45),0 2px 6px rgba(0,0,0,.5) !important;'
+      + 'background:linear-gradient(160deg,rgba(46,38,16,.96),rgba(16,13,6,.98)) !important}'
+      + 'html body .sk-item.ra-off,html body .tk-item.ra-off{border-style:dashed !important;border-color:rgba(110,125,155,.5) !important;'
+      + 'filter:grayscale(.62) brightness(.86) !important}'
+      + 'html body .sk-item.ra-lock,html body .tk-item.ra-lock{filter:grayscale(.85) brightness(.72) !important;'
+      + 'border-color:rgba(140,70,70,.65) !important}'
+      + 'html body .sk-item.ra-lock::after,html body .tk-item.ra-lock::after{content:"";position:absolute;inset:0;'
+      + 'background:repeating-linear-gradient(45deg,rgba(0,0,0,.22) 0 6px,transparent 6px 12px);pointer-events:none}'
+      /* ── 버튼: 사유별로 다르게 ── */
+      + 'html body .sk-item button,html body .tk-item button{position:static !important;border-radius:8px !important;'
+      + 'font-weight:800 !important;height:26px !important;line-height:1 !important;transition:all .15s !important;'
+      + 'border:1.5px solid #46536e !important;background:linear-gradient(180deg,rgba(30,40,64,.95),rgba(14,20,34,.95)) !important;'
+      + 'color:#9fb0d0 !important;opacity:1 !important}'
+      + 'html body .sk-item button.ra-b-ready,html body .tk-item button.ra-b-ready{'
+      + 'border-color:#FFB300 !important;color:#FFD54F !important;'
+      + 'background:linear-gradient(180deg,rgba(78,56,10,.95),rgba(40,28,4,.95)) !important;'
+      + 'box-shadow:0 0 8px rgba(255,179,0,.35) !important;cursor:pointer !important}'
+      + 'html body .sk-item button.ra-b-dis,html body .tk-item button.ra-b-dis{'
+      + 'border-color:#2c3548 !important;color:#4d5a72 !important;background:rgba(12,17,28,.9) !important;'
+      + 'opacity:.55 !important;cursor:default !important;box-shadow:none !important}'
+      + 'html body .sk-item button.ra-b-nosp,html body .tk-item button.ra-b-nosp{'
+      + 'border:1.5px dashed #b4574f !important;color:#c9857f !important;background:rgba(30,14,14,.85) !important;'
+      + 'opacity:.85 !important;cursor:not-allowed !important}'
+      + 'html body .sk-item button.ra-b-lock,html body .tk-item button.ra-b-lock{'
+      + 'border:1.5px dashed #8a3a3a !important;color:#a06a6a !important;background:rgba(22,12,14,.9) !important;'
+      + 'cursor:not-allowed !important}'
+      + 'html body .sk-item button.ra-b-nosp::after,html body .tk-item button.ra-b-nosp::after{content:"";}'
+      + 'html body .ra-sk-nosp{color:#ff9d9d;font-size:10px;font-weight:700;margin-left:2px}'
+      /* SP 표시줄 아트 */
+      + 'html body #sk-sp{background:linear-gradient(180deg,rgba(26,34,56,.9),rgba(12,18,32,.92)) !important;'
+      + 'border:1px solid rgba(255,179,0,.28) !important;border-radius:10px !important;padding:6px 8px !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.05) !important}';
+    (document.body||document.head).appendChild(st);
+  }
+
+  style();
+  var n=0, tick=function(){
+    var ov=document.getElementById('overlay-skill');
+    if(ov){ try{ run(); }catch(e){} }
+    if(++n>60) return;
+    setTimeout(tick, 250);
+  };
+  tick();
+  try{
+    if(window.MutationObserver){
+      var q=0, mo=new MutationObserver(function(){ if(q) return; q=1;
+        setTimeout(function(){ q=0; try{ run(); }catch(e){} }, 50); });
+      mo.observe(document.body,{childList:true,subtree:true});
+    }
+  }catch(e){}
+  window.__raLabDiag = function(){
+    var ov=document.getElementById('overlay-skill'); if(!ov) return {err:'no overlay'};
+    var items=[...ov.querySelectorAll('.sk-item,.tk-item')];
+    return {n:items.length, icons:ov.querySelectorAll('.ra-sk-ic').length,
+      off:ov.querySelectorAll('.ra-off').length, on:ov.querySelectorAll('.ra-on').length,
+      max:ov.querySelectorAll('.ra-max').length, lock:ov.querySelectorAll('.ra-lock').length,
+      readyBtn:ov.querySelectorAll('.ra-b-ready').length, nospBtn:ov.querySelectorAll('.ra-b-nosp').length,
+      disBtn:ov.querySelectorAll('.ra-b-dis').length,
+      sample:items.slice(0,4).map(function(e){
+        var bd=e.querySelector('.ra-sk-badge');
+        return {sk:e.dataset.sk, tier:e.dataset.tier, badge:bd?bd.textContent:null, cls:e.className,
+          ic:e.querySelector('.ra-sk-ic')?(e.querySelector('.ra-sk-ic').naturalWidth>0?'ok':'broken'):'none'};
+      })};
+  };
+})();
