@@ -114,7 +114,130 @@
     return d.id.slice(0,3)+'1';
   }
 
+
+  /* ── v819: 인라인 !important 직접 덮어쓰기 ────────────────────────────
+     ★근본 원인(실측)★ g12 가 카드마다
+         item.style.setProperty('position','static','important')
+         item.style.setProperty('padding','6px 8px','important')
+     를 건다. 인라인 !important 는 스타일시트 !important 를 이긴다 →
+         · position:static  ⇒ 배지(absolute)가 "카드"가 아닌 상위 기준으로 배치
+         · padding:6px      ⇒ 헤더 스트립 공간이 확보되지 않아 이름이 배지 높이까지 올라옴
+     두 가지가 합쳐져 "제목 ↔ 비활성 배지" 겹침이 계속 재발했다.
+     ⇒ 스타일시트로는 이길 수 없다. 같은 요소에 JS로 인라인 !important 를 다시 걸어
+       g12 렌더 직후(restate)마다 확정한다. */
+  function fit(item){
+    try{
+      var st = item.style;
+      st.setProperty('position','relative','important');
+      st.setProperty('padding','25px 7px 7px 7px','important');
+      st.setProperty('min-height','136px','important');
+      st.setProperty('overflow','hidden','important');
+      st.setProperty('box-sizing','border-box','important');
+      st.setProperty('display','flex','important');
+      st.setProperty('flex-direction','column','important');
+
+      var main = item.querySelector('.sk-main') || item.querySelector('div');
+      if(main){
+        main.style.setProperty('display','flex','important');
+        main.style.setProperty('flex-direction','column','important');
+        main.style.setProperty('padding-left','31px','important');
+        main.style.setProperty('padding-right','0','important');
+        main.style.setProperty('min-width','0','important');
+        main.style.setProperty('flex','1 1 auto','important');
+      }
+      var b = item.querySelector('b');
+      if(b){
+        b.style.setProperty('display','block','important');
+        b.style.setProperty('white-space','normal','important');
+        b.style.setProperty('overflow','visible','important');
+        b.style.setProperty('max-height','none','important');
+        b.style.setProperty('padding','0','important');
+        b.style.setProperty('margin','0','important');
+        b.style.setProperty('font-size','11px','important');
+        b.style.setProperty('line-height','1.28','important');
+        b.style.setProperty('letter-spacing','-.2px','important');
+        b.style.setProperty('word-break','keep-all','important');
+        b.style.setProperty('overflow-wrap','break-word','important');
+      }
+      var sm = item.querySelector('small');
+      if(sm){
+        sm.style.setProperty('display','block','important');
+        sm.style.setProperty('white-space','normal','important');
+        sm.style.setProperty('overflow','hidden','important');
+        sm.style.setProperty('max-height','25px','important');
+        sm.style.setProperty('padding','0','important');
+        sm.style.setProperty('margin','2px 0 0','important');
+        sm.style.setProperty('font-size','9.5px','important');
+        sm.style.setProperty('line-height','1.3','important');
+        sm.style.setProperty('word-break','keep-all','important');
+      }
+      var lv = item.querySelector('.sk-lv');
+      if(lv){
+        lv.style.setProperty('display','block','important');
+        lv.style.setProperty('margin-top','auto','important');
+        lv.style.setProperty('font-size','10.5px','important');
+        lv.style.setProperty('white-space','nowrap','important');
+      }
+      var ic = item.querySelector('.ra-sk-ic');
+      if(ic){
+        ic.style.setProperty('position','absolute','important');
+        ic.style.setProperty('top','26px','important');
+        ic.style.setProperty('left','6px','important');
+        ic.style.setProperty('width','25px','important');
+        ic.style.setProperty('height','25px','important');
+        ic.style.setProperty('z-index','2','important');
+      }
+      var tr = item.querySelector('.ra-sk-tier');
+      if(tr){
+        tr.style.setProperty('position','absolute','important');
+        tr.style.setProperty('top','3px','important');
+        tr.style.setProperty('left','7px','important');
+        tr.style.setProperty('right','auto','important');
+        tr.style.setProperty('font-size','8px','important');
+        tr.style.setProperty('z-index','3','important');
+      }
+      var bd = item.querySelector('.ra-sk-badge');
+      if(bd){
+        bd.style.setProperty('position','absolute','important');
+        bd.style.setProperty('top','2px','important');
+        bd.style.setProperty('bottom','auto','important');
+        bd.style.setProperty('right','5px','important');
+        bd.style.setProperty('z-index','3','important');
+      }
+      var btns = item.querySelectorAll('button');
+      for(var i=0;i<btns.length;i++){
+        btns[i].style.setProperty('height','26px','important');
+        btns[i].style.setProperty('font-size','13px','important');
+        btns[i].style.setProperty('border-radius','8px','important');
+        btns[i].style.setProperty('padding','0','important');
+      }
+    }catch(e){}
+  }
+
+  /* ── v819: SP 안내줄 — 좁은 폭에서 '저장]' 이 줄바꿈/잘리던 문제 ──────
+     원문 '보유 SP: 0 · 누적 획득: 0 — 변경 후 [💾 저장]' 은 390px 에서 넘친다.
+     숫자와 안내를 분리해 flex-wrap 시킨다(정보 손실 없음). */
+  function spPanel(){
+    var el = document.getElementById('sk-sp');
+    if(!el || el.querySelector('.ra-sp-a')) return;
+    var sp=spNow(), tot=null;
+    try{ var s2=spState(); if(s2) tot=+s2.total||0; }catch(e){}
+    el.innerHTML = '<span class="ra-sp-a">보유 SP <b>'+(sp==null?'0':sp)+'</b></span>'
+      + '<span class="ra-sp-b">누적 '+(tot==null?'0':tot)+'</span>'
+      + '<span class="ra-sp-c">변경 후 💾 저장</span>';
+    el.style.setProperty('display','flex','important');
+    el.style.setProperty('flex-wrap','wrap','important');
+    el.style.setProperty('align-items','center','important');
+    el.style.setProperty('gap','3px 9px','important');
+    el.style.setProperty('font-size','10.5px','important');
+    el.style.setProperty('line-height','1.35','important');
+    el.style.setProperty('white-space','normal','important');
+    el.style.setProperty('overflow','visible','important');
+    el.style.setProperty('height','auto','important');
+  }
+
   function restate(item, d, lv, locked, sp){
+    fit(item);
     d  = d  || defOf(item) || {};
     lv = (lv==null) ? (function(){ try{ return wLv(d.id)||0; }catch(e){ return 0; } })() : lv;
     sp = (sp==null) ? spNow() : sp;
@@ -158,6 +281,7 @@
     if(!ov) return;
     var items = ov.querySelectorAll('.sk-item,.tk-item');
     for(var i=0;i<items.length;i++) paint(items[i]);
+    try{ spPanel(); }catch(e){}
     /* SP 0 안내 */
     try{
       var spEl = document.getElementById('sk-sp');
@@ -325,6 +449,42 @@
     (document.body||document.head).appendChild(st);
   }
   style3();
+
+  /* ── v819: 헤더 스트립 확정 · 잠금 해치 충돌 제거 ──────────────────── */
+  function style4(){
+    if(document.getElementById('ui-v819-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v819-lab';
+    st.textContent =
+      'html body .sk-item,html body .tk-item{position:relative !important;padding:25px 7px 7px 7px !important}'
+      + 'html body .sk-item::after,html body .tk-item::after{content:"" !important;position:absolute !important;'
+      + 'left:0 !important;right:0 !important;top:0 !important;height:19px !important;inset:auto 0 auto 0 !important;'
+      + 'background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,0)) !important;'
+      + 'border-bottom:1px solid rgba(255,255,255,.08) !important;pointer-events:none !important;z-index:1 !important}'
+      + 'html body .sk-item.ra-lock::after,html body .tk-item.ra-lock::after{content:none !important;display:none !important}'
+      + 'html body .sk-item.ra-lock,html body .tk-item.ra-lock{box-shadow:inset 0 0 0 999px rgba(70,0,0,.14),'
+      + 'inset 0 1px 0 rgba(255,255,255,.06) !important;filter:grayscale(.78) brightness(.78) !important}'
+      + 'html body .sk-item .ra-sk-badge,html body .tk-item .ra-sk-badge{top:2px !important;bottom:auto !important;'
+      + 'right:5px !important;font-size:8px !important;line-height:1.15 !important;padding:2.5px 5px !important}'
+      + 'html body .sk-item .ra-sk-tier,html body .tk-item .ra-sk-tier{top:3px !important;left:7px !important;right:auto !important;'
+      + 'font-size:8px !important;line-height:1.2 !important;color:#93a6c6 !important;letter-spacing:.5px !important;z-index:3 !important}'
+      + 'html body .sk-main,html body .tk-item .sk-main{display:flex !important;flex-direction:column !important;'
+      + 'padding-left:31px !important;min-width:0 !important}'
+      + 'html body .sk-item b,html body .tk-item b{display:block !important;overflow:visible !important;max-height:none !important;'
+      + 'padding:0 !important;font-size:11px !important;line-height:1.28 !important;-webkit-line-clamp:unset !important;'
+      + '-webkit-box-orient:unset !important;word-break:keep-all !important}'
+      + 'html body .sk-item .sk-lv,html body .tk-item .sk-lv{margin-top:auto !important;display:block !important}'
+      + 'html body .sk-item .ra-sk-ic,html body .tk-item .ra-sk-ic{top:26px !important;left:6px !important;'
+      + 'width:25px !important;height:25px !important;border-radius:7px !important;z-index:2 !important}'
+      + 'html body .ra-sp-a,html body .ra-sp-b,html body .ra-sp-c{white-space:nowrap !important}'
+      + 'html body .ra-sp-a b{color:#ffd75e !important;font-size:12px !important}'
+      + 'html body .ra-sp-b{color:#a8b8d6 !important}'
+      + 'html body .ra-sp-c{color:#9aa9c4 !important;opacity:.9 !important}'
+      + 'html body #sk-sp{display:flex !important;flex-wrap:wrap !important;align-items:center !important;'
+      + 'gap:3px 9px !important;font-size:10.5px !important;line-height:1.35 !important;white-space:normal !important;'
+      + 'overflow:visible !important;height:auto !important;max-height:none !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style4();
   var n=0, tick=function(){
     var ov=document.getElementById('overlay-skill');
     if(ov){ try{ run(); }catch(e){} }

@@ -24,11 +24,15 @@ DIAG = """()=>{
     const ic=e.querySelector('.ra-sk-ic'), bd=e.querySelector('.ra-sk-badge');
     const r=e.getBoundingClientRect();
     const br=bd?bd.getBoundingClientRect():null;
+    const trEl=e.querySelector('.ra-sk-tier'); const trR=trEl?trEl.getBoundingClientRect():null;
+    const bR=bEl?bEl.getBoundingClientRect():null;
+    const inter=(a,b)=>{if(!a||!b)return 0;const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));return Math.round(w*h);};
+    const ovName=inter(br,bR), ovTier=inter(br,trR);
     const btns=[...e.querySelectorAll('button')].map(b=>({
       t:(b.textContent||'').trim(), dis:b.disabled, op:getComputedStyle(b).opacity,
       col:getComputedStyle(b).color, brd:getComputedStyle(b).borderStyle,
       cls:[...b.classList].filter(c=>c.indexOf('ra-b-')===0).join(',')}));
-    return {sk:e.dataset.sk, tier:e.dataset.tier, nmTxt:nmTxt, nmClip:nmClip,
+    return {sk:e.dataset.sk, tier:e.dataset.tier, nmTxt:nmTxt, nmClip:nmClip, ovName:ovName, ovTier:ovTier,
       cls:[...e.classList].filter(c=>c.indexOf('ra-')===0).join(','),
       badge:bd?bd.textContent.trim():null,
       icon: ic ? (ic.naturalWidth>0?'ok':'broken') : 'none',
@@ -36,7 +40,11 @@ DIAG = """()=>{
       badgeOut: br ? Math.round(Math.max(0, br.right-(r.left+r.width), (r.left-br.left))) : null,
       btns:btns};
   });
+  const spE=document.getElementById('sk-sp');
+  const spKids=spE?[...spE.children].map(c=>Math.round(c.scrollWidth-c.clientWidth)):[];
   return {n:items.length, rows:rows,
+    spClip: spE?Math.round(spE.scrollHeight-spE.clientHeight):null,
+    spKids: spKids,
     icons:ov.querySelectorAll('.ra-sk-ic').length,
     sp:(document.getElementById('sk-sp')||{}).textContent||''};
 }"""
@@ -64,6 +72,8 @@ async def run_round(pw, rnd, bad, log):
             elif r['badge'] not in ('비활성','최대','활성 1/3','활성 2/3') and '잠금' not in r['badge']:
                 bad.append(f"ROUND{rnd} {tag} 알 수 없는 배지 '{r['badge']}'")
             if r.get('nmClip'): bad.append(f"ROUND{rnd} {tag} 이름 말줄임/넘침 '{r.get('nmTxt')}'")
+            if r.get('ovName'): bad.append(f"ROUND{rnd} {tag} 제목↔상태배지 겹침 {r['ovName']}px²")
+            if r.get('ovTier'): bad.append(f"ROUND{rnd} {tag} 티어↔상태배지 겹침 {r['ovTier']}px²")
             if r['overflow'] > 2: bad.append(f"ROUND{rnd} {tag} 카드 내용 넘침 {r['overflow']}px")
             if r['badgeOut'] and r['badgeOut'] > 1: bad.append(f"ROUND{rnd} {tag} 배지 카드 밖")
             cls = r['cls'] or ''
@@ -77,6 +87,9 @@ async def run_round(pw, rnd, bad, log):
                not any('ra-b-lock' in (b['cls'] or '') for b in r['btns']):
                 bad.append(f"ROUND{rnd} {tag} + 버튼 상태가 dis 하나로만 표시됨")
         if errs: bad.append(f'ROUND{rnd} 콘솔 에러: '+'; '.join(errs[:2]))
+        if d.get('spClip') and d['spClip']>1: bad.append(f"ROUND{rnd} SP 안내줄 세로 잘림 {d['spClip']}px")
+        for i,kw in enumerate(d.get('spKids') or []):
+            if kw>1: bad.append(f'ROUND{rnd} SP 안내 조각 {i} 가로 잘림 {kw}px')
         ov = await pg.evaluate("()=>{const o=document.getElementById('overlay-skill').querySelector('.rpanel');const r=o.getBoundingClientRect();return {x:Math.round(r.left),y:Math.round(r.top),width:Math.round(r.width),height:Math.round(r.height)};}")
         await pg.screenshot(path=os.path.join(ROOT,'shots',f'v816_lab_r{rnd}.png'), clip=ov)
         if rnd == 1:
