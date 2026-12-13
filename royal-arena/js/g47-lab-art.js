@@ -295,6 +295,15 @@
         else if(cl.contains('ra-b-nosp'))  skin={bg:'linear-gradient(180deg,#a2544c,#65302b)', bd:'2px solid #ffb3a6', fg:'#ffefea', sh:'0 2px 5px rgba(0,0,0,.6)'};
         else if(cl.contains('ra-b-lock'))  skin={bg:'linear-gradient(180deg,#784347,#4d272b)', bd:'2px dashed #ffa99e', fg:'#ffe9e4', sh:'0 2px 5px rgba(0,0,0,.6)'};
         else                              skin={bg:'linear-gradient(180deg,#6c80a8,#465571)', bd:'2px solid #c3d2ec', fg:'#f7faff', sh:'inset 0 1px 0 rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.6)'};
+        /* v830 ★지시★ "비활성이면 +-도 비활성화" — 비활성/잠금 카드의 버튼은
+           카드와 같은 톤(무채 슬레이트)으로 가라앉힌다. 단 '지금 실제로 투자
+           가능한 +'(ra-b-ready)는 금색을 유지한다 — 그것까지 죽이면 투자 자체가
+           불가능해 보이기 때문. SP 0 인 통상 상태에서는 전 버튼이 회색이 된다. */
+        var dimmed = item.classList.contains('ra-off') || item.classList.contains('ra-lock');
+        if(dimmed && !cl.contains('ra-b-ready')){
+          skin={bg:'linear-gradient(180deg,#3a4257,#232a3a)', bd:'1.5px solid #5b6884', fg:'#8c9ab1',
+                sh:'inset 0 -2px 3px rgba(0,0,0,.5)'};
+        }
         btns[i].style.setProperty('background',skin.bg,'important');
         btns[i].style.setProperty('border',skin.bd,'important');
         btns[i].style.setProperty('color',skin.fg,'important');
@@ -313,21 +322,26 @@
      숫자와 안내를 분리해 flex-wrap 시킨다(정보 손실 없음). */
   function spPanel(){
     var el = document.getElementById('sk-sp');
-    if(!el || el.querySelector('.ra-sp-a')) return;
-    var sp=spNow(), tot=null;
+    if(!el) return;
+    var sp = labSp(), tot = null;
     try{ var s2=spState(); if(s2) tot=+s2.total||0; }catch(e){}
-    el.innerHTML = '<span class="ra-sp-a">보유 SP <b>'+(sp==null?'0':sp)+'</b></span>'
-      + '<span class="ra-sp-b">누적 '+(tot==null?'0':tot)+'</span>'
-      + '<span class="ra-sp-c">변경 후 💾 저장</span>';
-    el.style.setProperty('display','flex','important');
-    el.style.setProperty('flex-wrap','wrap','important');
-    el.style.setProperty('align-items','center','important');
-    el.style.setProperty('gap','3px 9px','important');
-    el.style.setProperty('font-size','10.5px','important');
-    el.style.setProperty('line-height','1.35','important');
-    el.style.setProperty('white-space','normal','important');
-    el.style.setProperty('overflow','visible','important');
-    el.style.setProperty('height','auto','important');
+    if(!el.querySelector('.ra-sp-a')){
+      el.innerHTML = '<span class="ra-sp-a"></span><span class="ra-sp-b"></span>'
+        + '<span class="ra-sp-d"></span><span class="ra-sp-c">변경 후 \uD83D\uDCBE 저장</span>';
+      el.style.setProperty('display','flex','important');
+      el.style.setProperty('flex-wrap','wrap','important');
+      el.style.setProperty('align-items','center','important');
+      el.style.setProperty('gap','3px 9px','important');
+      el.style.setProperty('font-size','10.5px','important');
+      el.style.setProperty('line-height','1.35','important');
+      el.style.setProperty('white-space','normal','important');
+      el.style.setProperty('overflow','visible','important');
+      el.style.setProperty('height','auto','important');
+    }
+    var a=el.querySelector('.ra-sp-a'), b=el.querySelector('.ra-sp-b'), d=el.querySelector('.ra-sp-d');
+    if(a) a.innerHTML = '보유 SP <b>'+(sp==null?'0':sp)+'</b>';
+    if(b) b.textContent = '\uB204\uC801 '+(tot==null?'0':tot);
+    if(d) d.textContent = (sp!==null && sp<1) ? '\u00B7 SP \uC5C6\uC74C: + \uBE44\uD65C\uC131' : '';
   }
 
   function restate(item, d, lv, locked, sp){
@@ -801,6 +815,26 @@
     (document.body||document.head).appendChild(st);
   }
   style9();
+
+  /* ── v830: 비활성 카드 버튼 톤다운 ─────────────────────────────────── */
+  function style10(){
+    if(document.getElementById('ui-v830-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v830-lab';
+    st.textContent =
+      'html body .sk-item.ra-off button::before,html body .tk-item.ra-off button::before,'
+      + 'html body .sk-item.ra-lock button::before,html body .tk-item.ra-lock button::before{opacity:.45 !important}'
+      + 'html body .sk-item.ra-off button,html body .tk-item.ra-off button,'
+      + 'html body .sk-item.ra-lock button,html body .tk-item.ra-lock button{'
+      + 'text-shadow:none !important;font-weight:700 !important}'
+      /* 투자 가능한 + 는 비활성 카드에서도 금색 유지 */
+      + 'html body .sk-item.ra-off button.ra-b-ready,html body .tk-item.ra-off button.ra-b-ready{'
+      + 'background:linear-gradient(180deg,#f2c94f,#b4881b) !important;border:2px solid #fff1b8 !important;'
+      + 'color:#2b1c00 !important;box-shadow:0 0 12px rgba(255,214,90,.8),inset 0 1px 0 rgba(255,255,255,.55) !important}'
+      + 'html body .ra-sp-d{color:#ff9d9d !important;font-weight:700 !important;white-space:nowrap !important}'
+      + 'html body .ra-sp-a b{color:#ffd75e !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style10();
 
   /* v829: -/+ 클릭 → 세션 델타. 저장 버튼 → 델타 초기화(저장값이 진실이 된다) */
   if(!window.__raLabDeltaHook){

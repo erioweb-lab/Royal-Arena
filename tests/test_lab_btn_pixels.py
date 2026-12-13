@@ -28,7 +28,8 @@ DIAG = """()=>{
     [...c.querySelectorAll('button')].forEach(b=>{
       const r=b.getBoundingClientRect();
       if(r.top<0||r.bottom>844) return;
-      out.push({t:(b.textContent||'').trim(), ci:ci,
+      out.push({t:(b.textContent||'').trim(), ci:ci
+      cls:[...b.classList].filter(c=>c.indexOf('ra-b-')===0).join(','),
         x:r.left,y:r.top,w:r.width,h:r.height,
         cx:cr.left,cy:cr.top,cw:cr.width,ch:cr.height,
         below:Math.round(r.bottom-(cr.top+cr.height)), above:Math.round(cr.top-r.top),
@@ -95,8 +96,12 @@ async def round_once(pw, rnd, bad, log):
             edge = fill - bg
             ink = sum(1 for v in inner if abs(v-fill)>45)/len(inner)
             ok_edges.append(edge); ok_inks.append(ink)
-            if edge < MIN_EDGE:
-                bad.append(f"ROUND{rnd} {tag} 채움-배경 대비 {edge:.0f} (기준 {MIN_EDGE:.0f})")
+            # v830: 비활성 카드는 일부러 카드와 같은 톤 → 금색 CTA 에만 대비 요구
+            if 'ra-b-ready' in (b.get('cls') or ''):
+                if edge < MIN_EDGE:
+                    bad.append(f"ROUND{rnd} {tag} 금색 버튼 대비 {edge:.0f} (기준 {MIN_EDGE:.0f})")
+            elif edge < -30:
+                bad.append(f"ROUND{rnd} {tag} 회색 버튼이 배경보다 과하게 어두움 {edge:.0f}")
             if ink < MIN_INK:
                 bad.append(f"ROUND{rnd} {tag} 기호 밝기차 비율 {ink:.3f} (기준 {MIN_INK})")
             checked+=1

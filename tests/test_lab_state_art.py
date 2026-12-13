@@ -38,7 +38,8 @@ DIAG = """()=>{
     const vcs=vl?getComputedStyle(vl):null;
     const btns=[...e.querySelectorAll('button')].map(x=>{
       const q=x.getBoundingClientRect(); const cs=getComputedStyle(x);
-      return {t:(x.textContent||'').trim(), x:q.left,y:q.top,w:q.width,h:q.height,
+      return {t:(x.textContent||'').trim(), cls:[...x.classList].filter(c=>c.indexOf('ra-b-')===0).join(','),
+              x:q.left,y:q.top,w:q.width,h:q.height,
         below:Math.round(q.bottom-(r.top+r.height)), above:Math.round(r.top-q.top),
         clip:Math.round(Math.max(0,x.scrollWidth-x.clientWidth)+Math.max(0,x.scrollHeight-x.clientHeight)),
         bg:cs.backgroundImage};});
@@ -140,7 +141,10 @@ async def round_once(pw, rnd, bad, log):
                         if 0<=xx<W and 0<=yy<H: inner.append(px[xx,yy])
                 ink = (sum(1 for v in inner if abs(v-fill)>45)/len(inner)) if inner else 0
                 edges.append(fill-bg); inks.append(ink)
-                if fill-bg < MIN_EDGE: bad.append('ROUND%d %s 버튼 %s 대비 %.0f (기준 %.0f)'%(rnd,r['sk'],b['t'],fill-bg,MIN_EDGE))
+                if 'ra-b-ready' in (b.get('cls') or ''):
+                    if fill-bg < MIN_EDGE: bad.append('ROUND%d %s 금색버튼 대비 %.0f (기준 %.0f)'%(rnd,r['sk'],fill-bg,MIN_EDGE))
+                elif fill-bg < -30:
+                    bad.append('ROUND%d %s 회색버튼 과도하게 어두움 %.0f'%(rnd,r['sk'],fill-bg))
                 if ink < MIN_INK: bad.append('ROUND%d %s 버튼 %s 기호 %.3f (기준 %.3f)'%(rnd,r['sk'],b['t'],ink,MIN_INK))
                 cb+=1
         if cb < 8: bad.append('ROUND%d 검사 버튼 %d개 (기대 8+)'%(rnd,cb))
