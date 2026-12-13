@@ -19,11 +19,15 @@ def chk(cond, label):
 DECK = """()=>{const R=e=>e.getBoundingClientRect();
  const hit=(a,b)=>!(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5);
  const cs=[...document.querySelectorAll('#deck-edit .card')];
+ /* v814: 등급은 .grb → 배지 행(.ra-gr) 으로 이동. 새 구조를 기준으로 측정한다. */
  let badges=0,coverNm=0,coverSt=0,outCard=0;
- for(const c of cs){const b=c.querySelector('.grb'); if(!b)continue; badges++;
+ for(const c of cs){const b=c.querySelector('.ra-gr'); if(!b)continue; badges++;
   const cb=R(c),bb=R(b),nm=c.querySelector('.nm'),st=c.querySelector('.st');
   if(bb.left<cb.left-.5||bb.right>cb.right+.5||bb.top<cb.top-.5||bb.bottom>cb.bottom+.5)outCard++;
-  if(nm&&hit(bb,R(nm)))coverNm++; if(st&&hit(bb,R(st)))coverSt++;}
+  /* 배지 행 전체가 이름/스탯 행을 덮으면 안 된다 */
+  const meta=c.querySelector('.ra-meta');
+  if(nm&&meta&&hit(R(meta),R(nm)))coverNm++;
+  if(st&&meta&&hit(R(meta),R(st)))coverSt++;}
  const dc=document.querySelectorAll('#dk-deck .card').length; const sec=[...document.querySelectorAll('#deck-edit .sec')].map(e=>e.textContent).join('|');
  const sb=[...document.querySelectorAll('#dk-slots button')];
  let slotOver=0; const vw=innerWidth;

@@ -126,6 +126,16 @@ async def run_round(pw, rnd, bad, log):
     for w, rows in battle.items():
         if len(rows) != 4: bad.append(f'ROUND{rnd} 손패 {w}px {len(rows)}장 (기대 4)')
         judge(rows, f'손패{w}', rnd, bad)
+        for r in rows:
+            # 손패는 공격력/체력이 실제로 보여야 한다(아트에 밀려 사라지면 실패)
+            if not r.get('st') or r['st']['h'] < 10:
+                bad.append(f"ROUND{rnd} 손패{w} {r['nmTxt']} 스탯 행 없음/숨음 ({r.get('st')})")
+            elif r['st']['b'] > r['card']['bottom'] + 2.5:
+                # st.y 는 '뷰포트 절대 좌표'라 카드 높이와 비교하면 안 된다(테스트 버그) → 하단끼리 비교.
+                bad.append(f"ROUND{rnd} 손패{w} {r['nmTxt']} 스탯이 카드 밖 "
+                           f"(stBottom={round(r['st']['b'])} cardBottom={round(r['card']['bottom'])})")
+            if not (r.get('nmTxt') or '').strip():
+                bad.append(f"ROUND{rnd} 손패{w} 이름 없음")
     if errs: bad.append(f'ROUND{rnd} 콘솔 에러: '+'; '.join(errs[:2]))
 
     d0 = deck[0] if deck else {}

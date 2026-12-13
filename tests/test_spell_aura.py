@@ -10,26 +10,22 @@ PORT = 4199
 HIDE = """()=>{let n=0;[...document.querySelectorAll('div,pre,section')].forEach(e=>{const t=(e.textContent||'');
 if(/ENEMYD|TIME:ok/.test(t)&&e.children.length<60&&e.getBoundingClientRect().width>40){e.style.setProperty('display','none','important');n++;}});return n;}"""
 
-# 즉시 피해를 주는 주문(번개)으로 원소 배율만 분리 측정한다.
-# 투사체형(파이어볼)은 비행 대기 상태면 피해 시점을 계측할 수 없어 판정에 쓰지 않는다.
+# 주문 부작용(번개 연쇄·지속 존)이 배율 측정을 오염시키므로,
+# 원소 브리지 경로(__raSpellKey + fromSpell)를 직접 호출해 배율만 분리 측정한다.
 CAST = """(status)=>{
   const U=(typeof units!=='undefined')?units:null;
   if(!U) return {err:'no units'};
   window.__bossElemInfo=function(){ return {id:status}; };
   const b={key:'boss',team:'red',isTower:false,isBoss:true,hp:1e9,maxHp:1e9,r:0.62,x:9,y:3.2,shield:0,
            dead:false,slowT:0,stun:0,frozenT:0,burnT:0,rotT:0,warpT:0,burnDps:0,burnAcc:0};
-  /* 번개의 연쇄(_ch)가 다른 적을 함께 맞아 2회 피해가 누적되면 배율 비교가 오염된다
-     → 측정 중 다른 적은 잠시 dead 처리하고 끝나면 되돌린다. */
-  const others=[];
-  for(let k2=0;k2<U.length;k2++){ const o=U[k2]; if(o&&o!==b&&o.team==='red'&&!o.dead){ o.dead=true; others.push(o); } }
   U.push(b);
-  const h0=b.hp;
-  let err=null;
-  try{ window.castSpellBase('zap','blue',9,3.2); }catch(e){ err=String(e).slice(0,80); }
+  const h0=b.hp, prev=window.__raSpellKey;
+  window.__raSpellKey='thunder';            /* 번개 주문 피해와 같은 조건 */
+  try{ window.dealDamage(b, 500, 'blue', true); }catch(e){ window.__raSpellKey=prev;
+        const i=U.indexOf(b); if(i>=0) U.splice(i,1); return {err:String(e).slice(0,80)}; }
+  window.__raSpellKey=prev;
   const dmg=Math.round(h0-b.hp);
   const i=U.indexOf(b); if(i>=0) U.splice(i,1);
-  for(const o of others) o.dead=false;
-  if(err) return {err:err};
   return {dmg:dmg, bossElem:window.__raAffBossElem?window.__raAffBossElem():null};
 }"""
 

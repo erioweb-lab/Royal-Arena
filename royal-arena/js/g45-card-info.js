@@ -113,8 +113,11 @@
     /* 열 폭을 명시하지 않으면 아트의 width:100%(순환)로 열이 0px 로 붕괴한다 — 실측 cw=2px.
        열을 카드 폭으로 고정해 이름·배지·스탯이 카드 폭을 그대로 쓰게 한다. */
     st.setProperty('grid-template-columns', '100%', 'important');
+    /* 아트 행을 1fr 로 두면 이미지 고유 높이에 밀려 아래 행이 카드 밖으로 나간다(실측 재현).
+       남은 높이를 px 로 계산해 고정한다. */
+    var artPx = Math.max(0, S.h - (S.badge + S.name + S.stat));
     st.setProperty('grid-template-rows',
-      'minmax(0,1fr) '+S.badge+'px '+S.name+'px '+S.stat+'px', 'important');
+      artPx+'px '+S.badge+'px '+S.name+'px '+S.stat+'px', 'important');
     st.setProperty('grid-auto-flow', 'row', 'important');
     st.setProperty('row-gap', '0', 'important');
     st.setProperty('padding', '0', 'important');
@@ -131,6 +134,7 @@
       art.style.setProperty('overflow', 'hidden', 'important');
       art.style.setProperty('display', 'block', 'important');
       art.style.setProperty('width', '100%', 'important');
+      art.style.setProperty('height', '100%', 'important');
     }
     var artImg = card.querySelector('.emoji img') || card.querySelector('img');
     if(artImg){
@@ -179,6 +183,9 @@
       stat.style.setProperty('grid-row', '4', 'important');
       stat.style.setProperty('grid-column', '1 / -1', 'important');
       stat.style.setProperty('width', '100%', 'important');
+      stat.style.setProperty('z-index', '6', 'important');
+      stat.style.setProperty('visibility', 'visible', 'important');
+      stat.style.setProperty('opacity', '1', 'important');
       stat.style.setProperty('height', S.stat+'px', 'important');
       stat.style.setProperty('line-height', S.stat+'px', 'important');
       stat.style.setProperty('background', '#0b1322', 'important');
@@ -330,7 +337,34 @@
       + 'html body .ra-st2 .a,html body #deck-edit .card .st .a{color:#ffd9a0 !important}'
       + 'html body .ra-st2 .h,html body #deck-edit .card .st .h{color:#8fe6a8 !important;'
       + 'border-left:1px solid rgba(255,255,255,.22) !important}'
-      + 'html body .ra-st2:not(.two),html body #deck-edit .card .st:not(.two){color:#ffd9a0 !important}';
+      + 'html body .ra-st2:not(.two),html body #deck-edit .card .st:not(.two){color:#ffd9a0 !important}'
+      /* 기존 등급 배지(.grb)가 아트 좌하단에 남아 새 배지 행과 중복된다 → 카드에서는 숨김 */
+      + 'html body #deck-edit .card .grb,html body #screen-battle #hand-row .card .grb{display:none !important}'
+      /* ── 레이아웃을 CSS 로도 깔아둔다 ──
+         카드는 syncHand/덱 재렌더로 수시로 새로 만들어지고, 새 노드는 JS 가 붙기 전
+         한 프레임 동안 옛 78px 레이아웃으로 그려져 스탯이 카드 밖으로 나갔다.
+         CSS 규칙이면 생성 즉시 올바른 4행으로 배치된다(JS 인라인은 보강). */
+      + 'html body #screen-battle #hand-row .card{height:92px !important;min-height:92px !important;max-height:92px !important;'
+      + 'display:grid !important;grid-template-columns:100% !important;'
+      + 'grid-template-rows:50px 13px 13px 16px !important;row-gap:0 !important;padding:0 !important;'
+      + 'overflow:hidden !important;align-items:stretch !important}'
+      + 'html body #screen-battle #hand-row .card > .emoji{grid-row:1 !important;grid-column:1/-1 !important;min-height:0 !important;overflow:hidden !important}'
+      + 'html body #screen-battle #hand-row .card > .ra-meta{grid-row:2 !important;grid-column:1/-1 !important}'
+      + 'html body #screen-battle #hand-row .card > .nm{grid-row:3 !important;grid-column:1/-1 !important}'
+      + 'html body #screen-battle #hand-row .card > .ra-st2{grid-row:4 !important;grid-column:1/-1 !important;'
+      + 'height:16px !important;line-height:16px !important;background:#0b1322 !important;z-index:6 !important}'
+      + '@media (max-height:660px){'
+      + 'html body #screen-battle #hand-row .card{height:84px !important;min-height:84px !important;max-height:84px !important;'
+      + 'grid-template-rows:44px 12px 12px 15px !important}'
+      + 'html body #screen-battle #hand-row .card > .ra-st2{height:15px !important;line-height:15px !important}}'
+      + 'html body #deck-edit .card{display:grid !important;grid-template-columns:100% !important;'
+      + 'grid-template-rows:51px 13px 12px 16px !important;row-gap:0 !important;overflow:hidden !important}'
+      + 'html body #deck-edit .card > img,html body #deck-edit .card > .emoji{grid-row:1 !important;grid-column:1/-1 !important;'
+      + 'min-height:0 !important;height:100% !important;object-fit:cover !important}'
+      + 'html body #deck-edit .card > .ra-meta{grid-row:2 !important;grid-column:1/-1 !important}'
+      + 'html body #deck-edit .card > .nm{grid-row:3 !important;grid-column:1/-1 !important}'
+      + 'html body #deck-edit .card > .st{grid-row:4 !important;grid-column:1/-1 !important;'
+      + 'height:16px !important;line-height:16px !important;background:#0b1322 !important}';
     (document.body || document.head).appendChild(st);
   }
   style();
@@ -342,7 +376,7 @@
   try{
     if(window.MutationObserver){
       var q=0, mo=new MutationObserver(function(){ if(q) return; q=1;
-        setTimeout(function(){ q=0; try{ run(); }catch(e){} }, 90); });
+        setTimeout(function(){ q=0; try{ run(); }catch(e){} }, 40); });
       mo.observe(document.body, {childList:true, subtree:true});
     }
   }catch(e){}
