@@ -242,6 +242,45 @@
   }
 
   style();
+
+  /* ── v817: 판독 지적 수복 ─────────────────────────────────────────────
+     ① 이름 말줄임 — b 에 padding-right:44px 를 줘서 폭이 부족했다 → 티어 라벨 폭(18px)만 비움
+     ② 배지가 + 버튼과 같은 하단 모서리에 있어 겹쳤다 → 버튼 행 위(bottom:36px)로 올리고
+        테두리만이 아니라 **불투명 채움**으로 대비를 올린다
+     ③ 티어별 프레임 색을 넣어 카드가 단조롭지 않게 */
+  function style2(){
+    if(document.getElementById('ui-v817-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v817-lab';
+    st.textContent =
+      'html body .sk-item b,html body .tk-item b{padding-right:20px !important;font-size:11.5px !important;'
+      + '-webkit-line-clamp:2 !important;line-height:1.3 !important}'
+      + 'html body .sk-item small,html body .tk-item small{padding-right:0 !important;font-size:9.5px !important;'
+      + 'line-height:1.3 !important;-webkit-line-clamp:2 !important}'
+      + 'html body .sk-item .ra-sk-tier,html body .tk-item .ra-sk-tier{top:4px !important;right:5px !important;'
+      + 'font-size:7.5px !important;opacity:.75 !important}'
+      + 'html body .sk-item .ra-sk-badge,html body .tk-item .ra-sk-badge{bottom:36px !important;right:5px !important;'
+      + 'font-size:8.5px !important;padding:3px 6px !important;font-weight:800 !important}'
+      + 'html body .ra-sk-badge.off{color:#dbe4f5 !important;border-color:#5b6b8c !important;background:#2b3550 !important}'
+      + 'html body .ra-sk-badge.on{color:#0d1a12 !important;border-color:#4fd07a !important;background:#4fd07a !important}'
+      + 'html body .ra-sk-badge.mx{color:#241a02 !important;border-color:#ffd75e !important;background:#ffd75e !important}'
+      + 'html body .ra-sk-badge.lk{color:#2a0d0d !important;border-color:#e06a6a !important;background:#e06a6a !important}'
+      + 'html body .sk-item,html body .tk-item{min-height:122px !important}'
+      + 'html body .sk-item .ra-sk-ic,html body .tk-item .ra-sk-ic{width:32px !important;height:32px !important;top:8px !important}'
+      + 'html body .sk-item > div:first-of-type,html body .tk-item > div:first-of-type{padding-left:38px !important}'
+      /* 티어별 프레임 */
+      + 'html body .ra-sk[data-tier="1"]{border-color:#8a97bd !important}'
+      + 'html body .ra-sk[data-tier="2"]{border-color:#4a7fc0 !important}'
+      + 'html body .ra-sk[data-tier="3"]{border-color:#8a5fd6 !important}'
+      + 'html body .ra-sk[data-tier="4"]{border-color:#c9a227 !important}'
+      + 'html body .ra-sk[data-tier="5"]{border-color:#d0563f !important}'
+      + 'html body .ra-sk[data-tier="6"]{border-color:#39c2b0 !important}'
+      /* 버튼을 더 크게 · −/+ 형태 차이를 색으로도 */
+      + 'html body .sk-item button,html body .tk-item button{height:28px !important;font-size:13px !important;'
+      + 'border-radius:9px !important}'
+      + 'html body .sk-item button.ra-b-ready,html body .tk-item button.ra-b-ready{font-size:15px !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style2();
   var n=0, tick=function(){
     var ov=document.getElementById('overlay-skill');
     if(ov){ try{ run(); }catch(e){} }
