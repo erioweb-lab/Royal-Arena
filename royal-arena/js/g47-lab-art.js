@@ -59,12 +59,10 @@
     }
     var d = defOf(item);
     if(!d) return;
-    var lv = 0;
-    try{ lv = (typeof wLv==='function') ? wLv(d.id) : 0; }catch(e){ lv = 0; }
-    var sp = spNow();
+    var lv = labLv(d.id);
+    var sp = labSp();
     var need = (d.tier>=2) ? (d.tier-1) : 0;
-    var locked = false;
-    try{ locked = (typeof wLv==='function' && d.tier>=2) ? (wLv(colIdOf(d, need)) < 2) : false; }catch(e){ locked = false; }
+    var locked = (d.tier>=2) ? (labLv(prevId(d)) < 2) : false;
 
     /* 이름 앞 이모지(⚔️/🛡️/🧪)는 아이콘 아트가 대신하므로 제거 — 좁은 카드에서 이름 폭을 먹는다 */
     try{
@@ -104,7 +102,59 @@
       tt.textContent = TIER_LBL[d.tier||1] || ('T'+(d.tier||1));
       item.appendChild(tt);
     }
+    /* ④ 계열 워터마크 — 기존 계열 대표 아이콘을 큰 반투명 문양으로 깔아 카드 배경에 아트를 준다
+       (없는 신규 아트를 그리는 것이 아니라 이미 있는 자산의 재사용) */
+    if(!item.querySelector('.ra-sk-wm')){
+      var wm = document.createElement('img');
+      wm.className='ra-sk-wm'; wm.alt='';
+      wm.src = ico(BR_ICON[d.id.slice(0,3)] || 'ra_rl_ui_lab');
+      wm.onerror = function(){ this.style.display='none'; };
+      item.appendChild(wm);
+    }
+    /* ⑤ 비활성 흐림 베일 — 카드 내용 위에 어두운 막을 덮어 '비활성'을 흐리게 만든다.
+       배지·버튼은 베일 위(z-index)에 두어 읽히고 눌리게 유지한다. */
+    if(!item.querySelector('.ra-sk-veil')){
+      var vl = document.createElement('span');
+      vl.className='ra-sk-veil';
+      item.appendChild(vl);
+    }
+
     restate(item, d, lv, locked, sp);
+  }
+
+
+  /* ── v829 ★표시 버그 근본 원인★ ────────────────────────────────────
+     g12 의 wLv/wCanBuy/spState 작업본은 IIFE 내부 함수라 **전역에 없다**.
+     g47 이 typeof wLv==='function' 으로 확인했지만 항상 undefined → lv=0 →
+     저장된 레벨이 있어도 **모든 카드가 '비활성'** 으로 표시됐다.
+     ⇒ 전역 skillLv(localStorage) 를 기준으로 삼고, 화면에서 -/+ 를 누른
+       미저장 변경은 DELTA 로 얹어 즉시 반영한다(저장 시 DELTA 초기화). */
+  var DELTA = {};
+  function labLv(id){
+    var base = 0;
+    try{ if(typeof skillLv==='function') base = +skillLv(id)||0; }catch(e){}
+    return Math.max(0, Math.min(3, base + (DELTA[id]||0)));
+  }
+  function labSp(){
+    var s = null;
+    try{ var st=spState(); if(st) s = +st.sp||0; }catch(e){}
+    if(s === null) return null;
+    var used = 0; for(var k in DELTA) used += DELTA[k];
+    return s - used;
+  }
+  function labCanBuy(d){
+    if(!d) return false;
+    if(labLv(d.id) >= 3) return false;
+    if(d.tier>=2 && labLv(prevId(d)) < 2) return false;
+    var sp = labSp();
+    return (sp !== null && sp >= 1);
+  }
+  /* 선행 스킬 id — 같은 계열의 바로 아래 티어 */
+  function prevId(d){
+    var br = d.id.slice(0,3), t = d.tier||1;
+    if(t <= 1) return br+'1';
+    if(t === 2) return br+'1';
+    return br+(t-1);
   }
 
   function colIdOf(d, tier){
@@ -220,8 +270,12 @@
         row.style.setProperty('display','grid','important');
         row.style.setProperty('grid-template-columns','1fr 1fr','important');
         row.style.setProperty('gap','4px','important'); }
+      var mn2 = item.querySelector('.sk-main');
+      if(mn2) mn2.style.setProperty('z-index','1','important');
       var btns = item.querySelectorAll('button');
       for(var i=0;i<btns.length;i++){
+        btns[i].style.setProperty('position','relative','important');
+        btns[i].style.setProperty('z-index','3','important');
         btns[i].style.setProperty('height','28px','important');
         btns[i].style.setProperty('min-height','28px','important');
         btns[i].style.setProperty('min-width','0','important');
@@ -279,8 +333,8 @@
   function restate(item, d, lv, locked, sp){
     fit(item);
     d  = d  || defOf(item) || {};
-    lv = (lv==null) ? (function(){ try{ return wLv(d.id)||0; }catch(e){ return 0; } })() : lv;
-    sp = (sp==null) ? spNow() : sp;
+    lv = (lv==null) ? labLv(d.id) : lv;
+    sp = (sp==null) ? labSp() : sp;
     var bd = item.querySelector('.ra-sk-badge');
     if(!bd) return;
     var txt, cls;
@@ -299,8 +353,7 @@
       if((minus.textContent||'').trim() === '+' && (plus.textContent||'').trim() === '−'){
         var t0 = minus; minus = plus; plus = t0;
       }
-      var canBuy = false;
-      try{ canBuy = (typeof wCanBuy==='function') ? !!wCanBuy(d) : false; }catch(e){ canBuy = false; }
+      var canBuy = labCanBuy(d);
       minus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock');
       plus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock');
       if(lv <= 0) minus.classList.add('ra-b-dis');
@@ -670,6 +723,107 @@
     (document.body||document.head).appendChild(st);
   }
   style8();
+
+  /* ── v828: 비활성 흐림 + 계열 배경 아트 + 버튼 아트 ─────────────────
+     사용자 지시: "비활성은 흐리게 표현, 각 전술 배경 및 + - 버튼 디자인도
+     아트그래픽 적용 검토"
+     · 흐림: 카드 내용 위에 베일을 덮고(배지·버튼은 위층), 카드 배경을
+       어둡게/저채도로 내린다. '활성'은 계열 색으로 밝게 살린다.
+     · 배경 아트: 계열 대표 아이콘을 큰 반투명 문양으로 + 대각 텍스처
+       + 계열색 상단 광. 카드마다 같은 계열 색으로 통일.
+     · 버튼 아트: 금속 베벨(상단 하이라이트·하단 음영) + 광택 시트 +
+       이중 테두리 느낌의 box-shadow. */
+  function style9(){
+    if(document.getElementById('ui-v828-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v828-lab';
+    st.textContent =
+      /* 워터마크 */
+      'html body .ra-sk-wm{position:absolute !important;right:0 !important;bottom:0 !important;'
+      + 'width:64px !important;height:64px !important;object-fit:contain !important;opacity:.13 !important;'
+      + 'filter:grayscale(.2) !important;pointer-events:none !important;z-index:0 !important}'
+      + 'html body .ra-sk.ra-on .ra-sk-wm{opacity:.2 !important}'
+      + 'html body .ra-sk.ra-max .ra-sk-wm{opacity:.16 !important;filter:none !important}'
+      + 'html body .ra-sk.ra-off .ra-sk-wm{opacity:.08 !important}'
+      /* 베일(비활성/잠금에만) */
+      + 'html body .ra-sk-veil{display:none;position:absolute !important;left:0 !important;right:0 !important;'
+      + 'top:19px !important;bottom:0 !important;pointer-events:none !important;z-index:2 !important;'
+      + 'border-radius:0 0 10px 10px !important}'
+      + 'html body .ra-sk.ra-off .ra-sk-veil{display:block !important;'
+      + 'background:linear-gradient(180deg,rgba(6,10,18,.52),rgba(6,10,18,.62)) !important}'
+      + 'html body .ra-sk.ra-lock .ra-sk-veil{display:block !important;'
+      + 'background:linear-gradient(180deg,rgba(30,6,8,.56),rgba(10,3,4,.66)) !important}'
+      /* 카드 배경 — 계열색을 쓰되 상태별로 밝기를 확실히 벌린다 */
+      + 'html body .sk-item.ra-sk,html body .tk-item.ra-sk{'
+      + 'background-image:radial-gradient(120% 80% at 88% 112%,var(--ra-sk-col,#8fa3c8),transparent 62%),'
+      + 'repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 3px,transparent 3px 9px),'
+      + 'linear-gradient(165deg,rgba(30,42,68,.97),rgba(11,17,29,.99)) !important;'
+      + 'background-color:#0b1121 !important}'
+      /* 비활성: 어둡게 + 채도 저하 + 점선 프레임 */
+      + 'html body .sk-item.ra-off,html body .tk-item.ra-off{'
+      + 'background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 3px,transparent 3px 9px),'
+      + 'linear-gradient(165deg,rgba(19,24,36,.98),rgba(8,11,18,.99)) !important;'
+      + 'border-color:rgba(96,108,132,.55) !important;border-style:dashed !important;'
+      + 'filter:grayscale(.4) brightness(.98) !important}'
+      + 'html body .sk-item.ra-off b,html body .tk-item.ra-off b{color:#93a0b8 !important}'
+      + 'html body .sk-item.ra-off small,html body .tk-item.ra-off small{color:#71809a !important}'
+      + 'html body .sk-item.ra-off .sk-lv,html body .tk-item.ra-off .sk-lv{color:#8b99b2 !important}'
+      + 'html body .sk-item.ra-off .ra-sk-ic,html body .tk-item.ra-off .ra-sk-ic{'
+      + 'filter:grayscale(.72) brightness(.72) !important;box-shadow:0 0 0 1.5px rgba(255,255,255,.06) !important}'
+      /* 활성: 계열색으로 밝게 살린다 */
+      + 'html body .sk-item.ra-on,html body .tk-item.ra-on{'
+      + 'border-color:var(--ra-sk-col,#8fa3c8) !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 13px rgba(120,180,255,.3),0 2px 7px rgba(0,0,0,.55) !important}'
+      + 'html body .sk-item.ra-on .ra-sk-ic,html body .tk-item.ra-on .ra-sk-ic{'
+      + 'box-shadow:0 0 0 1.5px var(--ra-sk-col,#8fa3c8),0 0 8px rgba(150,200,255,.5) !important}'
+      + 'html body .sk-item.ra-on b,html body .tk-item.ra-on b{color:#ffffff !important}'
+      /* 최대: 금장 */
+      + 'html body .sk-item.ra-max,html body .tk-item.ra-max{'
+      + 'background-image:radial-gradient(120% 80% at 88% 112%,#ffd75e,transparent 60%),'
+      + 'repeating-linear-gradient(135deg,rgba(255,220,120,.05) 0 3px,transparent 3px 9px),'
+      + 'linear-gradient(165deg,rgba(56,45,16,.97),rgba(18,14,6,.99)) !important;'
+      + 'border-color:#e8c45a !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 16px rgba(255,215,94,.5),0 2px 7px rgba(0,0,0,.55) !important}'
+      /* ── 버튼 아트(금속 베벨) ── */
+      + 'html body .sk-item button::before,html body .tk-item button::before{'
+      + 'content:"" !important;position:absolute !important;left:1px !important;right:1px !important;top:1px !important;'
+      + 'height:46% !important;border-radius:7px 7px 4px 4px !important;pointer-events:none !important;'
+      + 'background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0)) !important}'
+      + 'html body .sk-item button,html body .tk-item button{'
+      + 'border-width:2px !important;border-style:solid !important;'
+      + 'box-shadow:inset 0 -2px 3px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.6) !important;'
+      + 'font-family:Jua,sans-serif !important;letter-spacing:0 !important}'
+      + 'html body .sk-item button.ra-b-ready,html body .tk-item button.ra-b-ready{'
+      + 'box-shadow:inset 0 -2px 3px rgba(90,60,0,.5),inset 0 2px 0 rgba(255,255,255,.5),0 0 12px rgba(255,214,90,.7) !important}'
+      + 'html body .sk-item button.ra-b-nosp,html body .tk-item button.ra-b-nosp{'
+      + 'box-shadow:inset 0 -2px 3px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.6) !important}'
+      + 'html body .sk-item button.ra-b-lock,html body .tk-item button.ra-b-lock{'
+      + 'box-shadow:inset 0 -2px 3px rgba(0,0,0,.5) !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style9();
+
+  /* v829: -/+ 클릭 → 세션 델타. 저장 버튼 → 델타 초기화(저장값이 진실이 된다) */
+  if(!window.__raLabDeltaHook){
+    window.__raLabDeltaHook = 1;
+    document.addEventListener('click', function(ev){
+      try{
+        var ov = document.getElementById('overlay-skill');
+        if(!ov || !ov.contains(ev.target)) return;
+        var bt = ev.target;
+        while(bt && bt !== ov && bt.tagName !== 'BUTTON') bt = bt.parentElement;
+        if(!bt || bt.tagName !== 'BUTTON') return;
+        if(bt.id === 'btn-skill-save'){ DELTA = {}; setTimeout(function(){ try{ run(); }catch(e){} }, 0); return; }
+        var item = bt; while(item && item !== ov && !item.classList.contains('sk-item') && !item.classList.contains('tk-item')) item = item.parentElement;
+        if(!item || !item.dataset || !item.dataset.sk) return;
+        var id = item.dataset.sk, t = (bt.textContent||'').trim();
+        if(t === '+'){ if(labLv(id) < 3) DELTA[id] = (DELTA[id]||0) + 1; }
+        else if(t === '\u2212' || t === '-'){ if(labLv(id) > 0) DELTA[id] = (DELTA[id]||0) - 1; }
+        else return;
+        setTimeout(function(){ try{ run(); }catch(e){} }, 0);
+        setTimeout(function(){ try{ run(); }catch(e){} }, 120);
+      }catch(e){}
+    }, true);
+  }
   var n=0, tick=function(){
     var ov=document.getElementById('overlay-skill');
     if(ov){ try{ run(); }catch(e){} }
