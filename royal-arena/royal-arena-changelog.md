@@ -1424,6 +1424,13 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - 수동 모드에서의 드래그는 기존대로 수동 팬 유지(회귀 없음), 핀치 줌도 수동 유지, 탭은 기존 전체 보기 동작 그대로.
 - 검증(실측): `auto → 드래그 → overview 유지 → 손 뗌 후 2초 → auto`, `manual → 드래그 → manual 유지`, 콘솔 에러 0, 게이트 PASS 37 / FAIL 2(기존 맵 잠금).
 
+## v827 — 전술 연구소 +/− 버튼 표시 완결 (2026-12-13, 사용자 지시 "＋-버튼이 보이지 않음")
+- **증상** — 카드 하단 +/− 버튼이 화면에 보이지 않는다.
+- **원인(실측 4단계)** — ①DOM엔 버튼 42×28·배경·테두리 모두 계산됨 ②그 좌표의 실제 픽셀은 카드 배경색 ③`elementsFromPoint` 로 버튼 위에 **다음 카드**가 덮인 것 확인 ④구조 덤프에서 카드 부모 그리드가 `grid-template-rows:18px 105px 105px 105px 105px 105px` — **행 높이 105px 고정**이라 150px 카드가 45px 씩 겹쳐 아래 카드가 위 카드의 버튼을 가렸다.
+- **수복** — 부모 그리드에 인라인 `!important` 로 `grid-auto-rows:auto`·`grid-template-rows:none`·`row-gap:8px`·`align-content:start` 확정. 버튼 색은 상태 클래스 확정 후 `fit()` 재호출로 인라인 `!important`(ready 금색/nosp 적색/lock 점선/dis 밝은 회청). 스크롤 컨테이너 `padding-bottom:110px` 로 하단 안내바가 마지막 행 버튼을 덮지 않게 함.
+- **신규 픽셀 검증**(`tests/test_lab_btn_pixels.py`, 3회) — 카드 겹침 0 · 버튼 채움-카드배경 밝기차 ≥25 · 기호 밝기차 픽셀 비율 ≥2% · 카드 밖/기호 잘림 0. 결과 `대비 최소 53/평균 66 · 기호비율 0.024` → `BTN_PIXEL_ROUND 1/2/3: OK`.
+- **기존 검증** — `LAB_ART_ROUND 1/2/3: OK` · `RUN_GATES:ALL_OK` · `PUSH:REAL_OK` · 라이브 `{"build":"v827"}`.
+
 ## v819 — 전술 연구소 제목·배지 겹침 근본 수복(인라인 !important 대응) (2026-12-13)
 > v818 재판독: "카드 상단 제목('무난','굳건','수리')이 '비활성' 배지와 겹쳐 글자가 일부 가려짐", "상단 알림 박스 '저장]' 줄바꿈/잘림"
 - **원인 확정(실측)** — g12 가 카드마다 `item.style.setProperty('position','static','important')` 와 `('padding','6px 8px','important')` 를 건다. **인라인 !important 는 스타일시트 !important 를 이긴다** → ①`position:static` 이라 배지(absolute)가 카드가 아닌 상위 기준으로 배치 ②`padding:6px` 이라 헤더 스트립 19px 공간이 확보되지 않아 제목이 배지 높이까지 올라옴. 두 요인이 겹쳐 제목↔배지 겹침이 v817·v818에서 반복 재발.
