@@ -28,10 +28,14 @@ DIAG = """()=>{
     const bR=bEl?bEl.getBoundingClientRect():null;
     const inter=(a,b)=>{if(!a||!b)return 0;const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));return Math.round(w*h);};
     const ovName=inter(br,bR), ovTier=inter(br,trR);
-    const btns=[...e.querySelectorAll('button')].map(b=>({
-      t:(b.textContent||'').trim(), dis:b.disabled, op:getComputedStyle(b).opacity,
-      col:getComputedStyle(b).color, brd:getComputedStyle(b).borderStyle,
-      cls:[...b.classList].filter(c=>c.indexOf('ra-b-')===0).join(',')}));
+    const btns=[...e.querySelectorAll('button')].map(b=>{
+      const rb=b.getBoundingClientRect(); const cb=getComputedStyle(b);
+      return {t:(b.textContent||'').trim(), dis:b.disabled, op:cb.opacity,
+      col:cb.color, brd:cb.borderStyle, bg:cb.backgroundImage,
+      cls:[...b.classList].filter(c=>c.indexOf('ra-b-')===0).join(','),
+      bw:Math.round(rb.width), bh:Math.round(rb.height),
+      below:Math.round(rb.bottom-(r.top+r.height)), above:Math.round(r.top-rb.top),
+      clip:Math.round(Math.max(0,b.scrollWidth-b.clientWidth)+Math.max(0,b.scrollHeight-b.clientHeight))};});
     return {sk:e.dataset.sk, tier:e.dataset.tier, nmTxt:nmTxt, nmClip:nmClip, ovName:ovName, ovTier:ovTier,
       cls:[...e.classList].filter(c=>c.indexOf('ra-')===0).join(','),
       badge:bd?bd.textContent.trim():null,
@@ -82,6 +86,16 @@ async def run_round(pw, rnd, bad, log):
             # 버튼: 최소 하나는 ra-b-* 사유 클래스를 가져야 한다
             for b in r['btns']:
                 if not b['cls']: bad.append(f"ROUND{rnd} {tag} 버튼 '{b['t']}' 사유 클래스 없음")
+                if b['bh'] < 24 or b['bw'] < 24:
+                    bad.append(f"ROUND{rnd} {tag} 버튼 '{b['t']}' 크기 {b['bw']}x{b['bh']} (최소 24x24)")
+                if b['below'] > -1 or b['above'] > 1:
+                    bad.append(f"ROUND{rnd} {tag} 버튼 '{b['t']}' 카드 밖으로 잘림 (아래 {b['below']}px)")
+                if b['clip'] > 1:
+                    bad.append(f"ROUND{rnd} {tag} 버튼 '{b['t']}' 기호 잘림 {b['clip']}px")
+                if float(b['op']) < 0.5:
+                    bad.append(f"ROUND{rnd} {tag} 버튼 '{b['t']}' 투명도 {b['op']}")
+                if b['bg'] in ('none',''):
+                    bad.append(f"ROUND{rnd} {tag} 버튼 '{b['t']}' 배경 없음(보이지 않음)")
             if not any('ra-b-ready' in (b['cls'] or '') for b in r['btns']) and \
                not any('ra-b-nosp' in (b['cls'] or '') for b in r['btns']) and \
                not any('ra-b-lock' in (b['cls'] or '') for b in r['btns']):

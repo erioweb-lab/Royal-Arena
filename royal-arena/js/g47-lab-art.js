@@ -129,8 +129,18 @@
     try{
       var st = item.style;
       st.setProperty('position','relative','important');
+      /* v824 ★겹침 진짜 원인★ 테크트리가 남긴 top/left 오프셋이 relative 와 만나
+         카드를 아래로 밀어 다음 카드가 버튼을 덮었다(y162+150 vs y272 → 40px 겹침).
+         오프셋을 무효화해 카드를 정상 흐름에 둔다. */
+      st.setProperty('top','auto','important');
+      st.setProperty('left','auto','important');
+      st.setProperty('right','auto','important');
+      st.setProperty('bottom','auto','important');
       st.setProperty('padding','25px 7px 7px 7px','important');
-      st.setProperty('min-height','136px','important');
+      st.setProperty('min-height','150px','important');
+      st.setProperty('height','auto','important');
+      st.setProperty('margin','0','important');
+      st.setProperty('flex','0 0 auto','important');
       st.setProperty('overflow','hidden','important');
       st.setProperty('box-sizing','border-box','important');
       st.setProperty('display','flex','important');
@@ -204,10 +214,40 @@
         bd.style.setProperty('right','5px','important');
         bd.style.setProperty('z-index','3','important');
       }
+      var row = item.querySelector('.tk-btns');
+      if(row){ row.style.setProperty('flex','0 0 auto','important');
+        row.style.setProperty('margin-top','6px','important');
+        row.style.setProperty('display','grid','important');
+        row.style.setProperty('grid-template-columns','1fr 1fr','important');
+        row.style.setProperty('gap','4px','important'); }
       var btns = item.querySelectorAll('button');
       for(var i=0;i<btns.length;i++){
-        btns[i].style.setProperty('height','26px','important');
-        btns[i].style.setProperty('font-size','13px','important');
+        btns[i].style.setProperty('height','28px','important');
+        btns[i].style.setProperty('min-height','28px','important');
+        btns[i].style.setProperty('min-width','0','important');
+        btns[i].style.setProperty('width','100%','important');
+        btns[i].style.setProperty('overflow','visible','important');
+        btns[i].style.setProperty('text-overflow','clip','important');
+        btns[i].style.setProperty('line-height','1','important');
+        btns[i].style.setProperty('display','flex','important');
+        btns[i].style.setProperty('align-items','center','important');
+        btns[i].style.setProperty('justify-content','center','important');
+        btns[i].style.setProperty('font-weight','900','important');
+        btns[i].style.setProperty('box-sizing','border-box','important');
+        /* v823: 셸 CSS 의 더 강한 !important 규칙이 이겨 버튼이 어둡게 남았다.
+           인라인 !important 는 어떤 스타일시트 !important 보다도 우선한다. */
+        var cl=btns[i].classList, skin;
+        if(cl.contains('ra-b-ready'))      skin={bg:'linear-gradient(180deg,#f2c94f,#b4881b)', bd:'2px solid #fff1b8', fg:'#2b1c00', sh:'0 0 14px rgba(255,214,90,.85),inset 0 1px 0 rgba(255,255,255,.6)'};
+        else if(cl.contains('ra-b-nosp'))  skin={bg:'linear-gradient(180deg,#a2544c,#65302b)', bd:'2px solid #ffb3a6', fg:'#ffefea', sh:'0 2px 5px rgba(0,0,0,.6)'};
+        else if(cl.contains('ra-b-lock'))  skin={bg:'linear-gradient(180deg,#784347,#4d272b)', bd:'2px dashed #ffa99e', fg:'#ffe9e4', sh:'0 2px 5px rgba(0,0,0,.6)'};
+        else                              skin={bg:'linear-gradient(180deg,#6c80a8,#465571)', bd:'2px solid #c3d2ec', fg:'#f7faff', sh:'inset 0 1px 0 rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.6)'};
+        btns[i].style.setProperty('background',skin.bg,'important');
+        btns[i].style.setProperty('border',skin.bd,'important');
+        btns[i].style.setProperty('color',skin.fg,'important');
+        btns[i].style.setProperty('box-shadow',skin.sh,'important');
+        btns[i].style.setProperty('text-shadow','none','important');
+        btns[i].style.setProperty('opacity','1','important');
+        btns[i].style.setProperty('font-size','16px','important');
         btns[i].style.setProperty('border-radius','8px','important');
         btns[i].style.setProperty('padding','0','important');
       }
@@ -274,6 +314,7 @@
         : (lv>=3 ? '최대 레벨' : ((sp!==null&&sp<1) ? 'SP 부족 — 지도 클리어로 획득' : '투자'));
       minus.title = (lv<=0) ? '투자 없음' : '환불';
     }
+    fit(item);   /* v823: 상태 클래스 확정 후 버튼 색 재적용 */
   }
 
   function run(){
@@ -281,6 +322,25 @@
     if(!ov) return;
     var items = ov.querySelectorAll('.sk-item,.tk-item');
     for(var i=0;i<items.length;i++) paint(items[i]);
+    /* v826 ★겹침 최종 원인★ 카드 부모 그리드가 grid-template-rows:18px 105px 105px… 로
+       행 높이를 105px 고정 → 150px 카드가 45px 씩 다음 카드를 덮어 +/− 버튼을 가렸다.
+       부모에 인라인 !important 로 행 높이 자동·상단 정렬을 확정한다. */
+    try{
+      var seen=[];
+      for(var j=0;j<items.length;j++){
+        var par=items[j].parentElement;
+        if(!par || seen.indexOf(par)>=0) continue;
+        seen.push(par);
+        par.style.setProperty('grid-auto-rows','auto','important');
+        par.style.setProperty('grid-template-rows','none','important');
+        par.style.setProperty('align-content','start','important');
+        par.style.setProperty('row-gap','8px','important');
+        par.style.setProperty('align-items','start','important');
+        /* 하단 안내바가 마지막 행 버튼을 덮지 않도록 스크롤 여백 확보 */
+        var sc=par.parentElement;
+        if(sc) sc.style.setProperty('padding-bottom','110px','important');
+      }
+    }catch(e){}
     try{ spPanel(); }catch(e){}
     /* SP 0 안내 */
     try{
@@ -485,6 +545,131 @@
     (document.body||document.head).appendChild(st);
   }
   style4();
+
+  /* ── v820: +/- 버튼 가시성 ──────────────────────────────────────────
+     판독: "버튼이 카드 하단에 걸려 10~20%만 보이고 기호가 보이지 않는다"
+     실측 원인: 카드 min-height 136px 에 콘텐츠(헤더25+이름+설명+Lv+버튼26)가
+     들어가 1px 여유 → overflow:hidden 이 버튼 하단을 잘라냈다.
+     g12 인라인 text-overflow:ellipsis 까지 겹쳐 +/- 기호가 사라졌다. */
+  function style5(){
+    if(document.getElementById('ui-v820-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v820-lab';
+    st.textContent =
+      'html body .sk-item,html body .tk-item{min-height:150px !important;height:auto !important}'
+      + 'html body .sk-item .tk-btns,html body .tk-item .tk-btns{display:grid !important;'
+      + 'grid-template-columns:1fr 1fr !important;gap:4px !important;margin-top:6px !important;'
+      + 'flex:0 0 auto !important;width:100% !important}'
+      + 'html body .sk-item button,html body .tk-item button{height:28px !important;min-height:28px !important;'
+      + 'font-size:16px !important;font-weight:900 !important;overflow:visible !important;'
+      + 'text-overflow:clip !important;display:flex !important;align-items:center !important;'
+      + 'justify-content:center !important;line-height:1 !important;padding:0 !important}'
+      /* 할 수 있는 + 는 확실히 밝게, 없는 − 는 어둡게 — 대비를 크게 벌린다 */
+      + 'html body .sk-item button.ra-b-ready,html body .tk-item button.ra-b-ready{'
+      + 'background:linear-gradient(180deg,#7a5a12,#3a2a06) !important;border:1px solid #ffc63a !important;'
+      + 'color:#ffe9a8 !important;box-shadow:0 0 10px rgba(255,198,58,.55),inset 0 1px 0 rgba(255,255,255,.2) !important}'
+      + 'html body .sk-item button.ra-b-nosp,html body .tk-item button.ra-b-nosp{'
+      + 'background:linear-gradient(180deg,#3a1c1c,#22100f) !important;border:1px solid #c9635b !important;'
+      + 'color:#f0a49b !important}'
+      + 'html body .sk-item button.ra-b-dis,html body .tk-item button.ra-b-dis{'
+      + 'background:linear-gradient(180deg,#232d42,#161d2c) !important;border:1px solid #3d4a63 !important;'
+      + 'color:#7f8ea8 !important;opacity:1 !important}'
+      + 'html body .sk-item button.ra-b-lock,html body .tk-item button.ra-b-lock{'
+      + 'background:linear-gradient(180deg,#33181a,#1e0f10) !important;border:1px dashed #a04a44 !important;'
+      + 'color:#c08680 !important;opacity:1 !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style5();
+
+  /* ── v821: +/- 버튼 실가시성 확보 ────────────────────────────────────
+     판독 3건 중 2건이 "버튼이 아예 렌더링되지 않았다"고 판정.
+     DOM 실측으로는 42x28 에 배경 그라데이션까지 있는데도 안 보인 이유 =
+     버튼 배경(#232d42)이 카드 배경(#0d1526)과 밝기가 거의 같고 테두리가 1px.
+     ⇒ 테두리 두께·밝기·내부 하이라이트를 올려 배경과 확실히 분리한다. */
+  function style6(){
+    if(document.getElementById('ui-v821-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v821-lab';
+    st.textContent =
+      'html body .sk-item button,html body .tk-item button{border-width:2px !important;border-style:solid !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 4px rgba(0,0,0,.6) !important;'
+      + 'text-shadow:0 1px 2px rgba(0,0,0,.8) !important}'
+      /* 누를 수 있는 + : 금색 */
+      + 'html body .sk-item button.ra-b-ready,html body .tk-item button.ra-b-ready{'
+      + 'background:linear-gradient(180deg,#8a6a1a,#4a3308) !important;border-color:#ffd24a !important;'
+      + 'color:#fff6cf !important;box-shadow:0 0 12px rgba(255,210,74,.65),inset 0 1px 0 rgba(255,255,255,.35) !important}'
+      /* 누를 수 없는 + (SP 부족) : 붉은 */
+      + 'html body .sk-item button.ra-b-nosp,html body .tk-item button.ra-b-nosp{'
+      + 'background:linear-gradient(180deg,#5a2a26,#2c1413) !important;border-color:#e0796e !important;color:#ffbdb4 !important}'
+      /* 잠금 */
+      + 'html body .sk-item button.ra-b-lock,html body .tk-item button.ra-b-lock{'
+      + 'background:linear-gradient(180deg,#4a2224,#281114) !important;border-style:dashed !important;'
+      + 'border-color:#d1736a !important;color:#f0a79f !important}'
+      /* 기본/비활성 : 밝은 회청 + 뚜렷한 테두리 */
+      + 'html body .sk-item button,html body .tk-item button,'
+      + 'html body .sk-item button.ra-b-dis,html body .tk-item button.ra-b-dis{'
+      + 'background:linear-gradient(180deg,#3d4c6b,#222c40) !important;border-color:#8fa3c4 !important;'
+      + 'color:#e8f0ff !important;opacity:1 !important}'
+      /* Lv 표기를 버튼에서 떼어 우측 정렬 */
+      + 'html body .sk-item .sk-lv,html body .tk-item .sk-lv{margin:2px 0 4px auto !important;'
+      + 'display:block !important;text-align:right !important;font-size:10.5px !important}'
+      /* 하단 안내(foot)가 마지막 카드 Lv 를 덮지 않게 */
+      + 'html body #overlay-skill .rpanel{padding-bottom:10px !important}'
+      + 'html body .sk-col,html body .tk-col{padding-bottom:6px !important}'
+      + 'html body #sk-foot2,html body .sk-foot{position:relative !important;z-index:6 !important;'
+      + 'background:linear-gradient(180deg,rgba(10,16,28,0),rgba(10,16,28,.96) 30%) !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style6();
+
+  /* ── v822: 버튼을 '밝은 컨트롤'로 확정 ──────────────────────────────
+     픽셀 실측 결과 버튼 내부와 카드 배경의 밝기 차가 5.6~10 에 불과했다
+     (카드 #0d1526 ≈ L20 vs 버튼 #3d4c6b ≈ L60 인데, 그라데이션 하단이
+     어두워 평균이 내려앉음). 버튼을 확실히 밝은 채움 + 굵은 밝은 테두리로
+     바꿔 카드 배경과 최소 25 이상 벌린다. */
+  function style7(){
+    if(document.getElementById('ui-v822-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v822-lab';
+    st.textContent =
+      'html body .sk-item button,html body .tk-item button{'
+      + 'background:linear-gradient(180deg,#5a6d92,#3d4a63) !important;'
+      + 'border:2px solid #b6c6e2 !important;color:#f2f7ff !important;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 5px rgba(0,0,0,.6) !important}'
+      + 'html body .sk-item button.ra-b-dis,html body .tk-item button.ra-b-dis{'
+      + 'background:linear-gradient(180deg,#57698c,#3a4760) !important;'
+      + 'border-color:#aebfdd !important;color:#eef4ff !important;opacity:1 !important}'
+      + 'html body .sk-item button.ra-b-ready,html body .tk-item button.ra-b-ready{'
+      + 'background:linear-gradient(180deg,#efc44e,#b4881b) !important;'
+      + 'border-color:#fff0b0 !important;color:#2b1c00 !important;'
+      + 'box-shadow:0 0 14px rgba(255,214,90,.8),inset 0 1px 0 rgba(255,255,255,.55) !important;'
+      + 'text-shadow:none !important}'
+      + 'html body .sk-item button.ra-b-nosp,html body .tk-item button.ra-b-nosp{'
+      + 'background:linear-gradient(180deg,#9a5049,#63302b) !important;'
+      + 'border-color:#ffb0a3 !important;color:#ffeae5 !important}'
+      + 'html body .sk-item button.ra-b-lock,html body .tk-item button.ra-b-lock{'
+      + 'background:linear-gradient(180deg,#744045,#4a2529) !important;'
+      + 'border:2px dashed #ffa196 !important;color:#ffe4df !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style7();
+
+  /* ── v825 ★겹침 최종 원인★ ─────────────────────────────────────────
+     columns(.sk-col) 이 grid 이고 행 높이가 110px 로 고정돼 있었다.
+     카드가 150px 로 커지자 40px 씩 다음 카드와 겹쳐, 아래 카드가
+     위 카드의 +/− 버튼을 덮었다(요소 겹침 실측: y162+150 vs y272).
+     열을 flex column 으로 바꿔 카드 높이에 맞춰 흐르게 한다. */
+  function style8(){
+    if(document.getElementById('ui-v825-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v825-lab';
+    st.textContent =
+      'html body #overlay-skill .sk-col,html body #overlay-skill .tk-col{'
+      + 'display:flex !important;flex-direction:column !important;gap:8px !important;'
+      + 'grid-auto-rows:auto !important;grid-template-rows:none !important;min-width:0 !important}'
+      + 'html body #overlay-skill .sk-item,html body #overlay-skill .tk-item{'
+      + 'margin:0 !important;flex:0 0 auto !important;width:100% !important}'
+      + 'html body #overlay-skill .sk-box,html body #overlay-skill .tk-box{'
+      + 'align-items:flex-start !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style8();
   var n=0, tick=function(){
     var ov=document.getElementById('overlay-skill');
     if(ov){ try{ run(); }catch(e){} }
