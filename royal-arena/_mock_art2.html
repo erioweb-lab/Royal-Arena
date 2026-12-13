@@ -1,0 +1,82 @@
+<!doctype html><meta charset="utf-8"><style>
+
+body{margin:0;padding:20px 18px 26px;background:#0d1424;color:#e8eefc;font-family:"Noto Sans KR",sans-serif}
+h2{margin:0 0 4px;font-size:16px;letter-spacing:-.4px}
+.sub{font-size:11px;color:#8ba0c2;margin-bottom:16px}
+.wrap{display:flex;gap:20px;align-items:flex-start}
+.p{width:158px}
+.t{font:700 12px/1.4 "Noto Sans KR";color:#cfe0ff;margin-bottom:3px}
+.s{font:400 10px/1.45 "Noto Sans KR";color:#7d8fae;margin-bottom:10px;min-height:44px}
+.s b{color:#7ee0a0}
+.zoom{transform:scale(2.3);transform-origin:top left;width:140px;height:212px}
+
+.card{position:relative;width:61px;height:92px;border:1.5px solid #d4af37;border-radius:9px;
+      overflow:hidden;background:#0b1322;box-sizing:border-box;display:grid;grid-template-columns:100%;row-gap:0}
+.art{position:relative;overflow:hidden;background:#0b1322}
+.art .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;display:block}
+.art .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.42) saturate(1.1);transform:scale(1.25)}
+.nm{background:#0b1322;color:#fff;font:700 9px/13px Jua,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;z-index:4}
+.stat{background:#0b1322;display:flex;align-items:center;justify-content:center;font:700 9px/16px Jua,sans-serif;color:#ffd9a0;z-index:4}
+.stat i{font-style:normal;flex:1;text-align:center}
+.stat i.h{color:#8fe6a8;border-left:1px solid rgba(255,255,255,.22)}
+.bd{position:absolute;left:1px;right:1px;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+.bd.top{top:2px}.bd.bot{bottom:2px}
+.b{font:700 7.5px/1 Jua,sans-serif;padding:1.5px 3px;border-radius:999px;background:rgba(4,8,16,.82);
+   border:1px solid;box-shadow:0 1px 3px rgba(0,0,0,.9);text-shadow:0 1px 2px #000;white-space:nowrap}
+.gr{color:#9fb0cc;border-color:#9fb0cc}
+.el{color:#cfd8ea;border-color:#cfd8ea}
+/* A: 배지를 아트 위(상단) 오버레이 */
+.A{grid-template-rows:63px 13px 16px}
+/* B: 블러 배경 + 배지 상단 오버레이 */
+.B{grid-template-rows:63px 13px 16px}
+/* C: 블러 배경 + 이름까지 아트 하단에 오버레이 → 아트 최대 */
+.C{grid-template-rows:76px 16px}
+.C .nm{position:absolute;left:0;right:0;bottom:16px;background:linear-gradient(180deg,rgba(11,19,34,0) 0%,rgba(11,19,34,.92) 45%,#0b1322 100%);line-height:14px;height:14px;padding-top:4px}
+
+</style>
+<h2>아트 원본 100% 노출 + 등급·속성 아트 오버레이 — 시안 3종</h2>
+<div class="sub">카드 61×92 · 원본 정사각 512×512 (기사) / 세로 176×256 (보스) · 2.3배 확대</div>
+<div class="wrap">
+<div class="p"><div class="t">① A안 · 정사각</div><div class="s">배지 상단 오버레이<br>아트 <b>63px</b><br>contain · 원본 <b>100%</b> · 크롭 <b>0%</b><br>레터박스는 어두운 배경</div><div class="zoom"><div class="card A">
+ <div class="art"><img class="fg" src="assets/ra_card_meteor.webp">
+   <div class="bd top"><span class="b gr">노멀</span><span class="b el">⚔ 물리</span></div>
+ </div>
+ <div class="nm">기사</div>
+ <div class="stat"><i class="a">⚔73</i><i class="h">❤1.2k</i></div>
+</div></div></div>
+<div class="p"><div class="t">① A안 · 세로</div><div class="s">배지 상단 오버레이<br>아트 <b>63px</b><br>contain · 원본 <b>100%</b> · 크롭 <b>0%</b><br>레터박스는 어두운 배경</div><div class="zoom"><div class="card A">
+ <div class="art"><img class="fg" src="assets/img_029.webp">
+   <div class="bd top"><span class="b gr">유니크</span><span class="b el">⚔ 물리</span></div>
+ </div>
+ <div class="nm">보스</div>
+ <div class="stat"><i class="a">⚔120</i><i class="h">❤9.0k</i></div>
+</div></div></div>
+<div class="p"><div class="t">② B안 · 정사각</div><div class="s">블러 배경 + 배지 상단<br>contain · 원본 <b>100%</b> · 크롭 <b>0%</b><br>레터박스를 아트로 채움</div><div class="zoom"><div class="card B">
+ <div class="art"><img class="bg" src="assets/ra_card_meteor.webp"><img class="fg" src="assets/ra_card_meteor.webp">
+   <div class="bd top"><span class="b gr">노멀</span><span class="b el">⚔ 물리</span></div>
+ </div>
+ <div class="nm">기사</div>
+ <div class="stat"><i class="a">⚔73</i><i class="h">❤1.2k</i></div>
+</div></div></div>
+<div class="p"><div class="t">② B안 · 세로</div><div class="s">블러 배경 + 배지 상단<br>contain · 원본 <b>100%</b> · 크롭 <b>0%</b><br>레터박스를 아트로 채움</div><div class="zoom"><div class="card B">
+ <div class="art"><img class="bg" src="assets/img_029.webp"><img class="fg" src="assets/img_029.webp">
+   <div class="bd top"><span class="b gr">유니크</span><span class="b el">⚔ 물리</span></div>
+ </div>
+ <div class="nm">보스</div>
+ <div class="stat"><i class="a">⚔120</i><i class="h">❤9.0k</i></div>
+</div></div></div>
+<div class="p"><div class="t">③ C안 · 정사각</div><div class="s">블러 배경 + 이름까지 오버레이<br>아트 <b>76px</b> · 원본 <b>100%</b><br>정보 2줄만 하단 고정</div><div class="zoom"><div class="card C">
+ <div class="art"><img class="bg" src="assets/ra_card_meteor.webp"><img class="fg" src="assets/ra_card_meteor.webp">
+   <div class="bd top"><span class="b gr">노멀</span><span class="b el">⚔ 물리</span></div>
+ </div>
+ <div class="nm">기사</div>
+ <div class="stat"><i class="a">⚔73</i><i class="h">❤1.2k</i></div>
+</div></div></div>
+<div class="p"><div class="t">③ C안 · 세로</div><div class="s">블러 배경 + 이름까지 오버레이<br>아트 <b>76px</b> · 원본 <b>100%</b><br>정보 2줄만 하단 고정</div><div class="zoom"><div class="card C">
+ <div class="art"><img class="bg" src="assets/img_029.webp"><img class="fg" src="assets/img_029.webp">
+   <div class="bd top"><span class="b gr">유니크</span><span class="b el">⚔ 물리</span></div>
+ </div>
+ <div class="nm">보스</div>
+ <div class="stat"><i class="a">⚔120</i><i class="h">❤9.0k</i></div>
+</div></div></div>
+</div>

@@ -25,6 +25,7 @@ GEO = """(sel)=>{
     const R=(e)=>{ if(!e) return null; const r=e.getBoundingClientRect();
       return (r.width<=0||r.height<=0)?null:{x:r.left,y:r.top,w:r.width,h:r.height,b:r.bottom,rt:r.right,fs:getComputedStyle(e).fontSize}; };
     const gr=c.querySelector('.ra-gr'), el=c.querySelector('.ra-el');
+    const fg=c.querySelector('.ra-fg')||c.querySelector('.emoji img:not(.ra-bg)')||c.querySelector(':scope > img:not(.ra-bg)');
     const nm=c.querySelector('.nm'), stt=c.querySelector('.ra-st2')||c.querySelector('.st');
     const a=c.querySelector('.ra-st2 .a')||c.querySelector('#deck-edit .a')||c.querySelector('.st .a')||c.querySelector('.a');
     const h=c.querySelector('.ra-st2 .h')||c.querySelector('.st .h')||c.querySelector('.h');
@@ -39,6 +40,10 @@ GEO = """(sel)=>{
       elFS: el?getComputedStyle(el).fontSize:null,
       hBorder: hB?hB.borderLeftWidth:null,
       clipStat: stt?(stt.scrollWidth>stt.clientWidth+1):false,
+      fg: fg?{fit:getComputedStyle(fg).objectFit,
+              nw:fg.naturalWidth, nh:fg.naturalHeight,
+              bh:Math.round(fg.getBoundingClientRect().height),
+              bw:Math.round(fg.getBoundingClientRect().width)}:null,
       clipNm: nm?(nm.scrollWidth>nm.clientWidth+1):false,
       nmSW: nm?nm.scrollWidth:null, nmCW: nm?nm.clientWidth:null,
       card:{h:Math.round(cr.height), w:Math.round(cr.width),
@@ -56,12 +61,20 @@ def judge(rows, where, rnd, bad):
         # ② 같은 글자 크기
         if r['grFS'] and r['elFS'] and r['grFS'] != r['elFS']:
             bad.append(f"ROUND{rnd} {tag} 등급/속성 글자크기 다름 {r['grFS']} vs {r['elFS']}")
-        # ① 같은 행 + 좌우
+        # ① v815: 아트 위 우상단 세로 스택(등급 위 / 속성 아래), 우측 정렬
         if r['grF'] and r['elF']:
-            if abs(r['grF']['y'] - r['elF']['y']) > 1.0:
-                bad.append(f"ROUND{rnd} {tag} 등급·속성 다른 행 (y {r['grF']['y']:.1f} vs {r['elF']['y']:.1f})")
-            if r['grF']['rt'] > r['elF']['x'] + 0.5:
-                bad.append(f"ROUND{rnd} {tag} 등급이 속성보다 오른쪽")
+            if r['elF']['y'] < r['grF']['b'] - 0.5:
+                bad.append(f"ROUND{rnd} {tag} 속성이 등급 아래가 아님")
+            if abs(r['grF']['rt'] - r['elF']['rt']) > 2.0:
+                bad.append(f"ROUND{rnd} {tag} 배지 우측 정렬 안 됨")
+        # 아트: contain + 원본 100% 노출(크롭 0)
+        if r.get('fg'):
+            f = r['fg']
+            if f['fit'] != 'contain': bad.append(f"ROUND{rnd} {tag} object-fit={f['fit']} (contain 아님)")
+            if f['nw'] and f['nh'] and f['bw'] and f['bh']:
+                sc = min(f['bw']/f['nw'], f['bh']/f['nh'])
+                if f['nw']*sc > f['bw']+1 or f['nh']*sc > f['bh']+1:
+                    bad.append(f"ROUND{rnd} {tag} 아트 크롭 발생")
         elif r['el'] and not r['grF']:
             bad.append(f"ROUND{rnd} {tag} 등급 배지 없음")
         # ③ 행 순서/겹침
@@ -79,6 +92,8 @@ def judge(rows, where, rnd, bad):
         # ⑤ 잘림/높이
         if r['clipStat']: bad.append(f"ROUND{rnd} {tag} 스탯 잘림")
         if r['clipNm']: bad.append(f"ROUND{rnd} {tag} 이름 잘림 (sw={r.get('nmSW')} cw={r.get('nmCW')})")
+        if r['elF'] and r['nm'] and r['elF']['b'] > r['nm']['y'] + 0.5:
+            bad.append(f"ROUND{rnd} {tag} 배지가 이름 행 침범")
         for k2 in ('grF', 'elF'):
             p = r[k2]
             if p and (p['x'] < r['card']['left'] - 1 or p['rt'] > r['card']['right'] + 1):
@@ -96,13 +111,13 @@ async def run_round(pw, rnd, bad, log):
         await pg.evaluate("()=>{const b=document.getElementById('btn-deck'); if(b) b.click();}")
         await pg.wait_for_timeout(1600)
         deck = await pg.evaluate(GEO, '#deck-edit .card')
-        await pg.screenshot(path=os.path.join(ROOT,'shots',f'v814_deck_r{rnd}.png'))
+        await pg.screenshot(path=os.path.join(ROOT,'shots',f'v815_deck_r{rnd}.png'))
         # 덱 카드 1장 확대
         d0 = await pg.evaluate("""()=>{const c=document.querySelector('#deck-edit .card');const r=c.getBoundingClientRect();
           return {x:Math.max(0,Math.round(r.left)-4),y:Math.max(0,Math.round(r.top)-4),
                   width:Math.round(r.width)+8,height:Math.round(r.height)+8};}""")
         if d0 and d0.get('width'):
-            await pg.screenshot(path=os.path.join(ROOT,'shots',f'v814_deck_zoom_r{rnd}.png'), clip=d0)
+            await pg.screenshot(path=os.path.join(ROOT,'shots',f'v815_deck_zoom_r{rnd}.png'), clip=d0)
         await c.close()
 
         battle = {}
@@ -116,7 +131,7 @@ async def run_round(pw, rnd, bad, log):
             await p2.evaluate(HIDE); await p2.wait_for_timeout(600)
             battle[w] = await p2.evaluate(GEO, '#cards .card')
             hr = await p2.evaluate("()=>{const h=document.getElementById('hand-row');const b=h.getBoundingClientRect();return {y:Math.round(b.top),h:Math.round(b.height)};}")
-            await p2.screenshot(path=os.path.join(ROOT,'shots',f'v814_hand_{w}_r{rnd}.png'),
+            await p2.screenshot(path=os.path.join(ROOT,'shots',f'v815_hand_{w}_r{rnd}.png'),
                                 clip={'x':0,'y':max(0,hr['y']-8),'width':w,'height':min(150,hr['h']+16)})
             await c2.close()
     finally:

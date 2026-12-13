@@ -94,58 +94,84 @@
   window.__raCardInfo = function(k){ return strip(k); };
 
   /* ── 레이아웃: 카드를 4행 그리드로 고정(인라인 !important → 스타일시트 순서 무관) ── */
+  /* v815(B안): 아트는 원본 100%(contain), 등급·속성은 아트 위 오버레이.
+     배지가 차지하던 한 줄(13px)을 아트로 회수 → 아트 50 → 63px. */
   var SIZE = {
-    deck:{h:92, art:0, badge:13, name:12, stat:16, fs:7.5},
-    hand:{h:92, art:0, badge:13, name:13, stat:16, fs:7},
-    handShort:{h:84, art:0, badge:12, name:12, stat:15, fs:6.5}
+    deck:{h:92, name:13, stat:16, fs:7.5},
+    hand:{h:92, name:13, stat:16, fs:7},
+    handShort:{h:84, name:13, stat:16, fs:6.5}
   };
+  function sizeOf(where){
+    if(where === 'hand') return (window.innerHeight < 660) ? SIZE.handShort : SIZE.hand;
+    return SIZE.deck;
+  }
   function applyLayout(card, where){
     if(!card) return;
-    var S = SIZE[where];
-    if(where === 'hand'){
-      S = (window.innerHeight < 660) ? SIZE.handShort : SIZE.hand;
-    }
+    var S = sizeOf(where);
+    var artPx = Math.max(1, S.h - S.name - S.stat);     /* 92-13-16=63 / 84-13-16=55 */
     var st = card.style;
+    st.setProperty('position', 'relative', 'important');
     st.setProperty('height', S.h+'px', 'important');
     st.setProperty('min-height', S.h+'px', 'important');
     st.setProperty('max-height', S.h+'px', 'important');
     st.setProperty('display', 'grid', 'important');
-    /* 열 폭을 명시하지 않으면 아트의 width:100%(순환)로 열이 0px 로 붕괴한다 — 실측 cw=2px.
-       열을 카드 폭으로 고정해 이름·배지·스탯이 카드 폭을 그대로 쓰게 한다. */
     st.setProperty('grid-template-columns', '100%', 'important');
-    /* 아트 행을 1fr 로 두면 이미지 고유 높이에 밀려 아래 행이 카드 밖으로 나간다(실측 재현).
-       남은 높이를 px 로 계산해 고정한다. */
-    var artPx = Math.max(0, S.h - (S.badge + S.name + S.stat));
-    st.setProperty('grid-template-rows',
-      artPx+'px '+S.badge+'px '+S.name+'px '+S.stat+'px', 'important');
-    st.setProperty('grid-auto-flow', 'row', 'important');
+    st.setProperty('grid-template-rows', artPx+'px '+S.name+'px '+S.stat+'px', 'important');
     st.setProperty('row-gap', '0', 'important');
     st.setProperty('padding', '0', 'important');
     st.setProperty('overflow', 'hidden', 'important');
     st.setProperty('align-items', 'stretch', 'important');
-    st.setProperty('justify-items', 'stretch', 'important');
     st.setProperty('box-sizing', 'border-box', 'important');
 
-    var art = card.querySelector('.emoji') || card.querySelector('img');
-    if(art){
-      art.style.setProperty('grid-row', '1', 'important');
-      art.style.setProperty('grid-column', '1 / -1', 'important');
-      art.style.setProperty('min-height', '0', 'important');
-      art.style.setProperty('overflow', 'hidden', 'important');
-      art.style.setProperty('display', 'block', 'important');
-      art.style.setProperty('width', '100%', 'important');
-      art.style.setProperty('height', '100%', 'important');
+    /* 아트 상자: 손패는 .emoji, 덱은 카드 직속 img */
+    var em = card.querySelector('.emoji');
+    var fg = em ? em.querySelector('img:not(.ra-bg)') : card.querySelector(':scope > img:not(.ra-bg)');
+    var box = em || card;
+    if(fg){
+      fg.classList.add('ra-fg');
+      fg.style.setProperty('width', '100%', 'important');
+      fg.style.setProperty('height', '100%', 'important');
+      fg.style.setProperty('object-fit', 'contain', 'important');   /* 원본 100% 노출 */
+      fg.style.setProperty('object-position', '50% 50%', 'important');
+      fg.style.setProperty('display', 'block', 'important');
+      fg.style.setProperty('position', 'relative', 'important');
+      fg.style.setProperty('z-index', '1', 'important');
+      /* 블러 배경(레터박스 채움) — 아트 상자 안, fg 뒤 */
+      try{
+        var bg = box.querySelector('img.ra-bg');
+        if(!bg){
+          bg = document.createElement('img');
+          bg.className = 'ra-bg';
+          bg.setAttribute('aria-hidden', 'true');
+          bg.src = fg.getAttribute('src') || '';
+          box.insertBefore(bg, box.firstChild);
+        }else if(bg.getAttribute('src') !== fg.getAttribute('src')){
+          bg.src = fg.getAttribute('src') || '';
+        }
+        bg.style.setProperty('position', 'absolute', 'important');
+        bg.style.setProperty('inset', '0', 'important');
+        bg.style.setProperty('width', '100%', 'important');
+        bg.style.setProperty('height', '100%', 'important');
+        bg.style.setProperty('object-fit', 'cover', 'important');
+        bg.style.setProperty('filter', 'blur(6px) brightness(.42) saturate(1.15)', 'important');
+          bg.style.setProperty('z-index', '0', 'important');
+        bg.style.setProperty('pointer-events', 'none', 'important');
+      }catch(e){}
     }
-    var artImg = card.querySelector('.emoji img') || card.querySelector('img');
-    if(artImg){
-      artImg.style.setProperty('width', '100%', 'important');
-      artImg.style.setProperty('height', '100%', 'important');
-      artImg.style.setProperty('object-fit', 'cover', 'important');
-      artImg.style.setProperty('display', 'block', 'important');
+    if(em){
+      em.style.setProperty('grid-row', '1', 'important');
+      em.style.setProperty('grid-column', '1 / -1', 'important');
+      em.style.setProperty('height', artPx+'px', 'important');
+      em.style.setProperty('min-height', '0', 'important');
+      em.style.setProperty('max-height', artPx+'px', 'important');
+      em.style.setProperty('overflow', 'hidden', 'important');
+      em.style.setProperty('position', 'relative', 'important');
+      em.style.setProperty('display', 'block', 'important');
+      em.style.setProperty('width', '100%', 'important');
     }
     var nm = card.querySelector('.nm');
     if(nm){
-      nm.style.setProperty('grid-row', '3', 'important');
+      nm.style.setProperty('grid-row', '2', 'important');
       nm.style.setProperty('grid-column', '1 / -1', 'important');
       nm.style.setProperty('height', S.name+'px', 'important');
       nm.style.setProperty('line-height', S.name+'px', 'important');
@@ -158,11 +184,9 @@
       nm.style.setProperty('text-overflow', 'ellipsis', 'important');
       nm.style.setProperty('background', '#0b1322', 'important');
       nm.style.setProperty('z-index', '5', 'important');
-      /* span(인라인)이면 clientWidth=0 이라 말줄임 판정이 항상 참이 된다 → 블록으로 고정 */
       nm.style.setProperty('display', 'block', 'important');
-      nm.style.setProperty('box-sizing', 'border-box', 'important');
       nm.style.setProperty('width', '100%', 'important');
-      /* 이름이 카드 폭을 넘으면 글자를 단계 축소 — 말줄임으로 이름이 사라지지 않게 */
+      nm.style.setProperty('box-sizing', 'border-box', 'important');
       (function(){
         var base = S.fs + 2, sz = base, g = 0;
         nm.style.setProperty('font-size', sz + 'px', 'important');
@@ -171,24 +195,32 @@
         }
       })();
     }
+    /* 배지 행: 아트 위 오버레이(그리드 흐름에서 제외) — 코스트 배지를 피해 우상단 세로 스택 */
     var meta = card.querySelector('.ra-meta');
     if(meta){
-      meta.style.setProperty('grid-row', '2', 'important');
-      meta.style.setProperty('grid-column', '1 / -1', 'important');
-      meta.style.setProperty('width', '100%', 'important');
-      meta.style.setProperty('height', S.badge+'px', 'important');
+      meta.style.setProperty('grid-row', 'auto', 'important');
+      meta.style.setProperty('grid-column', 'auto', 'important');
+      meta.style.setProperty('position', 'absolute', 'important');
+      meta.style.setProperty('top', '2px', 'important');
+      meta.style.setProperty('right', '2px', 'important');
+      meta.style.setProperty('left', 'auto', 'important');
+      meta.style.setProperty('width', 'auto', 'important');
+      meta.style.setProperty('height', 'auto', 'important');
+      meta.style.setProperty('flex-direction', 'column', 'important');
+      meta.style.setProperty('align-items', 'flex-end', 'important');
+      meta.style.setProperty('justify-content', 'flex-start', 'important');
+      meta.style.setProperty('gap', '1px', 'important');
+      meta.style.setProperty('z-index', '7', 'important');
     }
     var stat = card.querySelector('.ra-st2') || card.querySelector('.st');
     if(stat){
-      stat.style.setProperty('grid-row', '4', 'important');
+      stat.style.setProperty('grid-row', '3', 'important');
       stat.style.setProperty('grid-column', '1 / -1', 'important');
-      stat.style.setProperty('width', '100%', 'important');
-      stat.style.setProperty('z-index', '6', 'important');
-      stat.style.setProperty('visibility', 'visible', 'important');
-      stat.style.setProperty('opacity', '1', 'important');
       stat.style.setProperty('height', S.stat+'px', 'important');
       stat.style.setProperty('line-height', S.stat+'px', 'important');
+      stat.style.setProperty('width', '100%', 'important');
       stat.style.setProperty('background', '#0b1322', 'important');
+      stat.style.setProperty('z-index', '6', 'important');
     }
   }
 
@@ -248,8 +280,7 @@
 
   function decorate(card, k, where){
     if(!card || !k) return;
-    var S = SIZE[where];
-    if(where === 'hand') S = (window.innerHeight < 660) ? SIZE.handShort : SIZE.hand;
+    var S = sizeOf(where);
     var s = strip(k);
     var sig = k + '|' + where + '|' + s.grade[0] + '|' + elemOf(k) + '|' + S.h + '|' + S.fs;
     if(card.dataset.raInfo === sig){ applyLayout(card, where); return; }
@@ -337,6 +368,43 @@
       + 'html body .ra-st2 .a,html body #deck-edit .card .st .a{color:#ffd9a0 !important}'
       + 'html body .ra-st2 .h,html body #deck-edit .card .st .h{color:#8fe6a8 !important;'
       + 'border-left:1px solid rgba(255,255,255,.22) !important}'
+      + 'html body .ra-st2:not(.two),html body #deck-edit .card .st:not(.two){color:#ffd9a0 !important}'
+      /* 기존 등급 배지(.grb)가 아트 좌하단에 남아 새 배지 행과 중복된다 → 카드에서는 숨김 */
+      + 'html body #deck-edit .card .grb,html body #screen-battle #hand-row .card .grb{display:none !important}'
+      /* ── 레이아웃을 CSS 로도 깔아둔다(카드 재생성 순간의 레이스 방지) ──
+         v815: 아트 = contain(원본 100%) + 블러 배경, 배지는 아트 위 오버레이 */
+      + 'html body #screen-battle #hand-row .card{position:relative !important;'
+      + 'height:92px !important;min-height:92px !important;max-height:92px !important;display:grid !important;'
+      + 'grid-template-columns:100% !important;grid-template-rows:63px 13px 16px !important;row-gap:0 !important;'
+      + 'padding:0 !important;overflow:hidden !important;align-items:stretch !important}'
+      + 'html body #screen-battle #hand-row .card > .emoji{grid-row:1 !important;grid-column:1/-1 !important;'
+      + 'height:63px !important;position:relative !important;overflow:hidden !important;display:block !important}'
+      + 'html body #screen-battle #hand-row .card > .ra-meta{grid-row:auto !important;position:absolute !important;'
+      + 'top:2px !important;right:2px !important;left:auto !important;flex-direction:column !important;align-items:flex-end !important}'
+      + 'html body #screen-battle #hand-row .card > .nm{grid-row:2 !important;grid-column:1/-1 !important}'
+      + 'html body #screen-battle #hand-row .card > .ra-st2{grid-row:3 !important;grid-column:1/-1 !important;height:16px !important;line-height:16px !important}'
+      + '@media (max-height:660px){'
+      + 'html body #screen-battle #hand-row .card{height:84px !important;min-height:84px !important;max-height:84px !important;'
+      + 'grid-template-rows:55px 13px 16px !important}'
+      + 'html body #screen-battle #hand-row .card > .emoji{height:55px !important}}'
+      /* 아트 이미지: 원본 100% 노출(contain) + 블러 배경이 여백을 채움 */
+      + 'html body #hand-row .card .ra-fg,html body #deck-edit .card .ra-fg{object-fit:contain !important;'
+      + 'width:100% !important;height:100% !important;position:relative !important;z-index:1 !important;display:block !important}'
+      + 'html body #hand-row .card img.ra-bg,html body #deck-edit .card img.ra-bg{position:absolute !important;'
+      + 'inset:0 !important;width:100% !important;height:100% !important;object-fit:cover !important;'
+      + 'filter:blur(6px) brightness(.42) saturate(1.15) !important;'
+      + 'z-index:0 !important;pointer-events:none !important;margin:0 !important}'
+      /* 덱 카드 */
+      + 'html body #deck-edit .card{position:relative !important;display:grid !important;grid-template-columns:100% !important;'
+      + 'grid-template-rows:63px 13px 16px !important;row-gap:0 !important;overflow:hidden !important;'
+      + 'height:92px !important;min-height:92px !important}'
+      + 'html body #deck-edit .card > img{grid-row:1 !important;grid-column:1/-1 !important;position:relative !important;'
+      + 'width:100% !important;height:100% !important;object-fit:contain !important;z-index:1 !important}'
+      + 'html body #deck-edit .card > .ra-meta{grid-row:auto !important;position:absolute !important;'
+      + 'top:2px !important;right:2px !important;left:auto !important;flex-direction:column !important;align-items:flex-end !important}'
+      + 'html body #deck-edit .card > .nm{grid-row:2 !important;grid-column:1/-1 !important}'
+      + 'html body #deck-edit .card > .st{grid-row:3 !important;grid-column:1/-1 !important;'
+      + 'height:16px !important;line-height:16px !important;background:#0b1322 !important}'
       + 'html body .ra-st2:not(.two),html body #deck-edit .card .st:not(.two){color:#ffd9a0 !important}'
       /* 기존 등급 배지(.grb)가 아트 좌하단에 남아 새 배지 행과 중복된다 → 카드에서는 숨김 */
       + 'html body #deck-edit .card .grb,html body #screen-battle #hand-row .card .grb{display:none !important}'
