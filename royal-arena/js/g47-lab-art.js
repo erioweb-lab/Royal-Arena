@@ -352,9 +352,10 @@
     var bd = item.querySelector('.ra-sk-badge');
     if(!bd) return;
     var txt, cls;
+    /* v831: '활성 n/3' → '활성화'. 레벨은 이미 아래 Lv 표기가 보여준다. */
     if(locked){ txt='🔒 잠금'; cls='lk'; item.title='선행 티어 Lv2 필요'; }
-    else if(lv>=3){ txt='최대'; cls='mx'; item.title='최대 레벨'; }
-    else if(lv>0){ txt='활성 '+lv+'/3'; cls='on'; item.title='투자됨 Lv'+lv; }
+    else if(lv>=3){ txt='최대 활성화'; cls='mx'; item.title='최대 레벨 — Lv 3/3'; }
+    else if(lv>0){ txt='활성화'; cls='on'; item.title='활성화됨 — Lv '+lv+'/3'; }
     else { txt='비활성'; cls='off'; item.title='미투자 — + 로 투자'; }
     bd.textContent = txt;
     bd.className = 'ra-sk-badge ' + cls;
@@ -409,6 +410,28 @@
       }
     }catch(e){}
     try{ spPanel(); }catch(e){}
+    /* v831: 활성화 연동 — ①보유 SP 패널에 '활성화 n/15' ②미저장 변경이 있으면 저장 버튼 점등 */
+    try{
+      var n=0, tot=items.length;
+      for(var k=0;k<items.length;k++){
+        var cs=items[k].className||'';
+        if(cs.indexOf('ra-on')>=0 || cs.indexOf('ra-max')>=0) n++;
+      }
+      var cnt=document.getElementById('ra-act-count');
+      if(!cnt){
+        var spEl=document.getElementById('sk-sp');
+        if(spEl){
+          cnt=document.createElement('span'); cnt.id='ra-act-count'; cnt.className='ra-sp-e';
+          spEl.appendChild(cnt);
+        }
+      }
+      if(cnt) cnt.textContent='활성화 '+n+'/'+tot;
+      var sv=document.getElementById('btn-skill-save');
+      if(sv){
+        var dirty=false; for(var dk in DELTA){ if(DELTA[dk]) dirty=true; }
+        sv.classList.toggle('ra-dirty', dirty);
+      }
+    }catch(e){}
     /* SP 0 안내 */
     try{
       var spEl = document.getElementById('sk-sp');
@@ -835,6 +858,56 @@
     (document.body||document.head).appendChild(st);
   }
   style10();
+
+  /* ── v831: 활성화 상태를 '배경'으로도 드러낸다 + 연동 요소 ────────────
+     지시: "활성화시 문구도 활성화로 변경, 배경도 활성화 필요, 활성화와
+            연동되는 것 점검 후 반영"
+     · 활성화 카드: 계열색이 카드 전체에 은은하게 배어나는 배경 + 상단 광
+     · 연동: Lv 표기·설명·티어 라벨·워터마크·아이콘 링·저장 버튼·카운터 */
+  function style11(){
+    if(document.getElementById('ui-v831-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v831-lab';
+    st.textContent =
+      /* 활성화 배경 — 계열색 워시 + 위쪽 하이라이트 (비활성과 확실히 다른 밝기) */
+      'html body .sk-item.ra-on,html body .tk-item.ra-on{'
+      + 'background-image:radial-gradient(115% 95% at 80% 108%,var(--ra-sk-col,#8fa3c8),transparent 68%),'
+      + 'linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),'
+      + 'linear-gradient(170deg,rgba(46,62,96,.98),rgba(20,29,48,.99)) !important;'
+      + 'background-color:#1b2740 !important}'
+      + 'html body .sk-item.ra-on .ra-sk-wm,html body .tk-item.ra-on .ra-sk-wm{opacity:.22 !important;filter:none !important}'
+      + 'html body .sk-item.ra-on .sk-lv,html body .tk-item.ra-on .sk-lv{color:#bdf3c9 !important;'
+      + 'text-shadow:0 0 6px rgba(120,240,160,.45) !important}'
+      + 'html body .sk-item.ra-on small,html body .tk-item.ra-on small{color:#b9c9e4 !important}'
+      + 'html body .sk-item.ra-on .ra-sk-tier,html body .tk-item.ra-on .ra-sk-tier{'
+      + 'color:#d6e4ff !important;opacity:1 !important}'
+      + 'html body .sk-item.ra-on .ra-sk-badge.on,html body .tk-item.ra-on .ra-sk-badge.on{'
+      + 'background:#4fd07a !important;color:#0b1c11 !important;border-color:#8bf0b0 !important;'
+      + 'box-shadow:0 0 9px rgba(79,208,122,.7) !important}'
+      /* 최대 활성화 — 금장 */
+      + 'html body .sk-item.ra-max,html body .tk-item.ra-max{'
+      + 'background-image:radial-gradient(115% 95% at 80% 108%,#ffd75e,transparent 66%),'
+      + 'linear-gradient(180deg,rgba(255,236,170,.16),rgba(255,236,170,0) 44%),'
+      + 'linear-gradient(170deg,rgba(72,58,20,.98),rgba(26,20,8,.99)) !important;'
+      + 'background-color:#3a2d10 !important}'
+      + 'html body .sk-item.ra-max .sk-lv,html body .tk-item.ra-max .sk-lv{'
+      + 'color:#ffe9a8 !important;text-shadow:0 0 7px rgba(255,215,94,.55) !important}'
+      + 'html body .sk-item.ra-max small,html body .tk-item.ra-max small{color:#e0cfa2 !important}'
+      + 'html body .sk-item.ra-max .ra-sk-tier,html body .tk-item.ra-max .ra-sk-tier{color:#ffe9a8 !important}'
+      + 'html body .sk-item.ra-max .ra-sk-badge.mx,html body .tk-item.ra-max .ra-sk-badge.mx{'
+      + 'background:#ffd75e !important;color:#2a1e00 !important;border-color:#fff3c0 !important;'
+      + 'box-shadow:0 0 10px rgba(255,215,94,.75) !important}'
+      /* 활성화 카운터 */
+      + 'html body .ra-sp-e{color:#7ee0a0 !important;font-weight:800 !important;white-space:nowrap !important;'
+      + 'border-left:1px solid rgba(126,224,160,.35) !important;padding-left:8px !important}'
+      /* 미저장 변경 → 저장 버튼 점등 */
+      + 'html body #btn-skill-save.ra-dirty{background:linear-gradient(180deg,#ffcf4d,#c9921a) !important;'
+      + 'color:#2b1c00 !important;border-color:#ffe9a8 !important;'
+      + 'box-shadow:0 0 12px rgba(255,207,77,.75) !important;'
+      + 'animation:raSavePulse 1.5s ease-in-out infinite !important}'
+      + '@keyframes raSavePulse{0%,100%{box-shadow:0 0 8px rgba(255,207,77,.5)}50%{box-shadow:0 0 16px rgba(255,207,77,.95)}}';
+    (document.body||document.head).appendChild(st);
+  }
+  style11();
 
   /* v829: -/+ 클릭 → 세션 델타. 저장 버튼 → 델타 초기화(저장값이 진실이 된다) */
   if(!window.__raLabDeltaHook){

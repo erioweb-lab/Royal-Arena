@@ -95,7 +95,7 @@ async def round_once(pw, rnd, bad, log):
         by_sk = {r['sk']: r for r in rows}
 
         # A. 상태·배지
-        exp = {'off1':('ra-max','최대'), 'def1':('ra-on','활성 1/3'), 'mag1':('ra-off','비활성')}
+        exp = {'off1':('ra-max','최대 활성화'), 'def1':('ra-on','활성화'), 'mag1':('ra-off','비활성')}
         for sk,(cls,badge) in exp.items():
             r = by_sk.get(sk)
             if not r: bad.append('ROUND%d %s 카드 없음'%(rnd,sk)); continue
