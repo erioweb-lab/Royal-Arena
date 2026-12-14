@@ -61,8 +61,8 @@ async def once(pw, rnd, bad, log):
         bg = a.get('footBg') or ''
         if 'rgba(0, 0, 0, 0)' == bg or bg == 'transparent':
             bad.append(f"ROUND{rnd} 하단바 배경 투명({bg}) — 뒤 내용이 비친다")
-        if a['footPos'] != 'sticky':
-            bad.append(f"ROUND{rnd} 하단버튼 position={a['footPos']} (sticky 기대)")
+        if a['footPos'] not in ('fixed','sticky'):
+            bad.append(f"ROUND{rnd} 하단버튼 position={a['footPos']} (fixed 기대)")
 
         # C. 실제 스크롤 → 패널이 함께 올라감
         before_top = a['rpTop']
@@ -75,6 +75,8 @@ async def once(pw, rnd, bad, log):
         # D. 스크롤 후에도 하단 버튼이 화면 안
         if b2['footBottom'] and not (0 < b2['footBottom'] <= 850):
             bad.append(f"ROUND{rnd} 하단버튼이 화면 밖 (bottom={b2['footBottom']})")
+        if b2['footBottom'] is not None and b2['footBottom'] < 835:
+            bad.append(f"ROUND{rnd} 하단바가 뷰포트 하단에 붙지 않음 (bottom={b2['footBottom']}, 844 기대)")
         if b2['footTop'] is not None and b2['footTop'] < 0:
             bad.append(f"ROUND{rnd} 하단버튼이 위로 사라짐 (top={b2['footTop']})")
 
@@ -91,10 +93,10 @@ async def once(pw, rnd, bad, log):
         if rnd == 1:
             await pg.evaluate("()=>{document.getElementById('overlay-skill').scrollTop=0;}")
             await pg.wait_for_timeout(300)
-            await pg.screenshot(path=os.path.join(OUT,'v833_scroll_top.png'))
+            await pg.screenshot(path=os.path.join(OUT,'v835_scroll_top.png'))
             await pg.evaluate("()=>{document.getElementById('overlay-skill').scrollTop=99999;}")
             await pg.wait_for_timeout(400)
-            await pg.screenshot(path=os.path.join(OUT,'v833_scroll_bottom.png'))
+            await pg.screenshot(path=os.path.join(OUT,'v835_scroll_bottom.png'))
         await c.close()
     finally:
         await br.close()

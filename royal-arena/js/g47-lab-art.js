@@ -965,6 +965,52 @@
   }
   style13();
 
+  /* ── v834 ★하단 바가 화면 끝에 붙지 않던 문제★ ───────────────────────
+     실측: sticky 바의 bottom 이 791px 인데 뷰포트는 844px → 53px 틈이 생겨
+     그 사이로 스크롤된 카드가 비쳤다(판독이 "바가 투명하다"고 본 실제 정체).
+     원인 = 오버레이(scroll container)의 padding-bottom + safe-area 패딩.
+     ⇒ 오버레이 하단 패딩을 0 으로, 바를 bottom:0 에 정확히 붙이고,
+       바 자체가 safe-area 를 흡수하게 한다. */
+  function style14(){
+    if(document.getElementById('ui-v834-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v834-lab';
+    st.textContent =
+      'html body #overlay-skill{padding-bottom:0 !important}'
+      + 'html body #overlay-skill #sk-foot2,html body #overlay-skill .sk-foot{'
+      + 'bottom:0 !important;margin:0 !important;border-radius:0 !important;'
+      + 'padding:9px 2px calc(9px + env(safe-area-inset-bottom,0px)) !important}'
+      + 'html body #overlay-skill .rpanel{padding-bottom:18px !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style14();
+
+  /* ── v835 ★sticky 는 전체 스크롤에서 화면 끝에 못 붙는다★ ────────────
+     실측: 스크롤 0 일 때 bottom 844, scrollTop>0 이면 792 로 떠올랐다.
+     sticky 는 '스크롤 컨테이너의 padding box' 안에서만 고정되므로,
+     전체화면 스크롤 구조에서는 바가 콘텐츠와 함께 올라가 버린다.
+     ⇒ position:fixed 로 뷰포트 하단에 고정하고, 그 높이만큼 오버레이 하단에
+       여백을 줘 마지막 카드가 바에 가리지 않게 한다. */
+  function style15(){
+    if(document.getElementById('ui-v835-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v835-lab';
+    st.textContent =
+      'html body #overlay-skill{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important}'
+      + 'html body #overlay-skill #sk-foot2,html body #overlay-skill .sk-foot{'
+      + 'position:fixed !important;left:50% !important;right:auto !important;'
+      + 'transform:translateX(-50%) !important;bottom:0 !important;top:auto !important;'
+      + 'width:min(100%,660px) !important;max-width:100% !important;'
+      + 'display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:8px !important;'
+      + 'margin:0 !important;border-radius:0 !important;z-index:60 !important;'
+      + 'padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px)) !important;'
+      + 'background:#0a1120 !important;'
+      + 'box-shadow:0 -8px 20px rgba(2,5,12,.95),0 -1px 0 rgba(255,255,255,.09) !important;'
+      + 'box-sizing:border-box !important}'
+      /* 오버레이가 숨겨지면 바도 숨는다 */
+      + 'html body #overlay-skill.hidden #sk-foot2,html body #overlay-skill.hidden .sk-foot{display:none !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style15();
+
   /* v829: -/+ 클릭 → 세션 델타. 저장 버튼 → 델타 초기화(저장값이 진실이 된다) */
   if(!window.__raLabDeltaHook){
     window.__raLabDeltaHook = 1;
