@@ -909,6 +909,47 @@
   }
   style11();
 
+  /* ── v832: 스크롤을 '덱 선택 화면'과 동일한 전체화면 스크롤로 ─────────
+     지시: "스크롤은 덱선택화면과 동일하게 전체화면을 스크롤하도록 구현"
+     덱 선택은  #screen-title{height:100%; overflow-y:auto} — 화면 전체가 스크롤된다.
+     전술 연구소는 g10 의 `.rpanel{max-height:88dvh; overflow-y:auto}` 때문에
+     모달 '안쪽'만 스크롤됐고, 상단 제목/SP 줄이 붙박이로 자리를 차지해
+     카드 가시 영역이 좁았다(첨부 화면 지적).
+     ⇒ 오버레이를 스크롤 컨테이너로 승격하고, 패널의 높이 제한을 없앤 뒤,
+       하단 버튼 줄은 덱 편성처럼 sticky 로 붙인다. */
+  function style12(){
+    if(document.getElementById('ui-v832-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v832-lab';
+    st.textContent =
+      /* 오버레이 = 전체화면 스크롤 컨테이너 */
+      'html body #overlay-skill{display:flex !important;flex-direction:column !important;'
+      + 'align-items:center !important;justify-content:flex-start !important;'
+      + 'overflow-y:auto !important;overflow-x:hidden !important;'
+      + '-webkit-overflow-scrolling:touch !important;overscroll-behavior:contain !important;'
+      + 'padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 18px) !important;'
+      + 'box-sizing:border-box !important}'
+      + 'html body #overlay-skill.hidden{display:none !important}'
+      /* 패널 높이 제한 해제 — 내용 전체가 오버레이 안에서 흐른다 */
+      + 'html body #overlay-skill .rpanel{max-height:none !important;height:auto !important;'
+      + 'overflow:visible !important;flex:0 0 auto !important;width:min(100%,660px) !important;'
+      + 'margin:0 auto !important;padding-bottom:6px !important;box-sizing:border-box !important}'
+      /* 스크롤 영역(카드 목록)도 자체 스크롤 없이 */
+      + 'html body #overlay-skill #sk-grid{overflow:visible !important;max-height:none !important;'
+      + 'flex:0 0 auto !important}'
+      /* 하단 버튼 — 덱 편성처럼 sticky 로 화면 하단에 붙인다 */
+      + 'html body #overlay-skill #sk-foot2,html body #overlay-skill .sk-foot{'
+      + 'position:sticky !important;bottom:0 !important;z-index:9 !important;'
+      + 'display:grid !important;grid-template-columns:repeat(3,1fr) !important;gap:8px !important;'
+      + 'width:100% !important;padding:8px 0 calc(6px + env(safe-area-inset-bottom,0px)) !important;'
+      + 'margin-top:8px !important;background:linear-gradient(180deg,rgba(10,16,28,.72),rgba(8,13,23,.97) 45%) !important;'
+      + 'border-top:1px solid rgba(255,255,255,.07) !important;box-sizing:border-box !important}'
+      /* 스크롤바 숨김(덱 선택과 동일한 인상) */
+      + 'html body #overlay-skill{scrollbar-width:none !important}'
+      + 'html body #overlay-skill::-webkit-scrollbar{width:0 !important;height:0 !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style12();
+
   /* v829: -/+ 클릭 → 세션 델타. 저장 버튼 → 델타 초기화(저장값이 진실이 된다) */
   if(!window.__raLabDeltaHook){
     window.__raLabDeltaHook = 1;

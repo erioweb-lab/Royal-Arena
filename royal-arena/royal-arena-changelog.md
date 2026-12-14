@@ -1424,6 +1424,14 @@ v688에서 손패 **밖(카드 아래)**으로 옮긴 것을 **손패 좌하단(
 - 수동 모드에서의 드래그는 기존대로 수동 팬 유지(회귀 없음), 핀치 줌도 수동 유지, 탭은 기존 전체 보기 동작 그대로.
 - 검증(실측): `auto → 드래그 → overview 유지 → 손 뗌 후 2초 → auto`, `manual → 드래그 → manual 유지`, 콘솔 에러 0, 게이트 PASS 37 / FAIL 2(기존 맵 잠금).
 
+## v832 — 전술 연구소 스크롤을 전체화면 스크롤로 (2026-12-14, 사용자 지시)
+> 지시: "스크롤은 덱선택화면과 동일하게 전체화면을 스크롤하도록 구현"
+- **원인** — 덱 선택은 `#screen-title{height:100%; overflow-y:auto}` 로 **화면 전체가 스크롤**되는데, 전술 연구소는 g10 의 `.rpanel{max-height:88dvh; overflow-y:auto}` 때문에 **모달 안쪽만** 스크롤됐다. 상단 제목·SP 줄이 붙박이로 자리를 먹어 카드 가시 영역이 좁았다(첨부 화면 지적과 일치).
+- **수복** — `#overlay-skill` 을 스크롤 컨테이너로 승격(`overflow-y:auto`, `-webkit-overflow-scrolling:touch`, `overscroll-behavior:contain`, safe-area 패딩). `.rpanel` 은 `max-height:none / overflow:visible / flex:0 0 auto` 로 높이 제한 해제. `#sk-grid` 자체 스크롤 제거.
+- **하단 버튼** — `#sk-foot2` 를 덱 편성과 동일하게 `position:sticky; bottom:0` + 3열 그리드 + 상단 그라데이션으로 고정. 저장/초기화/닫기가 스크롤 중에도 항상 보인다. 스크롤바는 숨김(덱 선택과 동일 인상).
+- **검증** — 신규 `tests/test_lab_scroll.py` 3회: 오버레이 스크롤 가능(1203/844), 패널 자체 스크롤 없음, 휠 스크롤 시 패널이 **260px 함께 이동**(=전체 스크롤), 하단 버튼이 스크롤 후에도 화면 내(735~788), 카드 겹침 0. `SCROLL_ROUND 1/2/3: OK`.
+- **회귀** — `test_lab_art`·`test_lab_state_art`·`test_lab_btn_off`·`test_lab_btn_pixels`·`test_lab_active` 모두 통과, `RUN_GATES:ALL_OK`.
+
 ## v831 — 활성화 문구·배경·연동 요소 (2026-12-14, 사용자 지시)
 > 지시: "활성화시 문구도 활성화로 변경하고, 배경도 활성화 필요함. 이외에도 활성화와 연동되는 것 점검 후 반영"
 - **문구** — 배지 `활성 n/3` → **`활성화`**(레벨은 아래 `Lv n/3` 표기가 담당). Lv3 은 `최대 활성화`.
