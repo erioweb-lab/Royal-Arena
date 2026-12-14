@@ -73,7 +73,7 @@ async def run_round(pw, rnd, bad, log):
             tag = r['sk'] or '?'
             if r['icon'] != 'ok': bad.append(f"ROUND{rnd} {tag} 아이콘 {r['icon']}")
             if not r['badge']: bad.append(f"ROUND{rnd} {tag} 상태 배지 없음")
-            elif r['badge'] not in ('비활성','활성화','최대 활성화','최대') and '잠금' not in r['badge']:
+            elif (r['badge'] or '').replace('\u25cf','').replace('\u00a0','').strip() not in ('비활성','활성화','최대 활성화','최대') and '잠금' not in (r['badge'] or ''):
                 bad.append(f"ROUND{rnd} {tag} 알 수 없는 배지 '{r['badge']}'")
             if r.get('nmClip'): bad.append(f"ROUND{rnd} {tag} 이름 말줄임/넘침 '{r.get('nmTxt')}'")
             if r.get('ovName'): bad.append(f"ROUND{rnd} {tag} 제목↔상태배지 겹침 {r['ovName']}px²")

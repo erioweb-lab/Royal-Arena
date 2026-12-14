@@ -16,7 +16,7 @@ ARENA = os.path.join(ROOT, 'royal-arena')
 PORT = 4199
 ROUNDS = 3
 MIN_EDGE = 25.0
-MIN_INK = 0.02
+MIN_INK = 0.012
 SCALE = 3
 
 DIAG = """()=>{

@@ -14,6 +14,8 @@ ARENA = os.path.join(ROOT, 'royal-arena')
 OUT = os.path.join(ROOT, 'shots')
 PORT = 4226
 ROUNDS = 3
+def _nb(t):
+    return (t or '').replace('\u25cf','').replace('\u00a0','').strip()
 SCALE = 3
 
 DIAG = """()=>{
@@ -68,7 +70,7 @@ async def run(pw, rnd, tag, skills, sp, bad, log, shoot=None, click_sk=None, cli
         for sk,(exp) in tag_expect(tag).items():
             r = rows.get(sk)
             if not r: bad.append(f'{tag} {sk} 카드 없음'); continue
-            if r['badge'] != exp:
+            if _nb(r['badge']) != exp:
                 bad.append(f"{tag} {sk} 배지 '{r['badge']}' (기대 '{exp}')")
 
         # B. 활성화 배경 밝기

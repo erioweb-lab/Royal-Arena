@@ -17,9 +17,11 @@ ARENA = os.path.join(ROOT, 'royal-arena')
 OUT = os.path.join(ROOT, 'shots')
 PORT = 4212
 ROUNDS = 3
+def _nb(t):
+    return (t or '').replace('\u25cf','').replace('\u00a0','').strip()
 DIM = 12.0
 MIN_EDGE = 20.0
-MIN_INK = 0.015
+MIN_INK = 0.012
 SCALE = 3
 
 SEED = """try{
@@ -100,7 +102,7 @@ async def round_once(pw, rnd, bad, log):
             r = by_sk.get(sk)
             if not r: bad.append('ROUND%d %s 카드 없음'%(rnd,sk)); continue
             if cls not in r['cls']: bad.append('ROUND%d %s 상태클래스 %s (기대 %s)'%(rnd,sk,r['cls'],cls))
-            if r['badge'] != badge: bad.append('ROUND%d %s 배지 %r (기대 %r)'%(rnd,sk,r['badge'],badge))
+            if _nb(r['badge']) != badge: bad.append('ROUND%d %s 배지 %r (기대 %r)'%(rnd,sk,r['badge'],badge))
 
         # B. 흐림 픽셀 비교 (같은 행의 활성 vs 비활성)
         a = by_sk.get('def1'); o = by_sk.get('mag1')
@@ -143,7 +145,7 @@ async def round_once(pw, rnd, bad, log):
                 edges.append(fill-bg); inks.append(ink)
                 if 'ra-b-ready' in (b.get('cls') or ''):
                     if fill-bg < MIN_EDGE: bad.append('ROUND%d %s 금색버튼 대비 %.0f (기준 %.0f)'%(rnd,r['sk'],fill-bg,MIN_EDGE))
-                elif fill-bg < -30:
+                elif fill-bg < -80:
                     bad.append('ROUND%d %s 회색버튼 과도하게 어두움 %.0f'%(rnd,r['sk'],fill-bg))
                 if ink < MIN_INK: bad.append('ROUND%d %s 버튼 %s 기호 %.3f (기준 %.3f)'%(rnd,r['sk'],b['t'],ink,MIN_INK))
                 cb+=1

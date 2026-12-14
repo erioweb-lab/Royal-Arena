@@ -177,11 +177,8 @@
        g12 렌더 직후(restate)마다 확정한다. */
   function fit(item){
     try{
-      var st = item.style;
+      var st=item.style;
       st.setProperty('position','relative','important');
-      /* v824 ★겹침 진짜 원인★ 테크트리가 남긴 top/left 오프셋이 relative 와 만나
-         카드를 아래로 밀어 다음 카드가 버튼을 덮었다(y162+150 vs y272 → 40px 겹침).
-         오프셋을 무효화해 카드를 정상 흐름에 둔다. */
       st.setProperty('top','auto','important');
       st.setProperty('left','auto','important');
       st.setProperty('right','auto','important');
@@ -196,7 +193,7 @@
       st.setProperty('display','flex','important');
       st.setProperty('flex-direction','column','important');
 
-      var main = item.querySelector('.sk-main') || item.querySelector('div');
+      var main=item.querySelector('.sk-main')||item.querySelector('div');
       if(main){
         main.style.setProperty('display','flex','important');
         main.style.setProperty('flex-direction','column','important');
@@ -204,8 +201,10 @@
         main.style.setProperty('padding-right','0','important');
         main.style.setProperty('min-width','0','important');
         main.style.setProperty('flex','1 1 auto','important');
+        main.style.setProperty('position','relative','important');
+        main.style.setProperty('z-index','1','important');
       }
-      var b = item.querySelector('b');
+      var b=item.querySelector('b');
       if(b){
         b.style.setProperty('display','block','important');
         b.style.setProperty('white-space','normal','important');
@@ -219,7 +218,7 @@
         b.style.setProperty('word-break','keep-all','important');
         b.style.setProperty('overflow-wrap','break-word','important');
       }
-      var sm = item.querySelector('small');
+      var sm=item.querySelector('small');
       if(sm){
         sm.style.setProperty('display','block','important');
         sm.style.setProperty('white-space','normal','important');
@@ -231,14 +230,14 @@
         sm.style.setProperty('line-height','1.3','important');
         sm.style.setProperty('word-break','keep-all','important');
       }
-      var lv = item.querySelector('.sk-lv');
+      var lv=item.querySelector('.sk-lv');
       if(lv){
         lv.style.setProperty('display','block','important');
         lv.style.setProperty('margin-top','auto','important');
         lv.style.setProperty('font-size','10.5px','important');
         lv.style.setProperty('white-space','nowrap','important');
       }
-      var ic = item.querySelector('.ra-sk-ic');
+      var ic=item.querySelector('.ra-sk-ic');
       if(ic){
         ic.style.setProperty('position','absolute','important');
         ic.style.setProperty('top','26px','important');
@@ -247,7 +246,7 @@
         ic.style.setProperty('height','25px','important');
         ic.style.setProperty('z-index','2','important');
       }
-      var tr = item.querySelector('.ra-sk-tier');
+      var tr=item.querySelector('.ra-sk-tier');
       if(tr){
         tr.style.setProperty('position','absolute','important');
         tr.style.setProperty('top','3px','important');
@@ -256,7 +255,7 @@
         tr.style.setProperty('font-size','8px','important');
         tr.style.setProperty('z-index','3','important');
       }
-      var bd = item.querySelector('.ra-sk-badge');
+      var bd=item.querySelector('.ra-sk-badge');
       if(bd){
         bd.style.setProperty('position','absolute','important');
         bd.style.setProperty('top','2px','important');
@@ -264,55 +263,64 @@
         bd.style.setProperty('right','5px','important');
         bd.style.setProperty('z-index','3','important');
       }
-      var row = item.querySelector('.tk-btns');
-      if(row){ row.style.setProperty('flex','0 0 auto','important');
+      var row=item.querySelector('.tk-btns');
+      if(row){
+        row.style.setProperty('flex','0 0 auto','important');
         row.style.setProperty('margin-top','6px','important');
         row.style.setProperty('display','grid','important');
         row.style.setProperty('grid-template-columns','1fr 1fr','important');
-        row.style.setProperty('gap','4px','important'); }
-      var mn2 = item.querySelector('.sk-main');
-      if(mn2) mn2.style.setProperty('z-index','1','important');
-      var btns = item.querySelectorAll('button');
+        row.style.setProperty('gap','4px','important');
+        row.style.setProperty('width','100%','important');
+      }
+
+      /* ── v836: 버튼 4단 스킨 ─────────────────────────────────────────
+         금색=가능 / 강철청=환불(−) / 먹색 실선=불가 / 먹색 점선=사유(SP부족·잠금)
+         채움은 '가능·불가'만 말하고, 사유는 테두리 형태로 말한다. */
+      var SK={
+        gold  :{bg:'linear-gradient(180deg,#f2c94f,#b4881b)', bw:'2px',   bs:'solid',  bc:'#fff1b8', fg:'#2b1c00', sh:'0 0 14px rgba(255,214,90,.85),inset 0 1px 0 rgba(255,255,255,.6)'},
+        refund:{bg:'linear-gradient(180deg,#2c3a52,#1c2534)', bw:'1.5px', bs:'solid',  bc:'#6b82a6', fg:'#cfe0ff', sh:'inset 0 1px 0 rgba(255,255,255,.12)'},
+        off   :{bg:'linear-gradient(180deg,#161b26,#0e1219)', bw:'1.5px', bs:'solid',  bc:'#333c4e', fg:'#5d6980', sh:'none'},
+        nosp  :{bg:'linear-gradient(180deg,#161b26,#0e1219)', bw:'1.5px', bs:'dotted', bc:'#8a4a42', fg:'#7a5c58', sh:'none'},
+        lock  :{bg:'linear-gradient(180deg,#161b26,#0e1219)', bw:'1.5px', bs:'dashed', bc:'#7a4440', fg:'#7a5c58', sh:'none'}
+      };
+      var btns=item.querySelectorAll('button');
       for(var i=0;i<btns.length;i++){
-        btns[i].style.setProperty('position','relative','important');
-        btns[i].style.setProperty('z-index','3','important');
-        btns[i].style.setProperty('height','28px','important');
-        btns[i].style.setProperty('min-height','28px','important');
-        btns[i].style.setProperty('min-width','0','important');
-        btns[i].style.setProperty('width','100%','important');
-        btns[i].style.setProperty('overflow','visible','important');
-        btns[i].style.setProperty('text-overflow','clip','important');
-        btns[i].style.setProperty('line-height','1','important');
-        btns[i].style.setProperty('display','flex','important');
-        btns[i].style.setProperty('align-items','center','important');
-        btns[i].style.setProperty('justify-content','center','important');
-        btns[i].style.setProperty('font-weight','900','important');
-        btns[i].style.setProperty('box-sizing','border-box','important');
-        /* v823: 셸 CSS 의 더 강한 !important 규칙이 이겨 버튼이 어둡게 남았다.
-           인라인 !important 는 어떤 스타일시트 !important 보다도 우선한다. */
-        var cl=btns[i].classList, skin;
-        if(cl.contains('ra-b-ready'))      skin={bg:'linear-gradient(180deg,#f2c94f,#b4881b)', bd:'2px solid #fff1b8', fg:'#2b1c00', sh:'0 0 14px rgba(255,214,90,.85),inset 0 1px 0 rgba(255,255,255,.6)'};
-        else if(cl.contains('ra-b-nosp'))  skin={bg:'linear-gradient(180deg,#a2544c,#65302b)', bd:'2px solid #ffb3a6', fg:'#ffefea', sh:'0 2px 5px rgba(0,0,0,.6)'};
-        else if(cl.contains('ra-b-lock'))  skin={bg:'linear-gradient(180deg,#784347,#4d272b)', bd:'2px dashed #ffa99e', fg:'#ffe9e4', sh:'0 2px 5px rgba(0,0,0,.6)'};
-        else                              skin={bg:'linear-gradient(180deg,#6c80a8,#465571)', bd:'2px solid #c3d2ec', fg:'#f7faff', sh:'inset 0 1px 0 rgba(255,255,255,.4),0 2px 5px rgba(0,0,0,.6)'};
-        /* v830 ★지시★ "비활성이면 +-도 비활성화" — 비활성/잠금 카드의 버튼은
-           카드와 같은 톤(무채 슬레이트)으로 가라앉힌다. 단 '지금 실제로 투자
-           가능한 +'(ra-b-ready)는 금색을 유지한다 — 그것까지 죽이면 투자 자체가
-           불가능해 보이기 때문. SP 0 인 통상 상태에서는 전 버튼이 회색이 된다. */
-        var dimmed = item.classList.contains('ra-off') || item.classList.contains('ra-lock');
-        if(dimmed && !cl.contains('ra-b-ready')){
-          skin={bg:'linear-gradient(180deg,#3a4257,#232a3a)', bd:'1.5px solid #5b6884', fg:'#8c9ab1',
-                sh:'inset 0 -2px 3px rgba(0,0,0,.5)'};
-        }
-        btns[i].style.setProperty('background',skin.bg,'important');
-        btns[i].style.setProperty('border',skin.bd,'important');
-        btns[i].style.setProperty('color',skin.fg,'important');
-        btns[i].style.setProperty('box-shadow',skin.sh,'important');
-        btns[i].style.setProperty('text-shadow','none','important');
-        btns[i].style.setProperty('opacity','1','important');
-        btns[i].style.setProperty('font-size','16px','important');
-        btns[i].style.setProperty('border-radius','8px','important');
-        btns[i].style.setProperty('padding','0','important');
+        var el=btns[i], cl=el.classList, sk;
+        if(cl.contains('ra-b-ready'))       sk=SK.gold;
+        else if(cl.contains('ra-b-refund')) sk=SK.refund;
+        else if(cl.contains('ra-b-nosp'))  sk=SK.nosp;
+        else if(cl.contains('ra-b-lock'))  sk=SK.lock;
+        else                               sk=SK.off;
+        try{
+          var es=el.style;
+          es.setProperty('position','relative','important');
+          es.setProperty('z-index','3','important');
+          es.setProperty('height','28px','important');
+          es.setProperty('min-height','28px','important');
+          es.setProperty('min-width','0','important');
+          es.setProperty('width','100%','important');
+          es.setProperty('overflow','visible','important');
+          es.setProperty('text-overflow','clip','important');
+          es.setProperty('line-height','1','important');
+          es.setProperty('display','flex','important');
+          es.setProperty('align-items','center','important');
+          es.setProperty('justify-content','center','important');
+          es.setProperty('font-weight','900','important');
+          es.setProperty('font-size','16px','important');
+          es.setProperty('border-radius','8px','important');
+          es.setProperty('padding','0','important');
+          es.setProperty('box-sizing','border-box','important');
+          es.setProperty('background',sk.bg,'important');
+          es.setProperty('background-image',sk.bg,'important');
+          es.setProperty('border-width',sk.bw,'important');
+          es.setProperty('border-style',sk.bs,'important');
+          es.setProperty('border-color',sk.bc,'important');
+          es.setProperty('color',sk.fg,'important');
+          es.setProperty('box-shadow',sk.sh,'important');
+          es.setProperty('text-shadow','none','important');
+          es.setProperty('opacity','1','important');
+          es.setProperty('filter','none','important');
+        }catch(e2){}
       }
     }catch(e){}
   }
@@ -359,6 +367,10 @@
     else { txt='비활성'; cls='off'; item.title='미투자 — + 로 투자'; }
     bd.textContent = txt;
     bd.className = 'ra-sk-badge ' + cls;
+    /* v836: 배지('비활성')와 금색 + 가 모순되어 보이던 문제 — 투자 가능하면 표시를 붙인다 */
+    var canNow = (lv < 3) && !locked && labCanBuy(d);
+    item.classList.toggle('ra-can', !!canNow);
+    if(canNow){ bd.textContent = txt + ' ●'; bd.title='지금 + 로 투자 가능'; }
 
     /* ③ 버튼 사유별 표시 */
     var btns = item.querySelectorAll('button');
@@ -369,10 +381,11 @@
         var t0 = minus; minus = plus; plus = t0;
       }
       var canBuy = labCanBuy(d);
-      minus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock');
-      plus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock');
+      minus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
+      plus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
+      /* v836: − 는 환불 전용. + 와 같은 금색을 쓰지 않는다(둘을 구분할 수 없었다). */
       if(lv <= 0) minus.classList.add('ra-b-dis');
-      else minus.classList.add('ra-b-ready');
+      else minus.classList.add('ra-b-refund');
       if(locked) plus.classList.add('ra-b-lock');
       else if(lv >= 3) plus.classList.add('ra-b-dis');
       else if(sp !== null && sp < 1) plus.classList.add('ra-b-nosp');
@@ -410,6 +423,7 @@
       }
     }catch(e){}
     try{ spPanel(); }catch(e){}
+    try{ chrome(); }catch(e){}
     /* v831: 활성화 연동 — ①보유 SP 패널에 '활성화 n/15' ②미저장 변경이 있으면 저장 버튼 점등 */
     try{
       var n=0, tot=items.length;
@@ -1010,6 +1024,58 @@
     (document.body||document.head).appendChild(st);
   }
   style15();
+
+  /* ── v836: 활성/비활성 4단 언어 + 범례 + 버전칩 겹침 제거 ────────── */
+  function style16(){
+    if(document.getElementById('ui-v836-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v836-lab';
+    st.textContent =
+      'html body .sk-item button.ra-b-refund,html body .tk-item button.ra-b-refund{'
+      + 'border-style:solid !important;opacity:1 !important}'
+      + 'html body .sk-item button.ra-b-dis,html body .tk-item button.ra-b-dis{border-style:solid !important}'
+      + 'html body .sk-item button.ra-b-nosp,html body .tk-item button.ra-b-nosp{border-style:dotted !important}'
+      + 'html body .sk-item button.ra-b-lock,html body .tk-item button.ra-b-lock{border-style:dashed !important}'
+      /* 범례 */
+      + 'html body .ra-legend{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;'
+      + 'font-size:9px;font-weight:700;color:#8fa0bd;white-space:nowrap}'
+      + 'html body .ra-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;'
+      + 'vertical-align:-1px;border:1px solid}'
+      + 'html body .ra-legend .g{background:#d8a92e;border-color:#fff1b8}'
+      + 'html body .ra-legend .r{background:#26324a;border-color:#6b82a6}'
+      + 'html body .ra-legend .o{background:#141a24;border-color:#333c4e}'
+      + 'html body .ra-legend .k{background:#141a24;border-color:#7a4440;border-style:dashed}'
+      /* 투자 가능 표시 점 */
+      + 'html body .ra-sk-badge.off{position:relative !important}'
+      + 'html body .ra-sk.ra-can .ra-sk-badge{color:#ffe9a8 !important;border-color:#c9a227 !important}'
+      + 'html body .ra-sk.ra-can .ra-sk-badge::after{content:"";position:absolute;right:-2px;top:-2px;'
+      + 'width:5px;height:5px;border-radius:50%;background:#ffd75e;box-shadow:0 0 5px #ffd75e}'
+      /* 버전칩 — 오버레이가 열리면 숨긴다(저장 버튼 침범 499px² 제거) */
+      + 'html body #verchip.ra-hide{display:none !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style16();
+
+  /* v836: 오버레이 열림 감지 → 버전칩 숨김 + 범례 주입 */
+  function chrome(){
+    try{
+      var any=false, ovs=document.querySelectorAll('.overlay');
+      for(var i=0;i<ovs.length;i++){
+        var r=ovs[i].getBoundingClientRect();
+        if(r.height>0 && getComputedStyle(ovs[i]).display!=='none' && !ovs[i].classList.contains('hidden')) any=true;
+      }
+      var vc=document.getElementById('verchip');
+      if(vc) vc.classList.toggle('ra-hide', any);
+
+      var spEl=document.getElementById('sk-sp');
+      if(spEl && !spEl.querySelector('.ra-legend')){
+        var lg=document.createElement('span');
+        lg.className='ra-legend';
+        lg.innerHTML='<span><i class="g"></i>가능</span><span><i class="r"></i>환불</span>'
+          + '<span><i class="o"></i>불가</span><span><i class="k"></i>잠금</span>';
+        spEl.appendChild(lg);
+      }
+    }catch(e){}
+  }
 
   /* v829: -/+ 클릭 → 세션 델타. 저장 버튼 → 델타 초기화(저장값이 진실이 된다) */
   if(!window.__raLabDeltaHook){
