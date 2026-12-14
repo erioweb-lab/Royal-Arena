@@ -27,6 +27,7 @@ M = """()=>{
     rpOverflow:rs.overflowY, rpMax:rs.maxHeight,
     rpTop:Math.round(r.top), rpBottom:Math.round(r.bottom),
     footPos:foot?getComputedStyle(foot).position:null,
+    footBg:foot?getComputedStyle(foot).backgroundColor:null,
     footTop:foot?Math.round(foot.getBoundingClientRect().top):null,
     footBottom:foot?Math.round(foot.getBoundingClientRect().bottom):null,
     cards:[...ov.querySelectorAll('.sk-item')].map(c=>{const q=c.getBoundingClientRect();return {l:Math.round(q.left),t:q.top,b:q.bottom};}),
@@ -57,6 +58,9 @@ async def once(pw, rnd, bad, log):
             bad.append(f"ROUND{rnd} 패널이 자체 스크롤(overflow={a['rpOverflow']})")
         if a['rpMax'] not in ('none',''):
             bad.append(f"ROUND{rnd} 패널 max-height={a['rpMax']} (제한 없어야 함)")
+        bg = a.get('footBg') or ''
+        if 'rgba(0, 0, 0, 0)' == bg or bg == 'transparent':
+            bad.append(f"ROUND{rnd} 하단바 배경 투명({bg}) — 뒤 내용이 비친다")
         if a['footPos'] != 'sticky':
             bad.append(f"ROUND{rnd} 하단버튼 position={a['footPos']} (sticky 기대)")
 
@@ -87,10 +91,10 @@ async def once(pw, rnd, bad, log):
         if rnd == 1:
             await pg.evaluate("()=>{document.getElementById('overlay-skill').scrollTop=0;}")
             await pg.wait_for_timeout(300)
-            await pg.screenshot(path=os.path.join(OUT,'v832_scroll_top.png'))
+            await pg.screenshot(path=os.path.join(OUT,'v833_scroll_top.png'))
             await pg.evaluate("()=>{document.getElementById('overlay-skill').scrollTop=99999;}")
             await pg.wait_for_timeout(400)
-            await pg.screenshot(path=os.path.join(OUT,'v832_scroll_bottom.png'))
+            await pg.screenshot(path=os.path.join(OUT,'v833_scroll_bottom.png'))
         await c.close()
     finally:
         await br.close()

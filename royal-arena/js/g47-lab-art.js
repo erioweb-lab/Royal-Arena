@@ -950,6 +950,21 @@
   }
   style12();
 
+  /* ── v833: 하단 고정 바가 반투명이라 뒤 카드가 비쳤다(판독 지적) ───── */
+  function style13(){
+    if(document.getElementById('ui-v833-lab')) return;
+    var st=document.createElement('style'); st.id='ui-v833-lab';
+    st.textContent =
+      'html body #overlay-skill #sk-foot2,html body #overlay-skill .sk-foot{'
+      + 'background:#0a1120 !important;'
+      + 'box-shadow:0 -8px 18px rgba(4,8,16,.95),0 -1px 0 rgba(255,255,255,.09) !important;'
+      + 'padding:9px 0 calc(8px + env(safe-area-inset-bottom,0px)) !important}'
+      /* 고정 바 바로 위에 여백을 줘 마지막 카드가 바에 붙지 않게 */
+      + 'html body #overlay-skill .rpanel{padding-bottom:14px !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style13();
+
   /* v829: -/+ 클릭 → 세션 델타. 저장 버튼 → 델타 초기화(저장값이 진실이 된다) */
   if(!window.__raLabDeltaHook){
     window.__raLabDeltaHook = 1;
