@@ -1,0 +1,26 @@
+0    test_aff_chip                   290B script
+0    test_camera_layout              242B script
+0    test_card_chips                 649B script
+0    test_card_drop                   98B pytest
+0    test_card_layout                411B script
+0    test_elem_affinity              606B script
+0    test_lab_active                 388B script
+0    test_lab_art                    224B script
+0    test_lab_btn_off                580B script
+0    test_lab_btn_pixels             349B script
+0    test_lab_btn_states             633B script
+0    test_lab_scroll                 343B script
+0    test_lab_state_art              346B script
+0    test_lock_stability              44B script
+0    test_new_statuses               191B script
+0    test_nightmare_next_map         266B script
+0    test_p2_states                  267B script
+0    test_profile_apply              878B script
+0    test_result_ui                  233B script
+0    test_shockzone                  195B script
+0    test_spell_aura                 712B script
+0    test_status_icons               111B script
+0    test_ui_geometry               1770B script
+0    test_unlock_ladder              313B script
+GATES_PASS=24 / 24
+RUN_GATES:ALL_OK

@@ -42,9 +42,16 @@ INTEG = """()=>{
                  shield:0,dead:false,slowT:0,stun:0,frozenT:0,burnT:0,rotT:0,warpT:0});
   const run=(srcKey)=>{
     const out=[];
+    /* v838d: 원본 dealDamage 내부 크리티컬(12%+, dmg×2)이 중앙값을 오염시킨다.
+       5표본 중 3개에만 크리가 떠도 중앙값이 2배가 되어 상성 비교(화염<물리)가 뒤집힌다.
+       측정 구간에서 Math.random 을 고정해 크리를 배제한다(spell_aura 와 동일 조치). */
+    const MR=Math.random;
     for(let i=0;i<5;i++){
       const e=mk(); const h0=e.hp;
-      try{ window.dealDamage(e, 100, 'blue', false, {key:srcKey}); }catch(err){ return {err:String(err).slice(0,60)}; }
+      Math.random=function(){return 0.99;};
+      try{ window.dealDamage(e, 100, 'blue', false, {key:srcKey}); }
+      catch(err){ return {err:String(err).slice(0,60)}; }
+      finally{ Math.random=MR; }
       out.push(Math.round(h0-e.hp));
     }
     out.sort((a,b)=>a-b);
