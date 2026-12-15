@@ -424,6 +424,8 @@
     }catch(e){}
     try{ spPanel(); }catch(e){}
     try{ chrome(); }catch(e){}
+    try{ relicStates(); }catch(e){}
+    try{ decorateLocked(); }catch(e){}
     /* v831: 활성화 연동 — ①보유 SP 패널에 '활성화 n/15' ②미저장 변경이 있으면 저장 버튼 점등 */
     try{
       var n=0, tot=items.length;
@@ -1054,6 +1056,125 @@
     (document.body||document.head).appendChild(st);
   }
   style16();
+
+  /* ══ Phase 2 (v838): 잠금 맵 타일 · 유물 패널 4단 언어 ══════════════
+     v836 설계서(docs/active-inactive-plan-v836.md)의 Phase 2.
+     · 잠금 맵 타일: '누를 수 있는 것처럼' 보이던 문제 → 점선 + 저채도 + 금지 커서.
+       단 클릭은 남겨 둔다(왜 잠겼는지 토스트를 주는 기존 동작 보존).
+     · 유물 패널: 잠금 / 착용 중 / 착용 가능 / 칸 부족 4상태를 같은 언어로. */
+  function style17(){
+    if(document.getElementById('ui-v838-p2')) return;
+    var st=document.createElement('style'); st.id='ui-v838-p2';
+    st.textContent =
+      /* ── 잠금 맵 타일 ── */
+      'html body #app .theme-row .t-btn.ra-locked{'
+      + 'border:1.5px dashed rgba(180,120,110,.6) !important;'
+      + 'filter:grayscale(.85) brightness(.62) !important;'
+      + 'cursor:not-allowed !important;position:relative !important}'
+      + 'html body #app .theme-row .t-btn.ra-locked::after{'
+      + 'content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;'
+      + 'background:repeating-linear-gradient(45deg,rgba(0,0,0,.18) 0 5px,transparent 5px 10px) !important}'
+      + 'html body #app .theme-row .t-btn.ra-locked small{color:#c9a89c !important;opacity:.95 !important}'
+      + 'html body #app .theme-row .t-btn.ra-locked:hover,'
+      + 'html body #app .theme-row .t-btn.ra-locked:active{'
+      + 'filter:grayscale(.85) brightness(.62) !important;transform:none !important}'
+      /* ── 잠금 난이도 버튼 ── */
+      + 'html body .ra-dbtn.ra-locked{border:1.5px dashed rgba(180,120,110,.6) !important;'
+      + 'cursor:not-allowed !important;position:relative !important}'
+      /* ── 유물 패널 ── */
+      + 'html body #overlay-relic .rli{position:relative !important;border-radius:12px !important}'
+      + 'html body #overlay-relic .rli.lock{'
+      + 'border:1.5px dashed rgba(180,120,110,.62) !important;'
+      + 'filter:grayscale(.72) brightness(.78) !important;cursor:not-allowed !important}'
+      + 'html body #overlay-relic .rli.lock .rbadge.lk{'
+      + 'color:#e0a49a !important;border:1px dashed #9a5049 !important;background:rgba(30,14,14,.7) !important}'
+      + 'html body #overlay-relic .rli.on{'
+      + 'border:2px solid #ffd75e !important;'
+      + 'box-shadow:0 0 12px rgba(255,215,94,.45),inset 0 1px 0 rgba(255,255,255,.14) !important;'
+      + 'background-image:radial-gradient(110% 90% at 82% 108%,rgba(255,215,94,.25),transparent 66%) !important}'
+      + 'html body #overlay-relic .rli.on .rbadge.eq{'
+      + 'background:linear-gradient(180deg,#ffd75e,#d9a324) !important;color:#241a02 !important;'
+      + 'border-color:#fff3c0 !important;box-shadow:0 0 8px rgba(255,215,94,.6) !important}'
+      /* 착용 가능 */
+      + 'html body #overlay-relic .rli:not(.lock):not(.on){'
+      + 'border:1.5px solid #4b6b96 !important;cursor:pointer !important}'
+      + 'html body #overlay-relic .rli:not(.lock):not(.on):hover{border-color:#7fa9dd !important}'
+      + 'html body #overlay-relic .rli:not(.lock):not(.on) .rbadge:not(.lk):not(.eq){'
+      + 'color:#cfe0ff !important;border:1.5px solid #6b82a6 !important;background:rgba(28,37,52,.85) !important}'
+      /* 칸 부족 (JS가 ra-full 부여) */
+      + 'html body #overlay-relic .rli.ra-full{'
+      + 'border:1.5px dotted #8a4a42 !important;filter:brightness(.86) !important;cursor:not-allowed !important}'
+      + 'html body #overlay-relic .rli.ra-full .rbadge:not(.lk):not(.eq){'
+      + 'color:#c9a49e !important;border:1.5px dotted #8a4a42 !important;background:rgba(26,14,14,.8) !important}'
+      + 'html body #overlay-relic .rli.ra-full .rbadge:not(.lk):not(.eq)::after{content:" · 칸 부족"}'
+      /* 잠금 슬롯 */
+      + 'html body #overlay-relic .rl-slot.locked{'
+      + 'border:1.5px dashed rgba(180,120,110,.62) !important;color:#9a8d90 !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style17();
+
+  /* ── v838b: 셸 CSS 의 !important 를 인라인 !important 로 확정 ────────
+     index.html 의 .t-btn/.ra-dbtn 규칙이 !important 라 스타일시트로는
+     점선·커서가 먹지 않았다(실측: border-style solid). v819 와 같은 교훈. */
+  function decorateLocked(){
+    try{
+      var els=document.querySelectorAll('.t-btn.ra-locked,.ra-dbtn.ra-locked');
+      for(var i=0;i<els.length;i++){
+        var e=els[i].style;
+        e.setProperty('border-style','dashed','important');
+        e.setProperty('border-width','1.5px','important');
+        e.setProperty('border-color','rgba(180,120,110,.62)','important');
+        e.setProperty('cursor','not-allowed','important');
+        e.setProperty('filter','grayscale(.85) brightness(.62)','important');
+      }
+    }catch(e){}
+  }
+
+  /* 유물 칸 여유 계산 → ra-full 부여 */
+  function relicStates(){
+    var ov=document.getElementById('overlay-relic');
+    if(!ov || ov.classList.contains('hidden')) return;
+    var slotsEl=document.getElementById('rl-slots');
+    var free = slotsEl ? slotsEl.querySelectorAll('.rl-slot.empty').length : 0;
+    var items=ov.querySelectorAll('.rli');
+    for(var i=0;i<items.length;i++){
+      var el=items[i];
+      var locked=el.classList.contains('lock'), on=el.classList.contains('on');
+      var full=(!locked && !on && free===0);
+      el.classList.toggle('ra-full', full);
+      /* 인라인 확정 — 셸/패널 CSS 우선순위와 무관하게 상태를 못 박는다 */
+      var es=el.style;
+      if(locked){
+        es.setProperty('border-style','dashed','important');
+        es.setProperty('border-width','1.5px','important');
+        es.setProperty('border-color','rgba(180,120,110,.62)','important');
+        es.setProperty('filter','grayscale(.72) brightness(.78)','important');
+        es.setProperty('cursor','not-allowed','important');
+      }else if(on){
+        es.setProperty('border-style','solid','important');
+        es.setProperty('border-width','2px','important');
+        es.setProperty('border-color','#ffd75e','important');
+        es.setProperty('box-shadow','0 0 12px rgba(255,215,94,.45)','important');
+        es.setProperty('filter','none','important');
+        es.setProperty('cursor','pointer','important');
+      }else if(full){
+        es.setProperty('border-style','dotted','important');
+        es.setProperty('border-width','1.5px','important');
+        es.setProperty('border-color','#8a4a42','important');
+        es.setProperty('cursor','not-allowed','important');
+      }else{
+        es.setProperty('border-style','solid','important');
+        es.setProperty('border-width','1.5px','important');
+        es.setProperty('border-color','#4b6b96','important');
+        es.setProperty('filter','none','important');
+        es.setProperty('cursor','pointer','important');
+      }
+      if(full) el.title='유물 칸이 가득 찼습니다 — 하나를 해제하세요';
+      else if(locked) el.title='승리로 해금되는 유물입니다';
+      else if(on) el.title='착용 중';
+    }
+  }
 
   /* v836: 오버레이 열림 감지 → 버전칩 숨김 + 범례 주입 */
   function chrome(){
