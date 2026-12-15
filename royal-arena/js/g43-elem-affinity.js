@@ -163,9 +163,36 @@
   }
   function hideChip(){ var el=document.getElementById('ra-aff-chip'); if(el) el.style.display='none'; }
 
+  /* ── v837 ★버그 수복★ 전투가 끝나도 약점 칩이 남았다 ──────────────
+     원인: announce() 가 500ms 마다 S.boss 만 보고 칩을 다시 켰다.
+           전투 종료(S.over)나 타이틀 복귀 후에도 S.boss 객체가 남아 있어
+           칩이 계속 되살아났다(고정 position 이라 타이틀 화면 위에 그대로).
+     수복: '지금 전투 중인가'를 화면·상태로 판정해, 아니면 무조건 끈다. */
+  function battleLive(){
+    try{
+      var S = (typeof ST==='function') ? ST() : null;
+      if(!S) return false;
+      if(S.over) return false;                    /* 전투 종료 */
+      if(S.winner) return false;                  /* 승자 확정 */
+      var bt=document.getElementById('screen-battle');
+      if(!bt || bt.classList.contains('hidden') || bt.offsetParent===null) return false;
+      var ti=document.getElementById('screen-title');
+      if(ti && !ti.classList.contains('hidden') && ti.offsetParent!==null) return false;
+      var ovs=document.querySelectorAll('.overlay');
+      for(var i=0;i<ovs.length;i++){
+        var o=ovs[i];
+        if(o.classList.contains('hidden')) continue;
+        var r=o.getBoundingClientRect();
+        if(r.height>0 && getComputedStyle(o).display!=='none') return false;   /* 결과/모달 위에서는 숨김 */
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+
   var announced=0;
   function announce(){
     try{
+      if(!battleLive()){ hideChip(); announced=0; return; }   /* v837: 전투 중이 아니면 즉시 숨김 */
       var S=ST();
       if(!S || !S.boss || S.boss.dead){ hideChip(); return; }
       var be=bossElem(); if(!be) return;
