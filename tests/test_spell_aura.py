@@ -29,6 +29,12 @@ CAST = """(status)=>{
   return {dmg:dmg, bossElem:window.__raAffBossElem?window.__raAffBossElem():null};
 }"""
 
+# v838b 결정화: 실패 시 비율이 정확히 3.00 = 1.5(원소) × 2(크리티컬).
+# 원본 dealDamage 내부의 크리티컬 판정(12% ×2)이 측정을 오염시킨다.
+# 진단: 래퍼 체인 진입 횟수 = 1 (중첩 아님) / Math.random 고정 시 1.0·2.0 로 결정적.
+# → 캐스트 동안 Math.random 을 고정해 크리티컬을 배제한다.
+DET = "(s)=>{ const MR=Math.random; Math.random=function(){return 0.99;}; try{ return (" + CAST + ")(s); } finally { Math.random=MR; } }"
+
 async def main():
     srv = subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--directory',ARENA],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -52,8 +58,8 @@ async def main():
             # ── ① 주문 원소 ── 번개(1.0 vs 대지 1.5) 대조
             base = await pg.evaluate("()=>({bridge:!!(window.castSpellBase&&window.castSpellBase.__elemBridge)})")
             if not base.get('bridge'): fails.append('주문 원소 브리지 미설치')
-            f = await pg.evaluate(CAST, 'burn')      # 화염 보스 ← 번개 = 1.0배
-            e = await pg.evaluate(CAST, 'sand')      # 대지 보스 ← 번개 = 1.5배
+            f = await pg.evaluate(DET, 'burn')      # 화염 보스 ← 번개 = 1.0배
+            e = await pg.evaluate(DET, 'sand')      # 대지 보스 ← 번개 = 1.5배
             notes.append(f"주문(번개) 피해 — 화염보스 {f.get('dmg')} / 대지보스 {e.get('dmg')}")
             if not (isinstance(f.get('dmg'),int) and f['dmg']>0): fails.append(f"주문 피해 0 (화염보스) {f}")
             if not (isinstance(e.get('dmg'),int) and e['dmg']>0): fails.append(f"주문 피해 0 (대지보스) {e}")
@@ -62,7 +68,26 @@ async def main():
                 notes.append(f'배율비 대지/화염 = {ratio:.2f} (기대 1.5)')
                 if not (1.35 <= ratio <= 1.75): fails.append(f'원소 배율 미적용 — 비율 {ratio:.2f}')
 
-            # ── ② 근접 오라 ──
+                        # ── ①b 래퍼 체인 중첩 감시(v838b) — 1회 호출 = 1회 진입이어야 한다.
+            #      중첩되면 같은 피해가 2~3배로 들어가 실제 전투 밸런스가 깨진다.
+            ch = await pg.evaluate("""()=>{
+              const U=(typeof units!=='undefined')?units:null; if(!U) return {err:'no units'};
+              const b={key:'boss',team:'red',isTower:false,isBoss:true,hp:1e9,maxHp:1e9,r:0.62,x:9,y:3.2,shield:0,
+                       dead:false,slowT:0,stun:0,frozenT:0,burnT:0,rotT:0,warpT:0,burnDps:0,burnAcc:0};
+              U.push(b);
+              let n=0; const o=window.dealDamage;
+              window.dealDamage=function(){ n++; return o.apply(this,arguments); };
+              let dmg=0;
+              try{ const h0=b.hp; window.dealDamage(b,100,'blue',false); dmg=h0-b.hp; }catch(e){}
+              finally{ window.dealDamage=o; }
+              U.pop();
+              return {calls:n, dmg:dmg};
+            }""")
+            notes.append('래퍼 체인 '+json.dumps(ch, ensure_ascii=False))
+            if ch.get('calls') != 1:
+                fails.append(f"dealDamage 래퍼 중첩 — 1회 호출에 {ch.get('calls')}회 진입")
+
+# ── ② 근접 오라 ──
             st = await pg.evaluate("""()=>{ const U=(typeof units!=='undefined')?units:null;
               try{ if(typeof S!=='undefined'&&S){ S.boss={key:'boss',team:'red',isTower:false,isBoss:true,hp:9000,maxHp:9000,dead:false,x:9,y:3.2,r:0.62}; } }catch(e){}
               if(!U) return {err:'no units'};

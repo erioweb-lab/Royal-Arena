@@ -1,3 +1,4 @@
+[v838b 2026-12-16] test_spell_aura 원인 정정 — 4중 래핑 아님(calls:1). 실제 원인=원본 dealDamage 크리티컬 12%×2 (1.5×2=3.00). Math.random 고정으로 6/6 OK, 래퍼 체인 진입 감시 추가.
 [v838 2026-12-16] Phase2: 잠금 맵/난이도 점선·금지커서·저채도, 유물 4상태(잠금/착용중/가능/칸부족) 인라인 important 확정. spell_aura A/B: v837 무관(변경전도 실패), dealDamage 4중 래핑 의심.
 [v837 2026-12-16] 약점 칩 잔존 버그: 500ms 타이머가 S.boss만 보고 되살림 → battleLive() 판정(S.over/winner·화면·오버레이)으로 차단. test_aff_chip 3회 OK.
 [v836 2026-12-15] 버튼 4단 언어(가능/환불/불가/사유)+fit 재작성+ra-can+범례+칩숨김. 설계서 v836. 랩 7종 OK.
