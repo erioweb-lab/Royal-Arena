@@ -566,6 +566,21 @@
       + 'background:rgba(18,30,48,.92) !important}';
     (document.body||document.head).appendChild(st);
   }
+  /* v843: 잠금 타일은 전이·애니메이션을 '없음'으로 — 값이 한 번이라도 다시 쓰여도
+     테두리가 밝아졌다 어두워지는 애니메이션이 생기지 않는다. */
+  function style19(){
+    if(document.getElementById('ui-v843-lockstill')) return;
+    var st=document.createElement('style'); st.id='ui-v843-lockstill';
+    st.textContent =
+      'html body .t-btn.ra-locked,html body .ra-dbtn.ra-locked{'
+      + 'transition:none !important;animation:none !important;'
+      + 'will-change:auto !important}'
+      + 'html body .t-btn.ra-locked::after,html body .ra-dbtn.ra-locked::after{animation:none !important}'
+      + 'html body .t-btn.ra-locked::before,html body .ra-dbtn.ra-locked::before{animation:none !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style19();
+
   style18();
 
   function style(){
@@ -1224,16 +1239,43 @@
   /* ── v838b: 셸 CSS 의 !important 를 인라인 !important 로 확정 ────────
      index.html 의 .t-btn/.ra-dbtn 규칙이 !important 라 스타일시트로는
      점선·커서가 먹지 않았다(실측: border-style solid). v819 와 같은 교훈. */
+  /* v843 ★'잠금 지도가 움직인다'의 원인★ 무한 재기록 루프 차단.
+     decorateLocked 가 호출될 때마다 무조건 style 을 썼고 → MutationObserver 가 그 변화를
+     보고 run() 을 다시 호출 → 또 기록 … 으로 초당 100회 이상 변이가 발생했다.
+     그 위에 타일이 transition(border-color .18s 등)을 갖고 있어 잠금 테두리가
+     계속 밝아졌다 어두워졌다 하며 '움직이는' 것처럼 보였다(실측: 8초간 변이 846회).
+     ⇒ 지금 값과 다를 때만 쓴다(멱등). 수렴하면 더 이상 변이를 만들지 않는다. */
+  function decoSet(st, prop, val){
+    try{
+      if((st.getPropertyValue(prop)||'').trim() === val && st.getPropertyPriority(prop) === 'important') return false;
+      st.setProperty(prop, val, 'important'); return true;
+    }catch(e){ return false; }
+  }
   function decorateLocked(){
     try{
       var els=document.querySelectorAll('.t-btn.ra-locked,.ra-dbtn.ra-locked');
+      var unl=document.querySelectorAll('.t-btn:not(.ra-locked),.ra-dbtn:not(.ra-locked)');
+      for(var u=0;u<unl.length;u++){ if(unl[u].dataset.ralockdeco){ delete unl[u].dataset.ralockdeco; } }
       for(var i=0;i<els.length;i++){
+        /* v843c ★최종★ 1회만 쓴다. 셸(index.html scan)이 같은 요소에 자기 값을
+           주기적으로 다시 쓰므로, g47 이 계속 되쓰면 무한 핑퐁이 된다.
+           한 번 표시하고 손을 떼면 값이 교대하지 않아 '움직임'이 사라진다. */
+        if(els[i].dataset.ralockdeco === '1') continue;
         var e=els[i].style;
-        e.setProperty('border-style','dashed','important');
-        e.setProperty('border-width','1.5px','important');
-        e.setProperty('border-color','rgba(180,120,110,.62)','important');
-        e.setProperty('cursor','not-allowed','important');
-        e.setProperty('filter','grayscale(.85) brightness(.62)','important');
+        /* v843b ★핵심★ 색·필터는 쓰지 않는다. 셸(index.html)이 잠금 타일에
+           filter:grayscale(.9) brightness(.6) / border-color 를 이미 쓰고 있고,
+           g47 이 다른 값(.85/.62 · 갈색 테두리)을 쓰면 두 작성자가 서로의 변이를
+           감지해 무한히 되받아쓴다(실측: 두 값이 교대로 나타나 테두리가 깜빡임).
+           ⇒ 점선·금지커서만 g47 이 소유하고, 색은 셸 팔레트에 맡긴다. */
+        /* 점선은 outline 으로 그린다 — 셸은 border 를 주기적으로 다시 쓰지만
+           outline 은 건드리지 않는다. 같은 속성을 두고 다투지 않으면서
+           '점선 = 잠금' 시각 언어를 유지하는 유일한 무경쟁 지점. */
+        decoSet(e,'outline-style','dashed');
+        decoSet(e,'outline-width','2px');   /* 1.5px 는 computed 에서 1px 로 정규화돼 점선이 흐릿했다 */
+        decoSet(e,'outline-color','rgba(180,120,110,.62)');
+        decoSet(e,'outline-offset','-2px');
+        decoSet(e,'cursor','not-allowed');
+        els[i].dataset.ralockdeco = '1';
       }
     }catch(e){}
   }

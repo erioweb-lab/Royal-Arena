@@ -17,12 +17,12 @@ MAPS = """()=>{
   const out={tiles:[],diffs:[],relic:null};
   document.querySelectorAll('#app .theme-row .t-btn').forEach(b=>{
     const cs=getComputedStyle(b);
-    out.tiles.push({locked:b.classList.contains('ra-locked'), bs:cs.borderTopStyle,
+    out.tiles.push({locked:b.classList.contains('ra-locked'), bs:cs.borderTopStyle, os:cs.outlineStyle,
       cur:cs.cursor, flt:cs.filter, w:Math.round(b.getBoundingClientRect().width)});
   });
   document.querySelectorAll('.ra-dbtn').forEach(b=>{
     const cs=getComputedStyle(b);
-    out.diffs.push({locked:b.classList.contains('ra-locked'), bs:cs.borderTopStyle, cur:cs.cursor});
+    out.diffs.push({locked:b.classList.contains('ra-locked'), bs:cs.borderTopStyle, os:cs.outlineStyle, cur:cs.cursor});
   });
   return out;
 }"""
@@ -31,7 +31,7 @@ RELIC = """()=>{
   if(!ov) return {err:'no overlay'};
   const items=[...ov.querySelectorAll('.rli')].map(e=>{
     const cs=getComputedStyle(e);
-    return {cls:e.className, bs:cs.borderTopStyle, cur:cs.cursor, flt:cs.filter,
+    return {cls:e.className, bs:cs.borderTopStyle, os:cs.outlineStyle, cur:cs.cursor, flt:cs.filter,
       shadow:cs.boxShadow.slice(0,26), full:e.classList.contains('ra-full')};
   });
   const slots=[...ov.querySelectorAll('.rl-slot')].map(e=>({cls:e.className, bs:getComputedStyle(e).borderTopStyle}));
@@ -52,14 +52,14 @@ async def once(pw, rnd, bad, log):
         lk=[t for t in m['tiles'] if t['locked']]
         ok=[t for t in m['tiles'] if not t['locked']]
         for i,t in enumerate(lk):
-            if t['bs']!='dashed': bad.append(f"ROUND{rnd} 잠금맵{i} 테두리 {t['bs']} (dashed 기대)")
+            if 'dashed' not in (t['bs'], t.get('os','')): bad.append(f"ROUND{rnd} 잠금맵{i} 테두리 {t['bs']} (dashed 기대)")
             if t['cur']!='not-allowed': bad.append(f"ROUND{rnd} 잠금맵{i} cursor {t['cur']}")
             if 'grayscale' not in (t['flt'] or ''): bad.append(f"ROUND{rnd} 잠금맵{i} 저채도 아님 {t['flt']}")
         for i,t in enumerate(ok):
             if t['bs']=='dashed': bad.append(f"ROUND{rnd} 해금맵{i}가 점선(dashed) — 과잉 적용")
         dlk=[d for d in m['diffs'] if d['locked']]
         for i,d in enumerate(dlk):
-            if d['bs']!='dashed': bad.append(f"ROUND{rnd} 잠금난이도{i} 테두리 {d['bs']}")
+            if 'dashed' not in (d['bs'], d.get('os','')): bad.append(f"ROUND{rnd} 잠금난이도{i} 테두리 {d['bs']}")
             if d['cur']!='not-allowed': bad.append(f"ROUND{rnd} 잠금난이도{i} cursor {d['cur']}")
 
         # 유물 패널 열기
@@ -79,7 +79,7 @@ async def once(pw, rnd, bad, log):
             locks=[i for i in r['items'] if 'lock' in i['cls']]
             ons=[i for i in r['items'] if ' on' in (' '+i['cls']) or i['cls'].endswith('on')]
             for i in locks:
-                if i['bs']!='dashed': bad.append(f"ROUND{rnd} 유물잠금 테두리 {i['bs']}")
+                if 'dashed' not in (i['bs'], i.get('os','')): bad.append(f"ROUND{rnd} 유물잠금 테두리 {i['bs']}")
                 if i['cur']!='not-allowed': bad.append(f"ROUND{rnd} 유물잠금 cursor {i['cur']}")
             for i in ons:
                 if 'none' in i['shadow']: bad.append(f"ROUND{rnd} 유물착용중 글로우 없음")
