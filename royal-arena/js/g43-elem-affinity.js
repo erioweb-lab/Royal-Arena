@@ -20,6 +20,10 @@
     earth   :{fire:1.0, ice:1.0, thunder:1.0, earth:0.6, poison:1.2, holy:1.0, shadow:1.5, time:1.0},
     poison  :{fire:1.0, ice:1.0, thunder:1.0, earth:1.2, poison:0.6, holy:1.5, shadow:1.0, time:1.0},
     holy    :{fire:1.0, ice:1.0, thunder:1.0, earth:1.0, poison:1.2, holy:0.6, shadow:1.2, time:1.5},
+    /* v846: 망령·시간은 **공격 원소 행이 없어서** 번개·맹독 보스에게 1.5배 약점이 존재하지 않았다
+       (약점 표시가 '없음'이 되던 원인). 두 행을 채워 8개 보스 원소 모두 약점 1개를 갖게 한다. */
+    shadow  :{fire:1.2, ice:1.0, thunder:1.5, earth:1.0, poison:1.0, holy:1.2, shadow:0.6, time:1.2},
+    time    :{fire:1.0, ice:1.2, thunder:1.0, earth:1.0, poison:1.5, holy:1.0, shadow:1.0, time:0.6},
     physical:{fire:1.0, ice:1.0, thunder:1.0, earth:1.0, poison:1.0, holy:1.2, shadow:1.0, time:1.0}
   };
 
@@ -32,8 +36,33 @@
 
   var ELEM_KO = {fire:'화염', ice:'냉기', thunder:'번개', earth:'대지', poison:'맹독',
                  holy:'신성', shadow:'망령', time:'시간', physical:'물리'};
-  var WEAK_ICO = {fire:'\u2744', ice:'\uD83D\uDD25', thunder:'\u26F0', earth:'\u26A1',
-                  poison:'\u2728', holy:'\u2620', shadow:'\u26F0', time:'\u2728'};
+  /* ── v846 ★사용자 보고 수복★ 약점 칩이 '보스 속성'을 적고 있었다 ─────────
+     첨부 캡처: "약점 🔥 냉기"  ← 아이콘은 화염(약점), 글자는 냉기(보스 속성).
+     원인1: chip() 이 ELEM_KO[be] — **보스 자신의 원소**를 약점 이름으로 찍었다.
+     원인2: 삭제한 옛 표(손으로 적은 약점 아이콘)는 실제 1.5배 원소와 어긋났다
+            (대지 보스의 약점은 망령인데 ⚡, 신성 보스의 약점은 맹독인데 ☠ 로 적혀 있었다).
+     수복: 약점을 **상성표 M 에서 계산**한다(단일 진실원). 표기가 배율과 어긋날 수 없다. */
+  var ELEM_ICO = {fire:'\uD83D\uDD25', ice:'\u2744', thunder:'\u26A1', earth:'\u26F0',
+                  poison:'\u2620', holy:'\u2728', shadow:'\uD83D\uDC80', time:'\u23F3', physical:'\u2694'};
+  function weakOf(be){                       /* 보스 원소 → 1.5배(약점) 공격 원소 */
+    if(!be) return null;
+    var best=null, hi=0, a;
+    for(a in M){
+      if(!Object.prototype.hasOwnProperty.call(M,a)) continue;
+      var v=(M[a] && typeof M[a][be]==='number') ? M[a][be] : 1;
+      if(v>hi){ hi=v; best=a; }
+    }
+    return (best && hi>=1.4) ? best : null;  /* 1.5배 타만 약점으로 인정 */
+  }
+  function chipText(be){
+    if(!be) return '';
+    var wk=weakOf(be), boss=(ELEM_ICO[be]||'')+(ELEM_KO[be]||'');
+    if(!wk) return '약점 없음 ·보스 '+boss;
+    return '약점 '+(ELEM_ICO[wk]||'')+' '+(ELEM_KO[wk]||'')+'  ·보스 '+boss;
+  }
+  window.__raAffWeakOf=weakOf;
+  window.__raAffChipText=chipText;
+  window.__raAffIco=ELEM_ICO;
   /* 주문/유닛 보정 — ELEM_OF 에 없는 키만 */
   var EXTRA = {fireball:'fire', meteor:'fire', plasma:'thunder', zap:'thunder', venom:'poison',
                flamer:'fire', golem:'ice', xbow:'thunder', lordknight:'thunder', greed:'poison',
@@ -129,7 +158,7 @@
               WEAK_CD=1.1;
               try{
                 floats.push({dx:(Math.random()*12-6),dy:0,x:e.x,y:e.y-(e.r||0.6)-1.9,
-                  txt:(WEAK_ICO[be]||'')+' 약점! ×1.5',t:0.85,col:'#8fe8ff',big:true});
+                  txt:(ELEM_ICO[ae]||'')+' 약점! ×1.5',t:0.85,col:'#8fe8ff',big:true});
               }catch(x){}
             }
           }
@@ -157,8 +186,9 @@
         +'border:1px solid rgba(120,214,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);';
       document.body.appendChild(el);
     }
-    var w = be ? (WEAK_ICO[be]||'\u2728') : '';
-    el.textContent = '약점 ' + w + ' ' + (ELEM_KO[be]||'');
+    el.textContent = chipText(be);
+    el.setAttribute('data-weak', weakOf(be)||'');
+    el.setAttribute('data-boss', be||'');
     el.style.display='flex';
   }
   function hideChip(){ var el=document.getElementById('ra-aff-chip'); if(el) el.style.display='none'; }
@@ -200,7 +230,9 @@
       if(!announced){
         announced=1;
         if(typeof banner==='function'){
-          banner((WEAK_ICO[be]||'')+' 약점 '+(ELEM_KO[be]||'')+' — 이 속성 공격이 1.5배', 1800);
+          var wk=weakOf(be);
+          banner(wk ? ((ELEM_ICO[wk]||'')+' 약점 '+(ELEM_KO[wk]||'')+' — 이 속성 공격이 1.5배')
+                    : ('약점 없음 — 보스 '+((ELEM_ICO[be]||'')+(ELEM_KO[be]||''))), 1800);
         }
       }
     }catch(e){}
@@ -211,7 +243,9 @@
     var be=bossElem();
     var S=ST();
     return { wrapped: !!(window.dealDamage && window.dealDamage.__aff),
-      bossElem: be, bossElemKo: be?(ELEM_KO[be]||''):null, weakIco: be?(WEAK_ICO[be]||''):null,
+      bossElem: be, bossElemKo: be?(ELEM_KO[be]||''):null,
+      weakElem: weakOf(be), weakElemKo: weakOf(be)?(ELEM_KO[weakOf(be)]||''):null,
+      weakIco: weakOf(be)?(ELEM_ICO[weakOf(be)]||''):null, chipText: chipText(be),
       bossAlive: !!(S && S.boss && !S.boss.dead),
       chipShown: !!(document.getElementById('ra-aff-chip') && document.getElementById('ra-aff-chip').style.display!=='none'),
       chipRect: (function(){ var c=document.getElementById('ra-aff-chip'); if(!c) return null;
