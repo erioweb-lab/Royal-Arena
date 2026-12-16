@@ -16,8 +16,10 @@ async def main():
    U.record(0,0);lava.click();out.lavaAllowed=localStorage.getItem('ra_map_v1');
    U.record(0,1);frost.click();out.frostAllowed=localStorage.getItem('ra_map_v1');
    out.gates=[U.diffUn(0),U.diffUn(1),U.diffUn(2)];
-   U.record(0,8);out.nmAt8=U.diffUn(1);out.hellAt8=U.diffUn(2);
-   U.record(1,8);out.hellFull=U.diffUn(2);
+   for(let i=2;i<=8;i++) U.record(0,i);   /* v845: record 는 프론티어까지만 허용 — 잠긴 idx 점프(오염 경로) 대신 순차 기록 */
+   out.nmAt8=U.diffUn(1);out.hellAt8=U.diffUn(2);
+   for(let i=0;i<=8;i++) U.record(1,i);
+   out.hellFull=U.diffUn(2);
    return out;}''')
   ok=True
   def chk(k,want,label):

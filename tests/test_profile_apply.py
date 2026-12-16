@@ -24,8 +24,8 @@ SEED = """(cfg)=>{
   // 활성 프로필 A — 지도 2개 클리어, 카드 6종 보유
   localStorage.setItem('ra_prof_'+encodeURIComponent(cfg.active), JSON.stringify(
     {tro:1200, wins:40, sp:{sp:3,total:6}, sk:{}, rel:'',
-     mp:{'ra_map_v1':'lava','ra_map_clear_d0':'1'},
-     x:{'ra_map_clear_d0':'1','ra_map_clear_d1':'1','ra_cards_v1':'{"c":["knight"]}',
+     mp:{'ra_map_v1':'lava','ra_map_clear_d0':'8'},
+     x:{'ra_map_clear_d0':'8','ra_map_clear_d1':'1','ra_cards_v1':'{"c":["knight"]}',
         'ra_collection_v1': JSON.stringify({owned:['knight','archers','giant','minions','musketeer','fireball']})}}));
   // 대상 프로필 B — 지도 0개 클리어, 카드 12종 보유
   localStorage.setItem('ra_prof_'+encodeURIComponent(cfg.target), JSON.stringify(
@@ -33,7 +33,7 @@ SEED = """(cfg)=>{
      x:{'ra_map_clear_d0':'0','ra_cards_v1':'{"c":[]}',
         'ra_collection_v1': JSON.stringify({owned:['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon','wizard','prince','zap','valk']})}}));
   localStorage.setItem('ra_trophies_v1','1200'); localStorage.setItem('ra_wins_v1','40');
-  localStorage.setItem('ra_map_clear_d0','1'); localStorage.setItem('ra_map_clear_d1','1');
+  localStorage.setItem('ra_map_clear_d0','8'); localStorage.setItem('ra_map_clear_d1','1');
   localStorage.setItem('ra_collection_v1', JSON.stringify({owned:['knight','archers','giant','minions','musketeer','fireball']}));
   return true; }"""
 

@@ -300,7 +300,7 @@ function profApply(n){ var s=profLoad(n);
   try{ S.relic=s.rel||''; applyRelics(); S._sk={}; syncTrophyChip(); syncGradeVisual(); }catch(e){} }
 function profSwitch(n){ var d=profDb(); if(d.list.indexOf(n)<0||n===d.active) return false;
   profSync(); d.active=n; profDbSave(d); profApply(n); return true; }   // v120: 전환 — 현재 진행도 저장 후 대상 버킷 적용
-function __raWipeMapProgress(){ try{ ['ra_diff_v1','ra_diff_clear_v1','ra_map_clear_v1','ra_map_seen_v1','ra_sp_cleared_v1','ra_cardxp_v1'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e2){} });
+function __raWipeMapProgress(){ try{ ['ra_diff_v1','ra_diff_clear_v1','ra_map_clear_v1','ra_map_clear_d0','ra_map_clear_d1','ra_map_clear_d2','ra_map_seen_v1','ra_sp_cleared_v1','ra_cardxp_v1'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e2){} });
   try{ var __st=(typeof __STARTER!=='undefined'&&__STARTER)?__STARTER.slice():['knight','archers','giant','minions','musketeer','fireball','skarmy','cannon','wizard','prince','zap','valk','bomber','babyd','blizzard','flamer']; localStorage.setItem('ra_collection_v1', JSON.stringify({owned:__st})); }catch(e){}
   try{ if(typeof __raSanitizeDecks==='function') __raSanitizeDecks(); }catch(e){} }catch(e){} }   /* v734: 프로필 신규생성·리셋 시 난이도·지도해금·지도클리어 기록·카드 컬렉션·카드XP 동시 초기화 + 덱 재정규화 */
 function profNew(n){ var d=profDb(); n=String(n||'').trim().slice(0,12); if(!n||d.list.indexOf(n)>=0) return false;
