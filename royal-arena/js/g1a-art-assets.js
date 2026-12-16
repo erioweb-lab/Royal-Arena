@@ -881,7 +881,7 @@ function moveUnit(u,dt){
   let gx=tx, gy=ty;
   const crossing=(u.y<RIVER_MID)!==(ty<RIVER_MID);
   if(!u.c.flying&&crossing){
-    const bx=Math.abs(u.x-BRIDGES[0])<Math.abs(u.x-BRIDGES[1])?BRIDGES[0]:BRIDGES[1];
+    let bx=BRIDGES[0]; for(let _bi=1;_bi<BRIDGES.length;_bi++){ if(Math.abs(u.x-BRIDGES[_bi])<Math.abs(u.x-bx)) bx=BRIDGES[_bi]; }   /* v844: 전체 다리 중 최근접 — 3다리 모드 오른쪽 다리 수복 */;
     if(Math.abs(u.x-bx)<0.55){ gx=bx; gy=ty; }
     else { gx=bx; gy=u.y<RIVER_MID? RIVER_Y0-0.7 : RIVER_Y1+0.7; }
   }
@@ -891,7 +891,7 @@ function moveUnit(u,dt){
   if(!u.c.flying&&ny>RIVER_Y0-0.25&&ny<RIVER_Y1+0.25){
     const onB=BRIDGES.some(b=>Math.abs(nx-b)<0.75);
     if(!onB){
-      const bx=Math.abs(u.x-BRIDGES[0])<Math.abs(u.x-BRIDGES[1])?BRIDGES[0]:BRIDGES[1];
+      let bx=BRIDGES[0]; for(let _bi=1;_bi<BRIDGES.length;_bi++){ if(Math.abs(u.x-BRIDGES[_bi])<Math.abs(u.x-bx)) bx=BRIDGES[_bi]; }   /* v844: 전체 다리 중 최근접 — 3다리 모드 오른쪽 다리 수복 */;
       nx=u.x+Math.sign(bx-u.x||1)*sp*dt; ny=u.y;
     }
   }
@@ -899,7 +899,7 @@ function moveUnit(u,dt){
   if(!u.c.flying&&u.y>RIVER_Y0-1.2&&u.y<RIVER_Y1+1.2){
     u._stk=(u._stk||0)+dt; if(u._lx===undefined) u._lx=u.x;
     if(Math.abs(u.x-u._lx)>0.15){ u._stk=0; u._lx=u.x; }
-    else if(u._stk>1.2){ const bb=Math.abs(u.x-BRIDGES[0])<Math.abs(u.x-BRIDGES[1])?BRIDGES[0]:BRIDGES[1]; u.x+=(bb>u.x?1:-1)*0.3; u._stk=0; }
+    else if(u._stk>1.2){ let bb=BRIDGES[0]; for(let _bi=1;_bi<BRIDGES.length;_bi++){ if(Math.abs(u.x-BRIDGES[_bi])<Math.abs(u.x-bb)) bb=BRIDGES[_bi]; }   /* v844: 전체 다리 중 최근접 — 3다리 모드 오른쪽 다리 수복 */; u.x+=(bb>u.x?1:-1)*0.3; u._stk=0; }
   } else { u._stk=0; u._lx=undefined; }
 }
 

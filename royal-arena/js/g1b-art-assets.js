@@ -533,7 +533,7 @@ function update(dt){
   for(const u of units){ // 밀어내기 후 강 복귀 방지: 지상 유닛은 다리 밖 밴드 진입 시 X축으로만 재정렬
     if(u.c.flying||u.building) continue;
     if(u.y>RIVER_Y0-0.25&&u.y<RIVER_Y1+0.25){
-      const bx=Math.abs(u.x-BRIDGES[0])<Math.abs(u.x-BRIDGES[1])?BRIDGES[0]:BRIDGES[1];
+      let bx=BRIDGES[0]; for(let _bi=1;_bi<BRIDGES.length;_bi++){ if(Math.abs(u.x-BRIDGES[_bi])<Math.abs(u.x-bx)) bx=BRIDGES[_bi]; }   /* v844: 전체 다리 중 최근접 — 3다리 모드 오른쪽 다리 수복 */;
       if(Math.abs(u.x-bx)>=0.75){ var __ty=(u.y>=RIVER_MID)?(RIVER_Y1+0.3):(RIVER_Y0-0.3); u.y+=Math.sign(__ty-u.y)*Math.min(0.14,Math.abs(__ty-u.y)); } } }   /* v660: 강 밴드 스냅(최대 1.5타일=30타일/초 순간이동) → 프레임당 0.14타일 보정 */
   for(const t of towers) if(!t.dead) updateTower(t,dt);
   updateProjs(dt); updateFx(dt);
