@@ -880,7 +880,7 @@
       + 'html body .sk-item.ra-off,html body .tk-item.ra-off{'
       + 'background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 3px,transparent 3px 9px),'
       + 'linear-gradient(165deg,rgba(19,24,36,.98),rgba(8,11,18,.99)) !important;'
-      + 'border-color:rgba(96,108,132,.55) !important;border-style:dashed !important;'
+      + 'border-color:rgba(96,108,132,.55) !important;border-style:solid !important;'
       + 'filter:grayscale(.4) brightness(.98) !important}'
       + 'html body .sk-item.ra-off b,html body .tk-item.ra-off b{color:#93a0b8 !important}'
       + 'html body .sk-item.ra-off small,html body .tk-item.ra-off small{color:#71809a !important}'
