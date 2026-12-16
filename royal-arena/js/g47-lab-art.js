@@ -59,10 +59,11 @@
     }
     var d = defOf(item);
     if(!d) return;
-    var lv = labLv(d.id);
-    var sp = labSp();
-    var need = (d.tier>=2) ? (d.tier-1) : 0;
-    var locked = (d.tier>=2) ? (labLv(prevId(d)) < 2) : false;
+    var dlv = domLvOf(item);
+    var lv = (dlv !== null) ? dlv : labLv(d.id);
+    var dsp = domSpNow();
+    var sp = (dsp !== null) ? dsp : labSp();
+    var locked = false;   /* v839: 실제 판정은 restate 가 + 버튼 disabled 기준으로 확정 */
 
     /* 이름 앞 이모지(⚔️/🛡️/🧪)는 아이콘 아트가 대신하므로 제거 — 좁은 카드에서 이름 폭을 먹는다 */
     try{
@@ -130,6 +131,27 @@
      ⇒ 전역 skillLv(localStorage) 를 기준으로 삼고, 화면에서 -/+ 를 누른
        미저장 변경은 DELTA 로 얹어 즉시 반영한다(저장 시 DELTA 초기화). */
   var DELTA = {};
+  /* v839: g12 는 미저장 변경을 IIFE 내부 작업본(W/WSP)에 들고 카드에 'Lv n/3'·
+     '보유 SP n' 으로 그린다. g47 이 localStorage(저장분)만 보면 + 를 눌러도
+     배지·활성화 카운트·버튼 색이 따라오지 않는다 → 화면에 그려진 값을 진실원으로 읽는다. */
+  function domLvOf(item){
+    try{ var t=item.querySelector('.sk-lv'); if(!t) return null;
+      var m=/(\d+)\s*\/\s*3/.exec(t.textContent||''); return m? +m[1] : null; }catch(e){ return null; }
+  }
+  function domSpNow(){
+    try{ var el=document.getElementById('sk-sp'); if(!el) return null;
+      var m=/\uBCF4\uC720\s*SP\s*:?\s*(\d+)/.exec(el.textContent||''); return m? +m[1] : null; }catch(e){ return null; }
+  }
+  function domLvOfId(id){
+    try{ var el=document.querySelector('#sk-grid .sk-item[data-sk="'+id+'"]'); return el?domLvOf(el):null; }catch(e){ return null; }
+  }
+  function domColSpent(item){
+    try{ var col=item.parentElement; if(!col) return 0;
+      var cs=col.querySelectorAll('.sk-item,.tk-item'), sum=0;
+      for(var i=0;i<cs.length;i++){ var v=domLvOf(cs[i]); if(v==null) continue;
+        var t=+(cs[i].dataset.tier||1); sum += v*(t>=5?2:1); }
+      return sum; }catch(e){ return 0; }
+  }
   function labLv(id){
     var base = 0;
     try{ if(typeof skillLv==='function') base = +skillLv(id)||0; }catch(e){}
@@ -151,10 +173,19 @@
   }
   /* 선행 스킬 id — 같은 계열의 바로 아래 티어 */
   function prevId(d){
-    var br = d.id.slice(0,3), t = d.tier||1;
-    if(t <= 1) return br+'1';
-    if(t === 2) return br+'1';
-    return br+(t-1);
+    /* v839 ★수정★: br+(t-1) 은 '폐기된 티어'를 가리켜 T5 캡스톤이 영구 잠금됐다.
+       off8(t5) → off4(없음) → labLv=0 → 잠금. 실제 SKILLS 목록에서
+       같은 계열의 '바로 아래 존재하는 티어'를 찾아 그 행이 함께 열리게 한다. */
+    var t = d.tier||1;
+    if(t <= 1) return d.id.slice(0,3)+'1';
+    var list = skills(), best = null;
+    for(var i=0;i<list.length;i++){
+      var o=list[i];
+      if(o.col !== d.col) continue;
+      var ot = o.tier||1;
+      if(ot < t && (!best || ot > (best.tier||1))) best = o;
+    }
+    return best ? best.id : (d.id.slice(0,3)+(t-1));
   }
 
   function colIdOf(d, tier){
@@ -347,7 +378,10 @@
       el.style.setProperty('height','auto','important');
     }
     var a=el.querySelector('.ra-sp-a'), b=el.querySelector('.ra-sp-b'), d=el.querySelector('.ra-sp-d');
-    if(a) a.innerHTML = '보유 SP <b>'+(sp==null?'0':sp)+'</b>';
+    /* v839: g12 작업본(WSP)이 진실원 — 덮어써서 미저장 변경을 감추지 않는다 */
+    var _live = domSpNow();
+    if(a) a.innerHTML = '보유 SP <b>'+((_live!=null)?_live:(sp==null?'0':sp))+'</b>';
+    if(_live!=null) sp = _live;
     if(b) b.textContent = '\uB204\uC801 '+(tot==null?'0':tot);
     if(d) d.textContent = (sp!==null && sp<1) ? '\u00B7 SP \uC5C6\uC74C: + \uBE44\uD65C\uC131' : '';
   }
@@ -355,48 +389,78 @@
   function restate(item, d, lv, locked, sp){
     fit(item);
     d  = d  || defOf(item) || {};
-    lv = (lv==null) ? labLv(d.id) : lv;
-    sp = (sp==null) ? labSp() : sp;
+    var _dl = domLvOf(item), _ds = domSpNow();
+    lv = (_dl !== null) ? _dl : ((lv==null) ? labLv(d.id) : lv);
+    sp = (_ds !== null) ? _ds : ((sp==null) ? labSp() : sp);
     var bd = item.querySelector('.ra-sk-badge');
     if(!bd) return;
+    /* v839 ★근본★ 게이트 판정의 진실원 = 렌더러가 + 버튼에 걸어둔 disabled.
+       g12('이전 티어 Lv2')·g37('계열 누적 4SP')처럼 규칙이 개정될 때마다 g47 이
+       규칙을 복제하면 반드시 어긋난다 — 실제로 T5 캡스톤 3장이 '영구 잠금'으로
+       오표시됐다(존재하지 않는 하위 티어를 선행으로 계산). */
+    var btns = item.querySelectorAll('button'), minus=null, plus=null;
+    if(btns.length >= 2){
+      minus = btns[0]; plus = btns[1];
+      if((minus.textContent||'').trim() === '+'){ var t0=minus; minus=plus; plus=t0; }
+    }
+    var cost = 1;
+    try{ if(typeof window.__raSkillCost==='function'){ var c0=+window.__raSkillCost(d.id); if(c0>0) cost=c0; } }catch(e){}
+    var spEnough = (sp === null) ? true : (sp >= cost);
+    var canPress = plus ? !plus.disabled : false;
+    /* 잠금 라벨은 '진전이 명백히 필요'할 때만 — 선행 티어 Lv2 또는 계열 누적 게이트 중
+       하나라도 충족하면 잠금이 아니라 단순 불가로 표기한다(규칙 개정 간 오표시 방지) */
+    var tier = d.tier||1, gate = (tier>=2) ? 2*(tier-1) : 0;
+    var prevLv = domLvOfId(prevId(d));
+    var gateMet = (tier < 2) || (prevLv != null && prevLv >= 2) || (domColSpent(item) >= gate);
+    var locked = (!canPress && lv < 3 && spEnough && !gateMet);
     var txt, cls;
-    /* v831: '활성 n/3' → '활성화'. 레벨은 이미 아래 Lv 표기가 보여준다. */
-    if(locked){ txt='🔒 잠금'; cls='lk'; item.title='선행 티어 Lv2 필요'; }
+    if(locked){ txt='🔒 잠금'; cls='lk'; item.title='선행 조건 미달 — 같은 계열 투자를 늘리세요'; }
     else if(lv>=3){ txt='최대 활성화'; cls='mx'; item.title='최대 레벨 — Lv 3/3'; }
     else if(lv>0){ txt='활성화'; cls='on'; item.title='활성화됨 — Lv '+lv+'/3'; }
     else { txt='비활성'; cls='off'; item.title='미투자 — + 로 투자'; }
+    var canNow = (lv<3) && canPress && !locked;
+    if(canNow) txt += ' ●';
     bd.textContent = txt;
     bd.className = 'ra-sk-badge ' + cls;
-    /* v836: 배지('비활성')와 금색 + 가 모순되어 보이던 문제 — 투자 가능하면 표시를 붙인다 */
-    var canNow = (lv < 3) && !locked && labCanBuy(d);
-    item.classList.toggle('ra-can', !!canNow);
-    if(canNow){ bd.textContent = txt + ' ●'; bd.title='지금 + 로 투자 가능'; }
-
-    /* ③ 버튼 사유별 표시 */
-    var btns = item.querySelectorAll('button');
-    if(btns.length >= 2){
-      var minus = btns[0], plus = btns[1];
-      /* g12 는 [−, +] 순서, g10 은 btns 안에 [−, +] — 텍스트로 판별 */
-      if((minus.textContent||'').trim() === '+' && (plus.textContent||'').trim() === '−'){
-        var t0 = minus; minus = plus; plus = t0;
-      }
-      var canBuy = labCanBuy(d);
+    bd.title = canNow ? '지금 + 로 투자 가능' : item.title;
+    item.classList.toggle('ra-off',  lv===0 && !locked);
+    item.classList.toggle('ra-on',   lv>0 && lv<3);
+    item.classList.toggle('ra-max',  lv>=3);
+    item.classList.toggle('ra-lock', locked);
+    item.classList.toggle('ra-can',  canNow);
+    if(minus && plus){
       minus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
       plus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
-      /* v836: − 는 환불 전용. + 와 같은 금색을 쓰지 않는다(둘을 구분할 수 없었다). */
-      if(lv <= 0) minus.classList.add('ra-b-dis');
-      else minus.classList.add('ra-b-refund');
+      if(lv<=0) minus.classList.add('ra-b-dis'); else minus.classList.add('ra-b-refund');
       if(locked) plus.classList.add('ra-b-lock');
-      else if(lv >= 3) plus.classList.add('ra-b-dis');
-      else if(sp !== null && sp < 1) plus.classList.add('ra-b-nosp');
-      else if(canBuy) plus.classList.add('ra-b-ready');
+      else if(lv>=3) plus.classList.add('ra-b-dis');
+      else if(!spEnough) plus.classList.add('ra-b-nosp');
+      else if(canPress) plus.classList.add('ra-b-ready');
       else plus.classList.add('ra-b-dis');
-      plus.title = locked ? '잠금: 선행 티어 Lv2 필요'
-        : (lv>=3 ? '최대 레벨' : ((sp!==null&&sp<1) ? 'SP 부족 — 지도 클리어로 획득' : '투자'));
+      plus.title = locked ? '잠금 — 선행 조건 미달'
+        : (lv>=3 ? '최대 레벨' : (!spEnough ? 'SP 부족 — 지도 클리어로 획득' : '투자'));
       minus.title = (lv<=0) ? '투자 없음' : '환불';
     }
     fit(item);   /* v823: 상태 클래스 확정 후 버튼 색 재적용 */
   }
+
+  /* v839: SP 정합 감사 — 누적(total) == 보유(sp) + 투자합(Σ레벨) 이어야 한다.
+     어긋나면 화면의 보유/누적/활성화 수치를 신뢰할 수 없다(원인 추적용 공개 API). */
+  window.__raSpAudit = function(){
+    var st={}, sk={};
+    /* v839b: skillsObj() 는 후속 모듈이 캐시/래핑했을 수 있어 감사에 쓰면 0 으로 보인다
+       (실측: 저장소엔 {"off1":1} 인데 skillsObj() 는 {} 반환) → 저장소를 직접 판독한다. */
+    try{ st=spState()||{}; }catch(e){}
+    try{ sk=JSON.parse(localStorage.getItem('ra_skills_v1')||'{}')||{}; }catch(e){}
+    var spent=0, lvSum=0;
+    for(var k in sk) spent += (+sk[k]||0);
+    var cards=document.querySelectorAll('#sk-grid .sk-item');
+    for(var i=0;i<cards.length;i++){ var v=domLvOf(cards[i]); if(v!=null) lvSum+=v; }
+    var sp=(+st.sp)||0, total=(+st.total)||0;
+    return { sp:sp, total:total, spent:spent, sumLevels:lvSum,
+      invariantOk: total === sp + spent, domSp:domSpNow(),
+      actCount:(document.getElementById('ra-act-count')||{}).textContent||null };
+  };
 
   function run(){
     var ov = document.getElementById('overlay-skill');
@@ -506,7 +570,8 @@
       + 'html body .sk-item.ra-max,html body .tk-item.ra-max{border-color:#ffd75e !important;'
       + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 14px rgba(255,215,94,.45),0 2px 6px rgba(0,0,0,.5) !important;'
       + 'background:linear-gradient(160deg,rgba(46,38,16,.96),rgba(16,13,6,.98)) !important}'
-      + 'html body .sk-item.ra-off,html body .tk-item.ra-off{border-style:dashed !important;border-color:rgba(110,125,155,.5) !important;'
+      /* v839: 비활성=실선 / 잠금=점선 — 둘 다 점선이라 '잠김'으로 오독되던 문제 */
+      + 'html body .sk-item.ra-off,html body .tk-item.ra-off{border-style:solid !important;border-color:rgba(110,125,155,.5) !important;'
       + 'filter:grayscale(.62) brightness(.86) !important}'
       + 'html body .sk-item.ra-lock,html body .tk-item.ra-lock{filter:grayscale(.85) brightness(.72) !important;'
       + 'border-color:rgba(140,70,70,.65) !important}'

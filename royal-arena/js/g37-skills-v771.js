@@ -9,6 +9,10 @@
 
   function tierOf(d){ return d&&d.tier?d.tier:1; }
   function costOf(d){ return tierOf(d)>=5?2:1; }
+  /* v839 ★수복★ v771 게이트 '계열 누적 4SP' 는 T1(최대 3SP)만으로 도달할 수 없어
+     T2~T5 가 영구 잠금이었다(사용자 화면: T1 2장만 활성). 티어별 도달 가능한 값으로 재정의.
+     T2=2(=T1 Lv2) … T5=8. 각 단계는 바로 아래 티어를 2~3레벨 올리면 열린다. */
+  function gateOf(d){ var t=tierOf(d); return t>=2 ? 2*(t-1) : 0; }
   function find(id){ for(var i=0;i<SKILLS.length;i++) if(SKILLS[i].id===id) return SKILLS[i]; return null; }
   function lvOf(o,id){ return (o&&o[id])||0; }
 
@@ -37,7 +41,7 @@
     var d=find(id); if(!d) return false;
     var o=skillsObj(); if(lvOf(o,id)>=3) return false;
     if(spState().sp<costOf(d)) return false;
-    if(tierOf(d)>=2 && colSpent(o,d.col)<4) return false;   /* 계열 누적 4SP */
+    if(tierOf(d)>=2 && colSpent(o,d.col)<gateOf(d)) return false;   /* v839: 티어별 도달 가능 게이트 */
     return true;
   };
   window.buySkill=function(id){
@@ -71,7 +75,7 @@
   function wCanBuy(d){
     if(wLv(d.id)>=3) return false;
     if(WSP<costOf(d)) return false;
-    if(tierOf(d)>=2 && wCol(d.col)<4) return false;
+    if(tierOf(d)>=2 && wCol(d.col)<gateOf(d)) return false;
     return true;
   }
   function wBuy(id){ var d=find(id); if(!d||!wCanBuy(d)) return false; W[id]=wLv(id)+1; WSP-=costOf(d); return true; }
