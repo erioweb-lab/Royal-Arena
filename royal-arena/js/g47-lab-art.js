@@ -533,7 +533,9 @@
     /* SP 0 안내 */
     try{
       var spEl = document.getElementById('sk-sp');
-      if(spEl && !spEl.querySelector('.ra-sk-nosp')){
+      /* v842: spPanel 이 이미 '· SP 없음: + 비활성(.ra-sp-d)' 을 그린다 → 중복 생성 금지 */
+      var _dEl = spEl ? spEl.querySelector('.ra-sp-d') : null;
+      if(spEl && !spEl.querySelector('.ra-sk-nosp') && !(_dEl && (_dEl.textContent||'').trim())){
         var sp = spNow();
         if(sp !== null && sp < 1){
           var s = document.createElement('span'); s.className='ra-sk-nosp';
