@@ -81,7 +81,7 @@ async def run_round(pw, rnd, bad, log):
             if r['overflow'] > 2: bad.append(f"ROUND{rnd} {tag} 카드 내용 넘침 {r['overflow']}px")
             if r['badgeOut'] and r['badgeOut'] > 1: bad.append(f"ROUND{rnd} {tag} 배지 카드 밖")
             cls = r['cls'] or ''
-            nb = sum(1 for k in ('ra-off','ra-on','ra-max','ra-lock') if k in cls)
+            nb = sum(1 for k in ('ra-off','ra-open','ra-on','ra-max','ra-lock') if k in cls)
             if nb != 1: bad.append(f"ROUND{rnd} {tag} 상태 클래스 {nb}개 ({cls})")
             # 버튼: 최소 하나는 ra-b-* 사유 클래스를 가져야 한다
             for b in r['btns']:

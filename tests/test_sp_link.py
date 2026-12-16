@@ -9,7 +9,7 @@ BASE="localStorage.clear();localStorage.setItem('ra_sp_mig_v2','1');localStorage
 # A: 모든 선행 티어를 Lv2 로 채움 → 잠금 카드 0장이어야 한다(T5 포함)
 SEED_A="localStorage.setItem('ra_sp_v1',JSON.stringify({sp:3,total:39}));localStorage.setItem('ra_skills_v1',JSON.stringify(" + \
  json.dumps({"off1":3,"off2":3,"off3":3,"off7":3,"def1":3,"def2":3,"def3":3,"def7":3,"mag1":3,"mag2":3,"mag3":3,"mag7":3}) + "));"
-# B: 보유 SP 5 · 투자 0 → + 1회 후 보유 4 · Lv1 · 활성화 1/15
+# B: 보유 SP 5 · 투자 0 → + 1회 후 보유 4 · Lv1 · 활성화 6/15
 SEED_B="localStorage.setItem('ra_sp_v1',JSON.stringify({sp:5,total:5}));localStorage.setItem('ra_skills_v1','{}');"
 OPEN="""()=>{ for(const s of ['#btn-skill','#btn-lab']){ const b=document.querySelector(s); if(b){ b.click(); return s; } }
  const ov=document.getElementById('overlay-skill'); if(ov) ov.classList.remove('hidden');
@@ -65,7 +65,7 @@ async def run(pw, seed, buy, rnd, bad, log):
             else:
                 if '활성화' not in (tgt[0]['bd'] or '') or 'off' in (tgt[0]['bd'] or ''):
                     bad.append(f"R{rnd} Lv1 인데 배지 '{tgt[0]['bd']}' — 활성화 미연동")
-            if b['act']!='활성화 1/15': bad.append(f"R{rnd} 카운트 '{b['act']}' (활성화 1/15 기대)")
+            if b['act']!='활성화 6/15': bad.append(f"R{rnd} 카운트 '{b['act']}' (활성화 6/15 기대)")
             if b['firstSp']!=4: bad.append(f"R{rnd} 보유SP {b['firstSp']} (4 기대)")
             if b['holderNums'] and b['holderNums']!=[4]:
                 bad.append(f"R{rnd} 패널 보유SP 표기 {b['holderNums']} (4 기대) — 덮어쓰기 재발")

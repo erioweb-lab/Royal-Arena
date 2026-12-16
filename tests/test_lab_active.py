@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v831 — 활성화 문구·배경·연동 요소 검증 (3회 × 2시나리오)
 
-A. 배지 문구: Lv>0 → '활성화', Lv0 → '비활성'
+A. 배지 문구: 행 개방 → '활성화'(Lv 무관), 행 미개방 → '비활성' (v841)
 B. 픽셀: 활성화 카드 배경이 비활성 카드 배경보다 확실히 밝다 (>= 8)
 C. 연동: 보유 SP 패널의 '활성화 n/15' 카운터가 실제 활성 수와 일치
 D. 연동: 미저장 변경 시 저장 버튼에 ra-dirty 점등
@@ -86,7 +86,7 @@ async def run(pw, rnd, tag, skills, sp, bad, log, shoot=None, click_sk=None, cli
 
         # C. 카운터
         cnt = d.get('counter') or ''
-        nact = sum(1 for r in d['rows'] if r and ('ra-on' in r['cls'] or 'ra-max' in r['cls']))
+        nact = sum(1 for r in d['rows'] if r and ('ra-on' in r['cls'] or 'ra-max' in r['cls'] or 'ra-open' in r['cls']))
         if not cnt.startswith('활성화'):
             bad.append(f"{tag} 카운터 없음/형식 오류 '{cnt}'")
         elif cnt.split('/')[0].strip() != f'활성화 {nact}':
@@ -116,9 +116,9 @@ async def run(pw, rnd, tag, skills, sp, bad, log, shoot=None, click_sk=None, cli
 
 def tag_expect(tag):
     if 'active' in tag:
-        return {'off1':'최대 활성화', 'def1':'활성화', 'mag1':'비활성'}
+        return {'off1':'최대 활성화', 'def1':'활성화', 'mag1':'활성화'}
     if 'dirty' in tag:
-        return {'mag1':'활성화', 'def1':'비활성'}
+        return {'mag1':'활성화', 'def1':'활성화'}
     if 'unlock' in tag:
         return {'def1':'활성화'}
     return {}

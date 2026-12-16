@@ -152,6 +152,19 @@
         var t=+(cs[i].dataset.tier||1); sum += v*(t>=5?2:1); }
       return sum; }catch(e){ return 0; }
   }
+  /* v841: 행 해금 사다리 — g37 이 정본, 없으면 동일 값으로 폴백 */
+  var ROW_AT = {1:0, 2:3, 3:7, 4:12, 5:18};
+  function rowAt(t){
+    try{ if(window.__raRowUnlock && typeof window.__raRowUnlock.at==='function') return window.__raRowUnlock.at(t); }catch(e){}
+    return ROW_AT[t]||0;
+  }
+  /* 누적 SP — 화면에 그려진 값 우선, 없으면 저장소 */
+  function labCum(){
+    try{ var el=document.getElementById('sk-sp');
+      if(el){ var m=/\uB204\uC801[^0-9]*(\d+)/.exec(el.textContent||''); if(m) return +m[1]; } }catch(e){}
+    try{ var st=spState(); if(st && typeof st.total==='number') return st.total; }catch(e){}
+    return null;
+  }
   function labLv(id){
     var base = 0;
     try{ if(typeof skillLv==='function') base = +skillLv(id)||0; }catch(e){}
@@ -407,37 +420,42 @@
     try{ if(typeof window.__raSkillCost==='function'){ var c0=+window.__raSkillCost(d.id); if(c0>0) cost=c0; } }catch(e){}
     var spEnough = (sp === null) ? true : (sp >= cost);
     var canPress = plus ? !plus.disabled : false;
-    /* 잠금 라벨은 '진전이 명백히 필요'할 때만 — 선행 티어 Lv2 또는 계열 누적 게이트 중
-       하나라도 충족하면 잠금이 아니라 단순 불가로 표기한다(규칙 개정 간 오표시 방지) */
-    var tier = d.tier||1, gate = (tier>=2) ? 2*(tier-1) : 0;
-    var prevLv = domLvOfId(prevId(d));
-    var gateMet = (tier < 2) || (prevLv != null && prevLv >= 2) || (domColSpent(item) >= gate);
-    var locked = (!canPress && lv < 3 && spEnough && !gateMet);
+    /* ── v841: 행(Row) 단위 활성화 ────────────────────────────────
+       "SP 미투자시에도 해당행(3개)은 활성화로 표시.
+        활성화/비활성의 차이는 SP 누적에 따라 해금."
+       ⇒ 배지 의미를 '이 칸에 투자했는가'에서 '이 행이 열렸는가'로 바꾼다.
+         같은 행의 3칸은 언제나 같은 상태로 묶인다.
+         투자 여부는 테두리 밝기(개방=강철청 / 투자=금색)로 따로 보여준다. */
+    var tier = d.tier||1;
+    var cum  = labCum();
+    var need = rowAt(tier);
+    var rowOpen = (cum === null) ? true : (cum >= need);
     var txt, cls;
-    if(locked){ txt='🔒 잠금'; cls='lk'; item.title='선행 조건 미달 — 같은 계열 투자를 늘리세요'; }
+    if(!rowOpen){ txt='비활성'; cls='off'; item.title='누적 SP '+need+' 에서 개방 (현재 '+(cum===null?'?':cum)+')'; }
     else if(lv>=3){ txt='최대 활성화'; cls='mx'; item.title='최대 레벨 — Lv 3/3'; }
-    else if(lv>0){ txt='활성화'; cls='on'; item.title='활성화됨 — Lv '+lv+'/3'; }
-    else { txt='비활성'; cls='off'; item.title='미투자 — + 로 투자'; }
-    var canNow = (lv<3) && canPress && !locked;
-    if(canNow) txt += ' ●';
+    else { txt='활성화'; cls=(lv>0?'on':'open'); item.title=(lv>0?'투자 중 — ':'개방됨 — ')+'Lv '+lv+'/3'; }
+    var canNow = rowOpen && (lv < 3) && canPress;
+    if(canNow) txt += ' \u25CF';
     bd.textContent = txt;
     bd.className = 'ra-sk-badge ' + cls;
     bd.title = canNow ? '지금 + 로 투자 가능' : item.title;
-    item.classList.toggle('ra-off',  lv===0 && !locked);
-    item.classList.toggle('ra-on',   lv>0 && lv<3);
-    item.classList.toggle('ra-max',  lv>=3);
-    item.classList.toggle('ra-lock', locked);
-    item.classList.toggle('ra-can',  canNow);
+    item.classList.toggle('ra-off',  !rowOpen);
+    item.classList.toggle('ra-open',  rowOpen && lv === 0);
+    item.classList.toggle('ra-on',    rowOpen && lv > 0 && lv < 3);
+    item.classList.toggle('ra-max',   rowOpen && lv >= 3);
+    item.classList.toggle('ra-lock',  false);
+    item.classList.toggle('ra-can',   canNow);
+    item.dataset.rowOpen = rowOpen ? '1' : '0';
     if(minus && plus){
       minus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
       plus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
       if(lv<=0) minus.classList.add('ra-b-dis'); else minus.classList.add('ra-b-refund');
-      if(locked) plus.classList.add('ra-b-lock');
+      if(!rowOpen) plus.classList.add('ra-b-lock');
       else if(lv>=3) plus.classList.add('ra-b-dis');
       else if(!spEnough) plus.classList.add('ra-b-nosp');
       else if(canPress) plus.classList.add('ra-b-ready');
       else plus.classList.add('ra-b-dis');
-      plus.title = locked ? '잠금 — 선행 조건 미달'
+      plus.title = (!rowOpen) ? ('누적 SP '+need+' 에서 개방')
         : (lv>=3 ? '최대 레벨' : (!spEnough ? 'SP 부족 — 지도 클리어로 획득' : '투자'));
       minus.title = (lv<=0) ? '투자 없음' : '환불';
     }
@@ -495,7 +513,7 @@
       var n=0, tot=items.length;
       for(var k=0;k<items.length;k++){
         var cs=items[k].className||'';
-        if(cs.indexOf('ra-on')>=0 || cs.indexOf('ra-max')>=0) n++;
+        if(cs.indexOf('ra-on')>=0 || cs.indexOf('ra-max')>=0 || cs.indexOf('ra-open')>=0) n++;
       }
       var cnt=document.getElementById('ra-act-count');
       if(!cnt){
@@ -525,6 +543,28 @@
       }
     }catch(e){}
   }
+
+  /* v841: '개방됨(Lv0)' 시각 언어 — 비활성(먹색)과 투자 중(금색) 사이의 강철청.
+     후순위 스타일 블록으로 붙여 기존 .ra-off/.ra-on 규칙과 충돌하지 않게 한다. */
+  function style18(){
+    if(document.getElementById('ui-v841-open')) return;
+    var st=document.createElement('style'); st.id='ui-v841-open';
+    st.textContent =
+      'html body .sk-item.ra-open,html body .tk-item.ra-open{'
+      + 'border:1.6px solid #8fb0d8 !important;'
+      + 'background-image:linear-gradient(180deg,rgba(46,64,94,.62),rgba(18,26,40,.78)) !important;'
+      + 'filter:none !important;opacity:1 !important}'
+      + 'html body .sk-item.ra-open b,html body .tk-item.ra-open b{color:#eaf2ff !important}'
+      + 'html body .sk-item.ra-open small,html body .tk-item.ra-open small{color:#b3c5e0 !important}'
+      + 'html body .sk-item.ra-open .sk-lv,html body .tk-item.ra-open .sk-lv{color:#cfe0f7 !important}'
+      + 'html body .sk-item.ra-open .ra-sk-veil,html body .tk-item.ra-open .ra-sk-veil{display:none !important}'
+      + 'html body .sk-item.ra-open .ra-sk-wm,html body .tk-item.ra-open .ra-sk-wm{opacity:.15 !important;filter:none !important}'
+      + 'html body .sk-item.ra-open .ra-sk-ic,html body .tk-item.ra-open .ra-sk-ic{filter:none !important;opacity:1 !important}'
+      + 'html body .ra-sk.ra-open .ra-sk-badge.open{color:#d6e6ff !important;border-color:#6f8cb8 !important;'
+      + 'background:rgba(18,30,48,.92) !important}';
+    (document.body||document.head).appendChild(st);
+  }
+  style18();
 
   function style(){
     if(document.getElementById('ui-v816-lab')) return;
