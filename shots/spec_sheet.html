@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>메인화면 개편 스펙시트</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:900px;background:#0a1220;color:#e8eefc;font-family:"Noto Sans KR",sans-serif;padding:26px 26px 30px}
+  h1{font-size:19px;color:#f7c531;letter-spacing:.3px}
+  .sub{font-size:11px;color:#8fa2bf;margin:5px 0 20px}
+  h2{font-size:12px;color:#f7c531;letter-spacing:1.4px;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(212,175,55,.28)}
+  .row{display:flex;gap:14px}
+  .col{flex:1}
+  .tag{font-size:10px;letter-spacing:1px;color:#8fa2bf;margin-bottom:7px}
+  .tag.b{color:#ff8d8d}
+  .tag.a{color:#7fe0a2}
+  /* ── before: 현재 크롬 (6px inset 글로우 + 굵은 금테) ── */
+  .old{background:linear-gradient(rgba(60,36,6,.22),rgba(30,18,3,.5));border:2px solid #b8860b;border-radius:16px;
+       box-shadow:inset 0 0 6px rgba(255,179,0,.25),0 0 0 1px rgba(255,226,138,.35);height:56px;display:flex;align-items:center;justify-content:center;
+       font-size:13px;color:#ffe28a;text-shadow:0 1px 2px #000}
+  .old.sec{background:linear-gradient(rgba(10,16,34,.3),rgba(8,13,28,.5));border:2px solid #c89b3c;height:52px;font-size:12px}
+  /* ── after: 카드 프레임 언어 ── */
+  .new{background:linear-gradient(180deg,rgba(11,22,38,.86),rgba(8,15,26,.94));border:1px solid #d4af37;border-radius:12px;
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.45);height:56px;display:flex;align-items:center;justify-content:center;gap:9px;
+       font-size:13px;color:#f7c531}
+  .new .ic{width:26px;height:26px;border-radius:5px;background:#0d1b2e center/cover no-repeat;border:1px solid rgba(212,175,55,.5)}
+  .new.sel{border:2px solid #f7c531;box-shadow:0 0 0 3px rgba(247,197,49,.18),inset 0 1px 0 rgba(255,255,255,.2),0 3px 8px rgba(0,0,0,.45)}
+  .new.ghost{border:1px solid rgba(212,175,55,.22);height:40px;font-size:12px;color:#cfd8ea;background:rgba(11,22,38,.5);box-shadow:none}
+  .new.lock{border:1px solid rgba(160,170,190,.28);color:#8fa2bf;height:44px;font-size:12px}
+  /* 지도 타일 */
+  .tiles{display:flex;gap:9px}
+  .tile{width:132px;height:52px;border-radius:12px;position:relative;overflow:hidden;background-size:cover;background-position:center;border:1px solid #d4af37}
+  .tile span{position:absolute;left:8px;bottom:5px;font-size:10.5px;color:#fff;text-shadow:0 1px 3px #000;z-index:2}
+  .t-un{background-image:url("https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ra_map_classic.webp");background-size:cover}
+  .t-un::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,15,26,0) 45%,rgba(8,15,26,.85));z-index:1}
+  .t-sel{border:2px solid #f7c531;box-shadow:0 0 0 3px rgba(247,197,49,.18),0 0 12px rgba(247,197,49,.35)}
+  .t-sel b{position:absolute;right:6px;top:4px;color:#f7c531;font-size:12px;z-index:3}
+  .t-lock{border-color:rgba(160,170,190,.35)}
+  .t-lock .art{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1) brightness(.42)}
+  .t-lock i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:14px;z-index:3;
+            background:rgba(8,15,26,.55);border:1px solid rgba(190,200,220,.45);border-radius:6px;padding:1px 4px}
+  .t-cleared b.pips{position:absolute;right:5px;bottom:4px;font-size:9px;color:#7fe0a2;letter-spacing:1px;z-index:3}
+  /* 팔레트 */
+  .pal{display:flex;gap:8px;flex-wrap:wrap}
+  .sw{width:96px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+  .sw i{display:block;height:38px}
+  .sw em{display:block;font-style:normal;font-size:9px;color:#9fb0cc;padding:4px 6px;background:#0d1729;letter-spacing:.2px}
+  /* 배경 비교 */
+  .bgcmp{display:flex;gap:12px}
+  .bg{flex:1;height:112px;border-radius:12px;border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden}
+  .bg.old{background:radial-gradient(120% 90% at 50% 0%,#16233b,#0a101b 70%);box-shadow:none;border:1px solid rgba(255,255,255,.1)}
+  .bg.old2{background:#0a101b}
+  .bg.newbg{background:radial-gradient(120% 80% at 50% 0%,#1b2c49 0%,#101b2e 55%,#0a1220 100%)}
+  .bg.newbg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
+      background:linear-gradient(180deg,rgba(10,18,32,0) 0%,rgba(10,18,32,.6) 55%,rgba(10,18,32,.92) 100%),url("https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ground_classic.webp") center bottom/cover no-repeat}
+  .bg b{position:absolute;left:9px;top:7px;font-size:9.5px;letter-spacing:.6px;color:#8fa2bf;font-weight:400;z-index:3}
+  .note{font-size:10.5px;color:#8fa2bf;line-height:1.6;margin-top:9px}
+  .note b{color:#f7c531;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:10.5px}
+  th,td{text-align:left;padding:5px 7px;border-bottom:1px solid rgba(255,255,255,.07)}
+  th{color:#f7c531;font-weight:600;font-size:10px;letter-spacing:.4px}
+  td.b{color:#ff9d9d}td.a{color:#8fe3ad}
+</style></head><body>
+<h1>메인화면 그래픽 개편 스펙시트 — v849</h1>
+<div class="sub">기준 라이브 v848 · 390×844 실측 · 문제 = 표면 언어 분열(카드 아트 ≠ 메인 크롬)</div>
+
+<h2>1 · 프레임 언어 — 현재 vs 개편</h2>
+<div class="row">
+  <div class="col"><div class="tag b">현재 (2px 금테 + 6px inset 글로우 · 반경 16 · 금 4종)</div>
+    <div class="old">배틀 시작</div><div style="height:8px"></div>
+    <div class="old sec">캠프 · 훈련</div><div style="height:8px"></div>
+    <div class="old sec" style="border-color:#b8860b;border-radius:14px">유물</div>
+  </div>
+  <div class="col"><div class="tag a">개편 (1px #d4af37 · 반경 12 · 어두운 내부판 · 상단 하이라이트)</div>
+    <div class="new sel"><span class="ic" style="background-image:url('https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ra_ic_swords.webp')"></span>배틀 시작</div>
+    <div style="height:8px"></div>
+    <div class="new"><span class="ic" style="background-image:url('https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ra_btn_camp_new.webp')"></span>캠프 · 훈련</div>
+    <div style="height:8px"></div>
+    <div class="new ghost">카드 도감 · 게임 방법 · 명예의 전당</div>
+  </div>
+</div>
+<div class="note">카드의 실제 프레임(<b>1px #d4af37 · radius 12 · 어두운 내부판</b>)을 그대로 버튼에 이식한다. 버튼 텍스처에 구워진 장식 테두리는 배경에서 제거하고 <b>아이콘으로만</b> 사용.</div>
+
+<h2>2 · 지도 타일 3상태</h2>
+<div class="row">
+  <div class="col"><div class="tag b">현재 — 잠금이 '빈칸'으로 읽힘 (V 8~11)</div>
+    <div class="tiles">
+      <div class="tile t-un"><span>로얄 클래식</span></div>
+      <div class="tile" style="filter:grayscale(.9) brightness(.6);background-image:url('https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ra_map_lava.webp')"><span>용암 협곡</span></div>
+      <div class="tile" style="filter:grayscale(.9) brightness(.6);background-image:url('https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ra_map_tomb.webp')"><span>봉인 묘지</span></div>
+    </div>
+  </div>
+  <div class="col"><div class="tag a">개편 — 하단 스크림만 · 잠금 V 26 · 자물쇠 칩 · ✓핍</div>
+    <div class="tiles">
+      <div class="tile t-un t-sel"><b>✦</b><span>로얄 클래식</span></div>
+      <div class="tile t-lock"><div class="art" style="background-image:url('https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ra_map_lava.webp')"></div><i>🔒</i><span style="opacity:.6">용암 협곡</span></div>
+      <div class="tile" style="background-image:linear-gradient(180deg,rgba(8,15,26,0) 45%,rgba(8,15,26,.85)),url('https://erioweb-lab.github.io/Royal-Arena/royal-arena/assets/ra_map_tomb.webp');background-size:cover"><b class="pips">✓✓</b><span>봉인 묘지</span></div>
+    </div>
+  </div>
+</div>
+<div class="note">해금 타일 아트 자체는 이미 카드와 잘 맞는다(<b>S 48 / V 55</b>). 스크림을 하단 40%로 줄이고, 잠금은 밝기만 낮추지 말고 <b>자물쇠 칩 + 회색 테두리</b>로 "잠긴 지도"로 읽히게 한다.</div>
+
+<h2>3 · 배경 — 어두운 방 → 아레나 무대</h2>
+<div class="bgcmp">
+  <div class="bg old"><b>현재 · V 14.6</b></div>
+  <div class="bg newbg"><b>개편 · V 28~34 + 바닥 텍스처 연결</b></div>
+</div>
+<div class="note">상단은 방사형 네이비, 하단은 <b>ground_classic</b> 스트립으로 전투 필드와 재질을 공유. CTA 뒤 금색 헤일로 한 겹. 하단 <b>84px 빈 공간 제거</b>(스크롤 0).</div>
+
+<h2>4 · 팔레트 정리</h2>
+<div class="pal">
+  <div class="sw"><i style="background:#b8860b"></i><em>#b8860b 폐기</em></div>
+  <div class="sw"><i style="background:#c89b3c"></i><em>#c89b3c 폐기</em></div>
+  <div class="sw"><i style="background:#ffe08a"></i><em>#ffe08a 폐기</em></div>
+  <div class="sw"><i style="background:#ffe28a"></i><em>#ffe28a 폐기</em></div>
+  <div class="sw"><i style="background:#d4af37"></i><em>#d4af37 선(線)</em></div>
+  <div class="sw"><i style="background:#f7c531"></i><em>#f7c531 면(面)</em></div>
+  <div class="sw"><i style="background:#0d1b2e"></i><em>#0d1b2e 판</em></div>
+  <div class="sw"><i style="background:#e8eefc"></i><em>#e8eefc 본문</em></div>
+</div>
+
+<h2>5 · 수용 기준</h2>
+<table>
+<tr><th>지표</th><th>현재</th><th>목표</th></tr>
+<tr><td>금색 종류 / 반경 값 / 이모지</td><td class="b">4 / 4 / 6</td><td class="a">2 / 2 / 0</td></tr>
+<tr><td>잠금 타일 명도 V</td><td class="b">8 ~ 11</td><td class="a">≥ 20</td></tr>
+<tr><td>배경 명도 V (카드 56~62)</td><td class="b">14.6</td><td class="a">28 ~ 34</td></tr>
+<tr><td>화면 하단 낭비</td><td class="b">84px</td><td class="a">0</td></tr>
+<tr><td>기존 게이트</td><td class="b">31 / 31</td><td class="a">31 / 31 유지</td></tr>
+</table>
+<div class="note">P1(CSS 프레임 통일)만으로 체감 개선의 약 <b>70%</b>. 신규 아트 생성(P4)은 질감 부족 판정 시에만.</div>
+</body></html>

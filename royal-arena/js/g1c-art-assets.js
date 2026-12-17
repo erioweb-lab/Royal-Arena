@@ -1184,7 +1184,7 @@ function renderHof(){ try{
   rows.innerHTML=a.slice(3).map(function(e,i){ return '<div class="hof-row"><span class="hr-rank">'+(i+4)+'위</span><span class="hr-name">'+(e.n||__raProfName())+'</span><span class="hr-score">'+fmtScore(e.s)+'</span><span class="hr-date">'+e.d+(e.w?' 🏆':'')+'</span></div>'; }).join('')||(a.length?'':'<div class="hof-empty">아직 기록이 없습니다 — 전투에서 최고 스코어를 남겨 보세요!</div>');
 }catch(e){} }
 (function hofInit(){ let n=0;
-  const place=function(par,ref){ try{ const b=document.createElement('button'); b.id='btn-hof'; b.textContent='🏆 명예의 전당';
+  const place=function(par,ref){ try{ const b=document.createElement('button'); b.id='btn-hof'; b.textContent='명예의 전당';   /* v849: 이모지 제거 */
     b.onclick=function(){ renderHof(); const o=document.getElementById('overlay-hof'); if(o) o.classList.remove('hidden'); };
     par.insertBefore(b,ref); }catch(e){} };
   const tick=function(){ try{ const db=document.getElementById('btn-deck');
