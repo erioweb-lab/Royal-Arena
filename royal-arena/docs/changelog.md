@@ -61,3 +61,9 @@
 - **수복**: `paint()` 첫 줄에 `if(el.closest('#screen-title')) return false;` — 타이틀 화면의 프레임은 g49(CSS 판)가 단일 소유. 이후 실측: `btn-deck/relic/skill/hof/profile` 모두 `linear-gradient(180deg, rgba(13,24,41,.92) ...)` + `1px rgb(212,175,55)` + `12px`.
 - **잔여**: `btn-how`·`btn-diff` 는 별도 기록자(index 2364 MutationObserver·CSS ui-v425)가 계속 문양을 유지한다. 두 버튼은 현재 **비표시 상태**(btn-diff 는 tick 이 display:none, btn-how 는 .t-links 하단 미노출)라 화면 영향 0 — 표시 상태로 되살릴 때 함께 정리한다.
 - 게이트: 아래 실측 참조. (v850 은 v849 커밋 위 수복 커밋)
+
+## v851 — 게임 방법 버튼 문양 재도장 중단 (2026-12-17)
+
+- v850 잔여 1건 수복: `paintHow()`(index) 가 `#screen-title` 안에서 `ra_btn_map.webp` 문양을 계속 재기록해 "게임 방법" 버튼만 금장 두루마리로 남아 있었다(라이브 캡처 판독).
+- `paintHow()` 첫 줄에 `if(h.closest('#screen-title')) return;` — 타이틀 화면 프레임은 g49 단일 소유. 관찰자(`__raObs`)도 생성 전에 반환되므로 되돌림 전쟁이 끝난다.
+- 실측(라이브 v851): 표시 버튼 6종 전부 `linear-gradient(180deg, rgba(13,24,41,.92) …)` + `1px rgb(212,175,55)` + `12px`. 잠금 해제 타일 `background-size: auto, cover`.
