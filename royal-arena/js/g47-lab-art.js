@@ -175,7 +175,9 @@
     try{ var st=spState(); if(st) s = +st.sp||0; }catch(e){}
     if(s === null) return null;
     var used = 0; for(var k in DELTA) used += DELTA[k];
-    return s - used;
+    /* v848: 표시 폴백이 음수를 그렸다(사용자 캡처 '보유 SP -1').
+       DELTA 는 '미저장 증가분'만 세므로, 초안 SP 를 못 읽는 순간 음수가 될 수 있다 — 하한 0. */
+    return Math.max(0, s - used);
   }
   function labCanBuy(d){
     if(!d) return false;
@@ -392,11 +394,19 @@
     }
     var a=el.querySelector('.ra-sp-a'), b=el.querySelector('.ra-sp-b'), d=el.querySelector('.ra-sp-d');
     /* v839: g12 작업본(WSP)이 진실원 — 덮어써서 미저장 변경을 감추지 않는다 */
-    var _live = domSpNow();
-    if(a) a.innerHTML = '보유 SP <b>'+((_live!=null)?_live:(sp==null?'0':sp))+'</b>';
-    if(_live!=null) sp = _live;
+    var _live = domSpNow(), shown;
+    if(_live!=null) shown = _live;
+    else {                                   /* v848: 폴백도 총량 기준 — 누적 − 투자합(음수 불가) */
+      var spent=0;
+      try{ var sk=JSON.parse(localStorage.getItem('ra_skills_v1')||'{}')||{}; for(var k2 in sk){ var lv2=+sk[k2]||0; if(lv2>0) spent += lv2*((window.__raSkillCost?__raSkillCost({tier:(window.__raSkillTier?__raSkillTier(k2):1)}):1)||1); } }catch(e2){ spent=0; }
+      shown = Math.max(0, (tot==null?0:tot) - spent);
+      if(sp!=null && sp<shown && sp>=0) shown = sp;   /* 저장값이 더 작으면 저장값(음수는 사용하지 않는다) */
+      if(sp!=null && sp<0) shown = Math.max(0, shown);
+    }
+    if(a) a.innerHTML = '보유 SP <b>'+shown+'</b>';
+    sp = shown;
     if(b) b.textContent = '\uB204\uC801 '+(tot==null?'0':tot);
-    if(d) d.textContent = (sp!==null && sp<1) ? '\u00B7 SP \uC5C6\uC74C: + \uBE44\uD65C\uC131' : '';
+    if(d) d.textContent = (shown<1) ? '\u00B7 SP \uBD80\uC871: + \uAC10\uAD11(\uD22C\uC790 \uAC00\uB2A5)' : '';
   }
 
   function restate(item, d, lv, locked, sp){
