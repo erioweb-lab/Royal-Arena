@@ -67,3 +67,16 @@
 - v850 잔여 1건 수복: `paintHow()`(index) 가 `#screen-title` 안에서 `ra_btn_map.webp` 문양을 계속 재기록해 "게임 방법" 버튼만 금장 두루마리로 남아 있었다(라이브 캡처 판독).
 - `paintHow()` 첫 줄에 `if(h.closest('#screen-title')) return;` — 타이틀 화면 프레임은 g49 단일 소유. 관찰자(`__raObs`)도 생성 전에 반환되므로 되돌림 전쟁이 끝난다.
 - 실측(라이브 v851): 표시 버튼 6종 전부 `linear-gradient(180deg, rgba(13,24,41,.92) …)` + `1px rgb(212,175,55)` + `12px`. 잠금 해제 타일 `background-size: auto, cover`.
+
+## v852 — 메인화면 깜빡임 제거 (타일 테두리 이중 기록자 청산) (2026-12-18)
+
+- **사용자 지적**: "화면이 깜빡이는 효과가 있는데 삭제(불안정해보임)해줘" — 실제로 지도 타일 테두리가 1px 금색 ↔ 6px 레거시(mapframe) 사이를 오가고 있었다(첨부 스크린샷 2장이 같은 화면의 두 상태).
+- **실측(원인)**: 9초 샘플링에서 타일 상태 전환 12회, 스타일 뮤테이션 490회. 기록자 역추적 결과 **index.html:1636 의 `ui-v373-js` 1.2s 루프**가 매 틱 `border-style/color/width(6px)/border-image-source(ra_btn_mapframe)/slice/width/repeat` 7개를 인라인 `!important` 로 재기록 → g49(500ms)가 1px 금색으로 되돌리는 왕복이 2Hz 깜빡임으로 보였다.
+- **수복**:
+  1. index.html:1636 타일 루프에서 **레거시 테두리 기록 7종 제거**(배경·스와치 은닉만 유지) — 타일 프레임은 g49 단일 소유.
+  2. `g49-title-frame.js`: `setInterval(apply,500)` 폐지 → **MutationObserver(childList + class/data-locked/data-theme/data-ras/aria-disabled) + rAF 1회 적용** + 클릭/탭복귀 시 재적용. 주기적 스타일 재기록 자체를 없앤다.
+  3. `ui-v849` CSS 에 타일 프레임 **시트 핀**(`1px #d4af37`·`border-image:none`·`radius 12`·`background-size:auto,cover`) 추가 — 다른 기록자가 인라인을 걷어내도 기본 `.t-btn`(6px)으로 되돌아가지 않는다(구조적 재발 방지).
+- **실측(수복 후, 로컬 390×844 · 12초)**: 타일 상태 전환 **0회**, 0.7s 간격 스크린샷 4장 픽셀차 **mean 0.0000 / changed>8 = 0px**.
+- **게이트**: `GATES_PASS=31 / 31 RUN_GATES:ALL_OK` (test_lock_still·test_lock_stability·test_p2_states·test_nightmare_next_map 포함).
+- **절차 정정**: v851 은 게이트 `30/31 RUN_GATES:FAIL` 상태에서 커밋·푸시됐다(체인을 `;`로 이어 붙인 오류). 이번 사이클은 `&&`/조건 검사로 ALL_OK 확인 후 진행한다.
+- **잔여(P2)**: 잠금 타일 테두리 색이 레거시 금(#c89b3c) — 점선·grayscale·🔒 계약은 유지되나 색은 P2 에서 회색으로 정리 예정.

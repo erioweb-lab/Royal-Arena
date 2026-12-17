@@ -29,9 +29,9 @@
     sp(el,'border-image-source','none'); sp(el,'border-image-slice','0'); sp(el,'border-image-width','0');
     sp(el,'border-width','1px'); sp(el,'border-style','solid'); sp(el,'border-radius','12px');
     sp(el,'border-color', GOLD);
-    sp(el,'outline','none'); sp(el,'background-repeat','no-repeat');
-    sp(el,'background-position','center, center'); sp(el,'background-size','auto, cover');
-    if(f) sp(el,'background-image','linear-gradient(180deg,rgba(8,15,26,0) 46%,rgba(8,15,26,.8) 100%), url("assets/'+f+'")');
+    sp(el,'outline','none');
+    /* v852: 타일 배경은 index 타일 페인터가 단일 소유(아래 소스 패치로 스크림 값 통일).
+       여기서 background 를 덮으면 500ms vs 1.2s 두 기록자가 번갈아 그려 픽셀 변동이 남는다(test_lock_still 실측 1.47). */
     sp(el,'filter','none');
     sp(el,'opacity','1');
     sp(el,'transform','none');
@@ -125,7 +125,31 @@
     }
   }
 
-  function boot(){ apply(); setTimeout(apply,1200); }
+  /* v852: 주기 재적용 폐지. 500ms 마다 17개 프로퍼티를 다시 쓰면 스타일 무효화가 계속 일어나고,
+     다른 기록자가 인라인 border 를 걷어낼 때 테두리가 1px(금) ↔ 6px(기본) 로 번쩍인다
+     (실측: 9초간 상태 전환 12회, 스타일 뮤테이션 490회). 이제 화면이 '실제로 바뀔 때'
+     (자식 추가·클래스/잠금 상태 변경·탭 복귀)만 rAF 로 한 번 적용한다. */
+  var pend=false, obs=null;
+  function schedule(){
+    if(pend) return; pend=true;
+    requestAnimationFrame(function(){ pend=false; try{ apply(); }catch(e){} });
+  }
+  function boot(){
+    apply(); setTimeout(apply,1200);
+    var sec=document.getElementById('screen-title');
+    if(sec && window.MutationObserver && !obs){
+      obs=new MutationObserver(function(ms){
+        for(var i=0;i<ms.length;i++){
+          var m=ms[i];
+          if(m.type==='childList'){ schedule(); return; }
+          if(m.attributeName!=='style'){ schedule(); return; }   /* style 은 관찰하지 않지만 방어 */
+        }
+      });
+      obs.observe(sec,{subtree:true,childList:true,attributes:true,
+        attributeFilter:['class','data-locked','data-theme','data-ras','aria-disabled']});
+    }
+    document.addEventListener('click', schedule, true);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) schedule(); });
+  }
   if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
-  setInterval(apply, 500);
 })();
