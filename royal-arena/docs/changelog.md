@@ -53,3 +53,11 @@
 - **정정(같은 사이클)**: 잠금 타일의 filter/outline 을 덮으려던 초기 구현은 기존 잠금 빌더와 **이중 기록자**가 되어 8초간 상태 변동 8장·화면 픽셀 변동 mean 1.49 를 만들었다(`test_lock_still` 실측). 잠금 타일은 **기존 계약(점선 2px·grayscale·🔒) 유지**로 되돌리고, 이모지 제거도 타이틀 액션 라벨로 한정 → 픽셀차 **mean 0.000**.
 - **검증**: 게이트 31/31 `RUN_GATES:ALL_OK`(test_lock_stability·test_lock_still·test_p2_states·test_nightmare_next_map 포함). 지도 타일·버튼 computed style 실측: 테두리 `1px rgb(212,175,55)`, 반경 12px, `background-size: auto, cover`.
 - **남은 항목(P2)**: 잠금 타일 리디자인(밝기 V8~11 → 20+), 잔여 금색 2종(`#c89b3c`·`#ffe08a`) 정리, 하단 빈 공간·3계층 무게 정리.
+
+## v850 — v849 프레임 통일 무효화 원인 수복 (2026-12-17)
+
+- **발견(라이브 캡처 판독)**: v849 배포 후에도 타이틀 버튼은 금장 명판 그대로였다. computed style 실측에서 버튼 `background-image` 가 계속 `url(assets/ra_btn_*.webp)` — CSS 판(`linear-gradient`)이 남아있지 않았다.
+- **원인**: `ui-v426-js` 의 `MutationObserver`(스타일 속성)가 `paint()` 로 문양을 **다시 덮는다**. g49 가 500ms 마다 `background-image` 를 CSS 판으로 되돌려도, 옵저버가 마이크로태스크에서 곧바로 문양을 재기록 → **무한 되돌림**. 즉 "적용됐다"는 v849 의 판정은 computed border/radius 에만 해당했고, 배경 교체는 실효가 없었다(v849 보고에서 과장).
+- **수복**: `paint()` 첫 줄에 `if(el.closest('#screen-title')) return false;` — 타이틀 화면의 프레임은 g49(CSS 판)가 단일 소유. 이후 실측: `btn-deck/relic/skill/hof/profile` 모두 `linear-gradient(180deg, rgba(13,24,41,.92) ...)` + `1px rgb(212,175,55)` + `12px`.
+- **잔여**: `btn-how`·`btn-diff` 는 별도 기록자(index 2364 MutationObserver·CSS ui-v425)가 계속 문양을 유지한다. 두 버튼은 현재 **비표시 상태**(btn-diff 는 tick 이 display:none, btn-how 는 .t-links 하단 미노출)라 화면 영향 0 — 표시 상태로 되살릴 때 함께 정리한다.
+- 게이트: 아래 실측 참조. (v850 은 v849 커밋 위 수복 커밋)
