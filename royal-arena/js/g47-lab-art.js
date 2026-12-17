@@ -440,7 +440,7 @@
     bd.className = 'ra-sk-badge ' + cls;
     bd.title = canNow ? '지금 + 로 투자 가능' : item.title;
     item.classList.toggle('ra-off',  !rowOpen);
-    item.classList.toggle('ra-open',  rowOpen && lv === 0);
+    item.classList.toggle('ra-open',  rowOpen);   /* v847: 행이 열렸으면 투자 후에도 활성 표시 유지 */
     item.classList.toggle('ra-on',    rowOpen && lv > 0 && lv < 3);
     item.classList.toggle('ra-max',   rowOpen && lv >= 3);
     item.classList.toggle('ra-lock',  false);
@@ -450,13 +450,13 @@
       minus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
       plus.classList.remove('ra-b-dis','ra-b-ready','ra-b-nosp','ra-b-lock','ra-b-refund');
       if(lv<=0) minus.classList.add('ra-b-dis'); else minus.classList.add('ra-b-refund');
+      /* v847: 노란 광택 = '구조적으로 더 투자 가능'(행 개방 + 만렙 전). SP 유무로 광택을 끄지 않는다.
+         SP 가 모자랄 때는 같은 광택에 ra-b-wait(감광)만 더해 '누를 수 없음'을 정직하게 보여준다. */
       if(!rowOpen) plus.classList.add('ra-b-lock');
       else if(lv>=3) plus.classList.add('ra-b-dis');
-      else if(!spEnough) plus.classList.add('ra-b-nosp');
-      else if(canPress) plus.classList.add('ra-b-ready');
-      else plus.classList.add('ra-b-dis');
+      else { plus.classList.add('ra-b-ready'); if(!spEnough||!canPress) plus.classList.add('ra-b-wait'); }
       plus.title = (!rowOpen) ? ('누적 SP '+need+' 에서 개방')
-        : (lv>=3 ? '최대 레벨' : (!spEnough ? 'SP 부족 — 지도 클리어로 획득' : '투자'));
+        : (lv>=3 ? '최대 레벨' : (!spEnough ? 'SP 부족 — 지도 클리어로 획득 (투자 가능)' : '투자'));
       minus.title = (lv<=0) ? '투자 없음' : '환불';
     }
     fit(item);   /* v823: 상태 클래스 확정 후 버튼 색 재적용 */
@@ -533,13 +533,13 @@
     /* SP 0 안내 */
     try{
       var spEl = document.getElementById('sk-sp');
-      /* v842: spPanel 이 이미 '· SP 없음: + 비활성(.ra-sp-d)' 을 그린다 → 중복 생성 금지 */
+      /* v842: spPanel 이 이미 '· SP 부족: + 감광(.ra-b-wait)' 을 그린다 → 중복 생성 금지 */
       var _dEl = spEl ? spEl.querySelector('.ra-sp-d') : null;
       if(spEl && !spEl.querySelector('.ra-sk-nosp') && !(_dEl && (_dEl.textContent||'').trim())){
         var sp = spNow();
         if(sp !== null && sp < 1){
           var s = document.createElement('span'); s.className='ra-sk-nosp';
-          s.textContent = '· SP 없음: + 비활성';
+          s.textContent = '· SP 부족: + 감광(투자 가능)';   /* v847: 광택 유지 + 감광 — 비활성 아님 */
           spEl.appendChild(s);
         }
       }
@@ -563,7 +563,17 @@
       + 'html body .sk-item.ra-open .ra-sk-wm,html body .tk-item.ra-open .ra-sk-wm{opacity:.15 !important;filter:none !important}'
       + 'html body .sk-item.ra-open .ra-sk-ic,html body .tk-item.ra-open .ra-sk-ic{filter:none !important;opacity:1 !important}'
       + 'html body .ra-sk.ra-open .ra-sk-badge.open{color:#d6e6ff !important;border-color:#6f8cb8 !important;'
-      + 'background:rgba(18,30,48,.92) !important}';
+      + 'background:rgba(18,30,48,.92) !important}'
+      + 'html body .sk-item.ra-on,html body .tk-item.ra-on{'
+      + 'border-color:#e8c274 !important;filter:none !important;opacity:1 !important;'
+      + 'background-image:linear-gradient(180deg,rgba(64,52,26,.55),rgba(22,18,12,.82)) !important}'
+      + 'html body .sk-item.ra-on .ra-sk-badge.on,html body .tk-item.ra-on .ra-sk-badge.on{'
+      + 'color:#ffe6a8 !important;border-color:#c8a45a !important;background:rgba(34,26,10,.94) !important}'
+      + 'html body .sk-item button.ra-b-ready.ra-b-wait,html body .tk-item button.ra-b-ready.ra-b-wait{'
+      + 'background:linear-gradient(180deg,rgba(52,38,6,.95),rgba(26,18,3,.95)) !important;'
+      + 'border-color:#6b5518 !important;color:#8b7434 !important;'
+      + 'box-shadow:0 0 4px rgba(255,179,0,.14) !important;'
+      + 'opacity:.9 !important;filter:saturate(.7) !important;cursor:not-allowed !important}';
     (document.body||document.head).appendChild(st);
   }
   /* v843: 잠금 타일은 전이·애니메이션을 '없음'으로 — 값이 한 번이라도 다시 쓰여도

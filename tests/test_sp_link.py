@@ -65,7 +65,7 @@ async def run(pw, seed, buy, rnd, bad, log):
             else:
                 if '활성화' not in (tgt[0]['bd'] or '') or 'off' in (tgt[0]['bd'] or ''):
                     bad.append(f"R{rnd} Lv1 인데 배지 '{tgt[0]['bd']}' — 활성화 미연동")
-            if b['act']!='활성화 6/15': bad.append(f"R{rnd} 카운트 '{b['act']}' (활성화 6/15 기대)")
+            if b['act']!='활성화 3/15': bad.append(f"R{rnd} 카운트 '{b['act']}' (활성화 6/15 기대)")
             if b['firstSp']!=4: bad.append(f"R{rnd} 보유SP {b['firstSp']} (4 기대)")
             if b['holderNums'] and b['holderNums']!=[4]:
                 bad.append(f"R{rnd} 패널 보유SP 표기 {b['holderNums']} (4 기대) — 덮어쓰기 재발")

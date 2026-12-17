@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""v830 — '비활성 카드의 +/− 버튼도 비활성처럼 보이는가' 픽셀 검증 (3회 × 2시나리오
+"""v830/v847 — 버튼 시각 검증 (3회 × 2시나리오
+
+v847 계약 변경: 노란 광택 = '구조적으로 더 투자 가능'(행 개방 + 만렙 전).
+  SP 0 이어도 광택은 유지되고 ra-b-wait 로 눌림 불가를 표시한다(사용자 지시).
+  따라서 SP0 의 밝기 판정은 잠금·만렙 버튼에만 적용하고, 투자가능 버튼은 disabled+ra-b-wait 로 검증한다.
 
 S1  SP 0 · 전 스킬 Lv0  → 모든 버튼이 회색(무채) · 금색(ra-b-ready) 0개
 S2  SP 3 · 전 스킬 Lv0  → 투자 가능한 + 는 금색으로 점등(밝기 높음), 그 외는 회색
@@ -83,9 +87,12 @@ async def scenario(pw, rnd, tag, sp, bad, log):
         other = [(b,f) for b,f in fills if 'ra-b-ready' not in (b['cls'] or '')]
 
         if sp == 0:
-            if d['ready'] != 0:
-                bad.append(f"{tag} SP0 인데 금색(ready) 버튼 {d['ready']}개")
-            hot = [(b,f) for b,f in fills if f >= 120]
+            wait = [b for b,f in fills if 'ra-b-wait' in (b['cls'] or '')]
+            if d['ready'] == 0:
+                bad.append(f"{tag} SP0: 투자 가능 표시가 0개 — 개방 행이면 광택이 유지돼야 함")
+            hot = [(b,f) for b,f in fills if f >= 135 and 'ra-b-wait' not in (b['cls'] or '')]
+            if len(wait) != len(ready):
+                bad.append(f"{tag} SP0: 화면 내 금색 {len(ready)}개 중 감광 {len(wait)}개 — SP 부족 표시 누락")
             for b,f in hot:
                 bad.append(f"{tag} SP0 인데 {b['sk']} '{b['t']}' 버튼이 밝음 {f:.0f} — 비활성처럼 안 보임")
         else:

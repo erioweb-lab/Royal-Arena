@@ -14,7 +14,7 @@
      활성화/비활성의 차이는 SP 누적에 따라 해금."
      ⇒ 투자액(소비)이 아니라 '지금까지 번 누적 SP'가 행을 연다.
        누적은 환불해도 줄지 않으므로 진행이 되돌아가지 않는다. */
-  var ROW_AT = {1:0, 2:3, 3:7, 4:12, 5:18};
+  var ROW_AT = {1:0, 2:6, 3:12, 4:18, 5:24};   /* v847 A안: 6 SP 간격 — 27 예산에서 5행=24 */
   function rowAt(t){ return ROW_AT[t]||0; }
   window.__raRowUnlock = {
     at: rowAt,
@@ -82,6 +82,24 @@
   /* ── 스킬 UI: 드래프트 모델 + 새 비용/게이트 ──────── */
   var W=null, WSP=0;
   function wStart(){ W={}; try{ var o=skillsObj()||{}; for(var k in o) if(o[k]) W[k]=o[k]; WSP=spState().sp; }catch(e){ W={}; WSP=0; } }
+  function spentOf(o){ var s=0,k; for(k in (o||{})){ var lv=+o[k]||0; if(lv<=0) continue; var d=find(k); s+=lv*(d?costOf(d):1); } return s; }
+  /* v847 ★SP 소실 수복★ 닫기가 W={}(truthy)을 남겨 WSP 가 옛 값으로 고정되고, 저장이 st.sp=WSP 절대 대입이라
+     그 사이 번 SP 를 덮어썼다(실측 12→8). 닫기에서 W=null, 저장은 소비 증가분만 차감, 부팅 시 총량 감사. */
+  function spAudit(){ try{
+      var st=spState(), sk=skillsObj()||{}, spent=spentOf(sk), sp0=+st.sp||0, tot=+st.total||0;
+      return {sp:sp0, total:tot, spent:spent, ok:(tot===sp0+spent)};
+    }catch(e){ return {ok:false}; } }
+  function spRepair(){
+    try{
+      var st=spState(), sk=skillsObj()||{}, spent=spentOf(sk);
+      var sp0=+st.sp||0, tot=+st.total||0, ch=null;
+      if(tot>=spent){ var want=Math.max(0,tot-spent); if(want!==sp0){ st.sp=want; spSave(st); ch='sp='+want; } }
+      else { var t2=sp0+spent; if(t2>tot){ st.total=t2; spSave(st); ch='total='+t2; } }
+      return ch;
+    }catch(e){ return null; }
+  }
+  window.__raSpAudit2=spAudit; window.__raSpRepair=spRepair;
+  spRepair(); setTimeout(function(){ spRepair(); },1200);
   function wLv(id){ return lvOf(W,id); }
   function wCol(col){ return colSpent(W,col); }
   function wCanBuy(d){
@@ -102,7 +120,14 @@
     var ks={},k; for(k in W) ks[k]=1; for(k in o) ks[k]=1;
     for(k in ks) if((W[k]||0)!==(o[k]||0)) return true;
     return WSP!==spState().sp; }
-  function wCommit(){ var o={}; for(var k in W) if(W[k]) o[k]=W[k]; skillsSave(o); var st=spState(); st.sp=WSP; spSave(st); wStart(); }
+  function wCommit(){
+    var o={}; for(var k in W) if(W[k]) o[k]=W[k];
+    var st=spState(), oldSk=skillsObj()||{};
+    var delta=spentOf(o)-spentOf(oldSk);              /* v847: 소비 증가분만 차감 — 절대 대입 금지 */
+    st.sp=Math.max(0,(+st.sp||0)-delta);
+    if((+st.total||0) < (+st.sp||0)+spentOf(o)) st.total=(+st.sp||0)+spentOf(o);
+    skillsSave(o); spSave(st); wStart();
+  }
 
   window.renderSkillList=function(){
     var box=document.getElementById('sk-grid'); if(!box) return;
@@ -163,7 +188,7 @@
         for(i=0;i<SKILLS.length;i++){ if(SKILLS[i].col===col&&tierOf(SKILLS[i])===tier){ d=SKILLS[i]; break; } }
         if(!d){ var empty=cell(document.createElement('div')); empty.style.setProperty('visibility','hidden','important'); box.appendChild(empty); return; }
         var used=wCol(col), lv=wLv(d.id), c=costOf(d);
-        var locked=(tierOf(d)>=2 && used<4);
+        var locked=false;   /* v847: 구 '계열 누적 4SP' 잔재 제거 — 행 개방(rowAt) 단일 진실원 */
         var item=cell(document.createElement('div'));
         item.className='sk-item t'+d.tier+(tierOf(d)>=5?' cap':'');
         item.style.setProperty('display','flex','important');
@@ -205,7 +230,7 @@
         var minus=document.createElement('button'); minus.textContent='−'; minus.disabled=lv<=0;
         minus.onclick=function(){ wRefund(d.id); window.renderSkillList(); };
         var plus=document.createElement('button'); plus.textContent='+'; plus.disabled=(locked||!wCanBuy(d));
-        if(locked) plus.title='같은 계열 4 SP 필요';
+        if(locked) plus.title='누적 SP '+(ROW_AT[tierOf(d)]||0)+' 에서 개방';
         else if(!wCanBuy(d)&&lv<3) plus.title='SP '+c+' 필요';
         plus.onclick=function(){ wBuy(d.id); window.renderSkillList(); };
         [minus,plus].forEach(function(bt){
@@ -241,13 +266,27 @@
     sv.textContent='💾 저장';
     sv.onclick=function(){ if(!wDirty()){ try{toast('변경된 연구가 없습니다');}catch(e){} return; } wCommit(); window.renderSkillList(); try{toast('💾 연구 내용을 저장했습니다');}catch(e){} };
     rs.onclick=function(){ wReset(); window.renderSkillList(); };
-    cl.onclick=function(){ wStart(); ov.classList.add('hidden'); };
+    cl.onclick=function(){ W=null; ov.classList.add('hidden'); };   /* v847: 초안 폐기 → 재진입 시 SP 재판독 */
     var sub=ov.querySelector('.sk-sub')||ov.querySelector('.rsub');
     if(sub) sub.textContent='계열 한 곳을 깊게 — 캡스톤(T5)은 2 SP/레벨. 변경 후 [💾 저장]';
     return true;
   }
   var n=0, tick=function(){ if(wire()||++n>40) return; setTimeout(tick,300); }; tick();
   setInterval(function(){ var ov=document.getElementById('overlay-skill'); if(ov&&!ov.classList.contains('hidden')) wire(); },1800);
+  setInterval(function(){ var ov=document.getElementById('overlay-skill'); if(ov&&ov.classList.contains('hidden')&&W!==null) W=null; },600);   /* v847 */
+  setInterval(function(){   /* v847: '다음 행까지 N SP' 안내 */
+    try{
+      var ov=document.getElementById('overlay-skill'); if(!ov||ov.classList.contains('hidden')) return;
+      var host=document.getElementById('sk-sp'); if(!host) return;
+      var cum=+spState().total||0, nxt=null, t;
+      for(t=2;t<=5;t++){ if(cum<ROW_AT[t]){ nxt=t; break; } }
+      var el=document.getElementById('ra-rowhint');
+      if(!el){ el=document.createElement('span'); el.id='ra-rowhint';
+        el.style.cssText='display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;font:700 10px/1.5 Jua,sans-serif;color:#cfe0f7;background:rgba(30,48,74,.9);border:1px solid rgba(140,180,230,.35)';
+        host.appendChild(el); }
+      el.textContent = nxt ? ('다음 '+nxt+'행까지 '+(ROW_AT[nxt]-cum)+' SP') : '전 행 개방';
+    }catch(e){}
+  },700);
 
   window.__raSkillTree=function(){
     var o=skillsObj(), out={sp:spState(), cols:{}, maxCost:0};

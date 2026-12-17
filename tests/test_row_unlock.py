@@ -1,80 +1,84 @@
 #!/usr/bin/env python3
-"""v841 — 행(Row) 단위 활성화: 누적 SP 사다리로 3칸이 함께 열린다.
+"""v847 — 행 해금 사다리(승인 A안 0/6/12/18/24) + 개방 행의 + 버튼 계약
 
-A. 누적 0   → T1 3칸 활성화 / T2~T5 12칸 비활성
-B. 누적 3   → T1·T2 6칸 활성화 / 9칸 비활성
-C. 누적 7   → T1~T3 9칸 활성화 / 6칸 비활성
-D. 누적 12  → T1~T4 12칸 활성화 / 3칸 비활성
-E. 누적 18  → 15칸 전부 활성화
-F. 같은 행 3칸은 배지 문구가 동일(행 단위 묶임) · 개방행의 + 는 눌린다(SP 보유 시)
+사용자 승인(2026-12-17): SP 지급=맵당 1 · 사다리=A안 · 활성화=행 개방 기준(투자해도 유지)
+기대: 누적 0→1행(3칸) / 6→2행(6칸) / 12→3행(9칸) / 18→4행(12칸) / 24→5행(15칸)
 """
-import asyncio, json, os, socket, subprocess, sys, time
+import asyncio, os, socket, subprocess, sys, time
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARENA=os.path.join(ROOT,'royal-arena'); PORT=4301
-CASES=[(0,3),(3,6),(7,9),(12,12),(18,15)]
-BASE=("localStorage.clear();localStorage.setItem('ra_sp_mig_v2','1');"
-      "localStorage.setItem('ra_sp_mig_v505','1');localStorage.setItem('ra_sk_mig_v771','1');")
-STATE="""()=>{
-  const cards=[...document.querySelectorAll('#sk-grid .sk-item')];
-  const cnt=(document.getElementById('ra-act-count')||{}).textContent||null;
-  const rows={};
-  cards.forEach(c=>{ const t=c.dataset.tier||'?';
-    (rows[t]=rows[t]||[]).push({
-      sk:c.dataset.sk, lv:(c.querySelector('.sk-lv')||{}).textContent||'',
-      badge:(c.querySelector('.ra-sk-badge')||{}).textContent||'',
-      cls:c.className,
-      plus:(()=>{const b=[...c.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='+');
-                 return b?{dis:b.disabled,cls:b.className}:null;})()
-    });
-  });
-  return {n:cards.length, cnt:cnt, rows:rows,
-    active:cards.filter(c=>c.classList.contains('ra-open')||c.classList.contains('ra-on')||c.classList.contains('ra-max')).length};
+ARENA=os.path.join(ROOT,'royal-arena'); PORT=4325
+LADDER={0:1, 6:2, 12:3, 18:4, 24:5}
+
+ST = """()=>{
+  const items=[...document.querySelectorAll('.sk-item,.tk-item')];
+  const seen={}, tiles=[];
+  for(const el of items){
+    const id=el.getAttribute('data-sk')||'';
+    if(id && seen[id]) continue;
+    if(id) seen[id]=1;
+    const m=(el.className||'').match(/(?:^|\\s)t([1-5])(?:\\s|$)/);
+    const tier=m?+m[1]:0;
+    if(!tier) continue;
+    const bd=el.querySelector('.ra-sk-badge');
+    const btns=[...el.querySelectorAll('button')];
+    const plus=btns.filter(b=>(b.textContent||'').trim()==='+')[0]||null;
+    tiles.push({id:id, tier:tier,
+      open:(el.classList.contains('ra-open')||el.classList.contains('ra-on')||el.classList.contains('ra-max')),
+      dis:plus?plus.disabled:null, title:plus?(plus.title||''):'',
+      badge:bd?(bd.textContent||''):''});
+  }
+  let tot=0; try{ tot=JSON.parse(localStorage.getItem('ra_sp_v1')||'{}').total||0; }catch(e){}
+  return {cum:tot, n:tiles.length, tiles:tiles, ladder:(window.__raRowUnlock?window.__raRowUnlock.ladder:null)};
 }"""
+
+async def run(pw, cum):
+    br=await pw.chromium.launch(args=['--no-sandbox'])
+    try:
+        c=await br.new_context(viewport={'width':390,'height':844},service_workers='block',has_touch=True,is_mobile=True)
+        pg=await c.new_page(); errs=[]
+        pg.on('pageerror', lambda e: errs.append(str(e)[:100]))
+        await pg.goto(f'http://127.0.0.1:{PORT}/index.html',wait_until='load'); await pg.wait_for_timeout(4200)
+        await pg.evaluate("(v)=>{ localStorage.setItem('ra_sp_v1', JSON.stringify({sp:v,total:v})); localStorage.setItem('ra_skills_v1','{}'); }", cum)
+        await pg.evaluate("()=>{ const ov=document.getElementById('overlay-skill'); if(ov) ov.classList.remove('hidden'); try{ renderSkillList(); }catch(e){} }")
+        await pg.wait_for_timeout(2600)
+        r=await pg.evaluate(ST); r['errs']=errs[:2]
+        await c.close(); return r
+    finally:
+        await br.close()
+
 async def main():
-    srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--directory',ARENA],
-                         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    for _ in range(50):
+    srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--directory',ARENA],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    for _ in range(60):
         try: s=socket.create_connection(('127.0.0.1',PORT),0.3); s.close(); break
         except OSError: time.sleep(0.1)
     from playwright.async_api import async_playwright
     bad,log=[],[]
+    def chk(c,m):
+        if not c: bad.append(m)
     try:
         async with async_playwright() as pw:
-            br=await pw.chromium.launch(args=['--no-sandbox'])
-            for cum,exp in CASES:
-                c=await br.new_context(viewport={'width':390,'height':844},service_workers='block',
-                                       has_touch=True,is_mobile=True,device_scale_factor=2)
-                pg=await c.new_page(); errs=[]
-                pg.on('pageerror', lambda e: errs.append(str(e)[:110]))
-                await c.add_init_script(BASE+"localStorage.setItem('ra_sp_v1',JSON.stringify({sp:5,total:%d}));localStorage.setItem('ra_skills_v1','{}');"%cum)
-                await pg.goto(f'http://127.0.0.1:{PORT}/index.html',wait_until='load')
-                await pg.wait_for_timeout(4300)
-                await pg.evaluate("()=>{const b=document.getElementById('btn-skill'); if(b) b.click();}")
-                await pg.wait_for_timeout(1400)
-                st=await pg.evaluate(STATE)
-                if st['n']!=15: bad.append(f"cum{cum} 카드 {st['n']}장")
-                if st['active']!=exp: bad.append(f"cum{cum} 활성 {st['active']}칸 (기대 {exp})")
-                # 행 단위 묶임: 같은 행 3칸의 배지 문구 동일
-                for t in sorted(st['rows']):
-                    bs={b.split(' ')[0] for b in (x['badge'] for x in st['rows'][t])}
-                    if len(bs)!=1: bad.append(f"cum{cum} T{t} 배지 불일치 {sorted(bs)}")
-                # 개방행은 비활성 문구가 없어야 한다
-                for t in sorted(st['rows']):
-                    openN=sum(1 for x in st['rows'][t] if '비활성' not in x['badge'])
-                    if openN not in (0,3): bad.append(f"cum{cum} T{t} 개방 {openN}/3 (전부 아니면 전무여야)")
-                if st['cnt'] and st['cnt'].strip()!=f'활성화 {exp}/15':
-                    bad.append(f"cum{cum} 카운터 '{st['cnt']}' (활성화 {exp}/15 기대)")
-                # 개방행 + 는 눌릴 수 있어야(SP 5 보유)
-                if exp>=3:
-                    t1p=st['rows']['1'][0]['plus']
-                    if t1p and t1p['dis']: bad.append(f"cum{cum} T1 + 가 비활성 (SP 5 보유·개방행)")
-                if errs: bad.append(f"cum{cum} 콘솔 {errs[:2]}")
-                log.append(f"cum{cum}: 활성 {st['active']}/15 · {st['cnt']} · T1={[x['badge'] for x in st['rows']['1']]} T5={[x['badge'] for x in st['rows']['5']]}")
-                await c.close()
-            await br.close()
+            for cum,rows in LADDER.items():
+                r=await run(pw,cum)
+                tiles=r['tiles']; n=len(tiles)
+                opened=[t for t in tiles if t['open']]
+                tiers=sorted(set(t['tier'] for t in opened))
+                log.append('· 누적 %-2d → 개방 %d행(%s) 타일 %d/%d'%(cum,len(tiers),''.join('T%d'%x for x in tiers),len(opened),n))
+                chk(n==15,'누적 %d: 타일 %d개(15 기대)'%(cum,n))
+                chk(len(tiers)==rows,'누적 %d: 개방 행 %d(%d 기대)'%(cum,len(tiers),rows))
+                chk(len(opened)==rows*3,'누적 %d: 개방 타일 %d(%d 기대)'%(cum,len(opened),rows*3))
+                if r['errs']: bad.append('누적 %d: pageerror %s'%(cum,r['errs']))
+            r=await run(pw,24); tiles=r['tiles']
+            dis=[t for t in tiles if t['dis']]
+            log.append('· 누적 24: + 비활성 %d개 · 배지 예시=%s'%(len(dis),(tiles[0]['badge'] or '')[:12]))
+            chk(len(dis)==0,'누적 24: 개방 15칸 중 + 비활성 %d개 — 행 개방과 버튼 판정 불일치'%len(dis))
+            r=await run(pw,6); tiles=r['tiles']
+            lock=[t for t in tiles if t['tier']>=3]
+            chk(all(t['dis'] for t in lock),'누적 6: T3 이상 + 가 눌림')
+            chk(any('12' in (t['title'] or '') for t in lock),'누적 6: 잠금 사유(title)에 필요 누적 SP 없음')
+            log.append('· 누적 6: T3 잠금 %d/9 · title 예=%s'%(sum(1 for t in lock if t['dis']),(lock[0]['title'] or '')[:24]))
     finally:
         srv.terminate()
-    print('\n'.join('· '+l for l in log))
+    print('\n'.join(log))
     if bad:
         print('ROW_UNLOCK:FAIL')
         for x in bad[:12]: print('  '+x)
