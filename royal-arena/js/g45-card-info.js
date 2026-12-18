@@ -98,8 +98,8 @@
      배지가 차지하던 한 줄(13px)을 아트로 회수 → 아트 50 → 63px. */
   var SIZE = {
     deck:{h:92, name:13, stat:16, fs:7.5},
-    hand:{h:92, name:13, stat:16, fs:7},
-    handShort:{h:84, name:13, stat:16, fs:6.5}
+    hand:{h:112, name:14, stat:18, fs:8},   /* v854: 카드 확대 61×92 → 가변폭×112 */
+    handShort:{h:98, name:13, stat:17, fs:7}   /* v854: 저높이 화면 98 */
   };
   function sizeOf(where){
     if(where === 'hand') return (window.innerHeight < 660) ? SIZE.handShort : SIZE.hand;
@@ -374,19 +374,19 @@
       /* ── 레이아웃을 CSS 로도 깔아둔다(카드 재생성 순간의 레이스 방지) ──
          v815: 아트 = contain(원본 100%) + 블러 배경, 배지는 아트 위 오버레이 */
       + 'html body #screen-battle #hand-row .card{position:relative !important;'
-      + 'height:92px !important;min-height:92px !important;max-height:92px !important;display:grid !important;'
-      + 'grid-template-columns:100% !important;grid-template-rows:63px 13px 16px !important;row-gap:0 !important;'
+      + 'height:112px !important;min-height:112px !important;max-height:112px !important;display:grid !important;'
+      + 'grid-template-columns:100% !important;grid-template-rows:80px 14px 18px !important;row-gap:0 !important;'
       + 'padding:0 !important;overflow:hidden !important;align-items:stretch !important}'
       + 'html body #screen-battle #hand-row .card > .emoji{grid-row:1 !important;grid-column:1/-1 !important;'
-      + 'height:63px !important;position:relative !important;overflow:hidden !important;display:block !important}'
+      + 'height:80px !important;position:relative !important;overflow:hidden !important;display:block !important}'
       + 'html body #screen-battle #hand-row .card > .ra-meta{grid-row:auto !important;position:absolute !important;'
       + 'top:2px !important;right:2px !important;left:auto !important;flex-direction:column !important;align-items:flex-end !important}'
       + 'html body #screen-battle #hand-row .card > .nm{grid-row:2 !important;grid-column:1/-1 !important}'
       + 'html body #screen-battle #hand-row .card > .ra-st2{grid-row:3 !important;grid-column:1/-1 !important;height:16px !important;line-height:16px !important}'
       + '@media (max-height:660px){'
-      + 'html body #screen-battle #hand-row .card{height:84px !important;min-height:84px !important;max-height:84px !important;'
-      + 'grid-template-rows:55px 13px 16px !important}'
-      + 'html body #screen-battle #hand-row .card > .emoji{height:55px !important}}'
+      + 'html body #screen-battle #hand-row .card{height:98px !important;min-height:98px !important;max-height:98px !important;'
+      + 'grid-template-rows:68px 13px 17px !important}'
+      + 'html body #screen-battle #hand-row .card > .emoji{height:68px !important}}'
       /* 아트 이미지: 원본 100% 노출(contain) + 블러 배경이 여백을 채움 */
       + 'html body #hand-row .card .ra-fg,html body #deck-edit .card .ra-fg{object-fit:contain !important;'
       + 'width:100% !important;height:100% !important;position:relative !important;z-index:1 !important;display:block !important}'
@@ -412,19 +412,19 @@
          카드는 syncHand/덱 재렌더로 수시로 새로 만들어지고, 새 노드는 JS 가 붙기 전
          한 프레임 동안 옛 78px 레이아웃으로 그려져 스탯이 카드 밖으로 나갔다.
          CSS 규칙이면 생성 즉시 올바른 4행으로 배치된다(JS 인라인은 보강). */
-      + 'html body #screen-battle #hand-row .card{height:92px !important;min-height:92px !important;max-height:92px !important;'
+      + 'html body #screen-battle #hand-row .card{height:112px !important;min-height:112px !important;max-height:112px !important;'
       + 'display:grid !important;grid-template-columns:100% !important;'
-      + 'grid-template-rows:50px 13px 13px 16px !important;row-gap:0 !important;padding:0 !important;'
+      + 'grid-template-rows:80px 14px 18px !important;row-gap:0 !important;padding:0 !important;'
       + 'overflow:hidden !important;align-items:stretch !important}'
       + 'html body #screen-battle #hand-row .card > .emoji{grid-row:1 !important;grid-column:1/-1 !important;min-height:0 !important;overflow:hidden !important}'
       + 'html body #screen-battle #hand-row .card > .ra-meta{grid-row:2 !important;grid-column:1/-1 !important}'
-      + 'html body #screen-battle #hand-row .card > .nm{grid-row:3 !important;grid-column:1/-1 !important}'
-      + 'html body #screen-battle #hand-row .card > .ra-st2{grid-row:4 !important;grid-column:1/-1 !important;'
-      + 'height:16px !important;line-height:16px !important;background:#0b1322 !important;z-index:6 !important}'
+      + 'html body #screen-battle #hand-row .card > .nm{grid-row:2 !important;grid-column:1/-1 !important}'
+      + 'html body #screen-battle #hand-row .card > .ra-st2{grid-row:3 !important;grid-column:1/-1 !important;'
+      + 'height:18px !important;line-height:18px !important;background:#0b1322 !important;z-index:6 !important}'
       + '@media (max-height:660px){'
-      + 'html body #screen-battle #hand-row .card{height:84px !important;min-height:84px !important;max-height:84px !important;'
-      + 'grid-template-rows:44px 12px 12px 15px !important}'
-      + 'html body #screen-battle #hand-row .card > .ra-st2{height:15px !important;line-height:15px !important}}'
+      + 'html body #screen-battle #hand-row .card{height:98px !important;min-height:98px !important;max-height:98px !important;'
+      + 'grid-template-rows:68px 13px 17px !important}'
+      + 'html body #screen-battle #hand-row .card > .ra-st2{height:17px !important;line-height:17px !important}}'
       + 'html body #deck-edit .card{display:grid !important;grid-template-columns:100% !important;'
       + 'grid-template-rows:51px 13px 12px 16px !important;row-gap:0 !important;overflow:hidden !important}'
       + 'html body #deck-edit .card > img,html body #deck-edit .card > .emoji{grid-row:1 !important;grid-column:1/-1 !important;'

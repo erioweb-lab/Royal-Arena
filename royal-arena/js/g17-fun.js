@@ -138,7 +138,9 @@
       var hr=hand.getBoundingClientRect(); if(!hr.height) return;
       try{ var c0=document.querySelector('#cards .card'), mini=document.getElementById('next-mini');
         if(c0&&mini){ var cr0=c0.getBoundingClientRect();
-          if(cr0.width>10){ mini.style.width=cr0.width+'px'; mini.style.height=cr0.height+'px';
+          /* v854: 손패 카드 폭이 가변(가용폭 4등분)이 됐으므로 미니 카드도 인라인 !important 로 같은 폭을 따라간다
+             (v788 시트의 61px !important 가 이전에는 덮어썼다 → 슬롯 박스(50%)와 미니의 시각 폭이 어긋났다) */
+          if(cr0.width>10){ try{ mini.style.setProperty('width',cr0.width+'px','important'); mini.style.setProperty('max-width',cr0.width+'px','important'); mini.style.setProperty('min-width',cr0.width+'px','important'); mini.style.setProperty('height',cr0.height+'px','important'); }catch(e){}
             slot.style.width=(cr0.width/2)+'px'; slot.style.height=(cr0.height/2)+'px'; } } }catch(e){}   /* v702: 카드는 1:1 크기+scale(.5) / 슬롯 박스는 50% 크기(위치·예약 기준) */
       var sr=slot.getBoundingClientRect();
       var sh=sr.height||32, sw=sr.width||32;
