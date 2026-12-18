@@ -59,31 +59,9 @@
       var b = bs[i], d = parseInt(b.dataset.d,10)||0, sel = (d===c), lk = b.classList.contains('ra-locked');
       b.__raLocked = lk;
       if(b.classList.contains('ra-dsel') !== sel) b.classList.toggle('ra-dsel', sel);
-      if(sel){
-        setIf(b,'box-shadow','0 0 0 2px #ffd76a, 0 0 16px 3px rgba(255,215,106,.78), inset 0 0 14px rgba(255,215,106,.35)');
-        setIf(b,'filter','brightness(1.18) saturate(1.28)');
-        setIf(b,'color','#fff6d0');
-        setIf(b,'text-shadow','0 0 8px rgba(255,214,106,.95), 0 1px 2px #000');
-        setIf(b,'border-color','#ffe08a');
-        setIf(b,'opacity','1');
-        setIf(b,'z-index','3');
-      } else if(lk){
-        setIf(b,'box-shadow','inset 0 0 0 1px rgba(0,0,0,.55)');
-        setIf(b,'filter','grayscale(.95) brightness(.45)');
-        setIf(b,'color','#8f9bb3');
-        setIf(b,'text-shadow','none');
-        setIf(b,'border-color','#6b6250');
-        setIf(b,'opacity','.92');
-        setIf(b,'z-index','1');
-      } else {
-        setIf(b,'box-shadow','inset 0 0 0 1px rgba(0,0,0,.45)');
-        setIf(b,'filter','brightness(.58) saturate(.62)');
-        setIf(b,'color','#9fb0cc');
-        setIf(b,'text-shadow','none');
-        setIf(b,'border-color','#8a7440');
-        setIf(b,'opacity','1');
-        setIf(b,'z-index','1');
-      }
+      /* v853: 인라인 스타일 기록 폐지 — 난이도 버튼의 판·테두리·링·색은 g49-title-frame 단일 소유.
+         여기서 box-shadow/filter/color/border-color 를 !important 로 덮으면 g49 와 서로 되돌려 깜빡인다.
+         g23 은 선택 표식(클래스 ra-dsel → ✓배지·하단 골드 바)만 소유한다. */
     }
   }
 

@@ -80,3 +80,19 @@
 - **게이트**: `GATES_PASS=31 / 31 RUN_GATES:ALL_OK` (test_lock_still·test_lock_stability·test_p2_states·test_nightmare_next_map 포함).
 - **절차 정정**: v851 은 게이트 `30/31 RUN_GATES:FAIL` 상태에서 커밋·푸시됐다(체인을 `;`로 이어 붙인 오류). 이번 사이클은 `&&`/조건 검사로 ALL_OK 확인 후 진행한다.
 - **잔여(P2)**: 잠금 타일 테두리 색이 레거시 금(#c89b3c) — 점선·grayscale·🔒 계약은 유지되나 색은 P2 에서 회색으로 정리 예정.
+
+## v853 — 배틀 시작·난이도 버튼 깜빡임 제거 (2026-12-18)
+
+- **사용자 지적**: "배틀시작과 난이도도 깜빡임 혹은 순간전환효과있는듯한데 오류확인후수정해줘".
+- **실측(라이브 v852, 14초 프로브)**: 배틀 시작 배경은 안정, 그러나 `border` 가 **2px #d4af37 ↔ 2px #b8860b** 로 1.2초마다 교대. 난이도 3버튼은 `background-image` 가 **url(ra_btn_diff_*.webp) ↔ linear-gradient 판** 으로 900ms마다 교대(격자 상태 전환 다수).
+- **원인(기록자 3중)**:
+  1. `index.html` `ui-v373-js` 1.2s 루프가 CTA `border:2px solid #b8860b`(레거시 금) 재기록 ↔ g49 `2px #d4af37`.
+  2. `index.html` `buildRow()`(900ms tick)가 난이도 배경을 레거시 텍스처 `ra_btn_diff_*.webp` + 인라인 색으로 재기록 ↔ g49 CSS 판.
+  3. `g23-diff-select.js` `paint()` 가 box-shadow/filter/color/border-color 를 인라인 !important 로 덮어 g49 와 상태 경쟁.
+- **수복(단일 소유 원칙)**:
+  - `ui-v373-js`: CTA `border` 기록 삭제(배경·글자·transition 만 유지).
+  - `buildRow()`: 난이도 버튼 배경 텍스처·색 기록 삭제.
+  - `g23-diff-select.js`: 인라인 스타일 기록 폐지 — **선택 표식(클래스 ra-dsel → ✓배지·하단 골드 바)만 소유**. 판·테두리·링·색은 g49 단일 소유.
+  - `ui-v849` CSS 에 CTA 테두리(`2px #d4af37`·radius 12)와 난이도 판 배경을 정적 폴백으로 고정.
+- **실측(로컬 390×844, 12초·121샘플)**: CTA·난이도 상태 전환 **0회**(초기 1회 제외), 0.52초 간격 스크린샷 4장 픽셀차 **mean 0.0000 / changed>8 = 0px**. 표시 상태: CTA `2px rgb(212,175,55)` / 선택 난이도 `1px rgb(103,217,138)` + `✓` 배지 + 골드 링 / 잠금 `1px rgba(150,162,184,.34)`.
+- **백지화 방지**: g85 대신 g23 을 지운 직후 버전(v853)에서 게이트 `31/31 RUN_GATES:ALL_OK` 확인 후 커밋.
