@@ -36,33 +36,82 @@ function bridges(){ try{ if(typeof BRIDGES!=='undefined'&&BRIDGES&&BRIDGES.lengt
   return [3.5,14.5]; }
 function towerX(){ try{ if(window.__mapTowerX){ var t=__mapTowerX[key()]; if(t) return t; } }catch(e){} return [3.5,14.5]; }
 
-/* 유효 좌표 탐색 — 교량·타워 진입로 회피, 기존 지형물과 최소 간격 */
-function place(tk,kind,list,rad,rng){
-  var BR=bridges(), TX=towerX(), COLS=(typeof window.COLS==='number')?window.COLS:18, ROWS=(typeof window.ROWS==='number')?window.ROWS:30;
-  for(var tryN=0;tryN<90;tryN++){
-    var x=1.6+rng()*(COLS-3.2);
-    /* v760: 강 밴드(15~17)·다리 진입로 제외 — 물 위에 뜬 소품이 어색했다 */
-    var _r0=(typeof window.RIVER_Y0==='number')?window.RIVER_Y0:15, _r1=(typeof window.RIVER_Y1==='number')?window.RIVER_Y1:17;
-    var y;
-    if(rng()<0.72){ y=4.6+rng()*Math.max(0.5,(_r0-0.9)-4.6); }            /* 북측 제방 */
-    else         { y=(_r1+0.9)+rng()*Math.max(0.5,24.2-(_r1+0.9)); }        /* 남측 제방 */
-    var _inRiver=(y>_r0-0.85&&y<_r1+0.85);
-    var ok=true,i;
-    if(_inRiver) continue;
-    for(i=0;i<BR.length;i++){
-      if(Math.abs(x-BR[i])<1.55){ ok=false; break; }                        /* 다리 폭+여백 — 다리 위/옆 소품 금지 */
-      if(Math.abs(y-_r0)<2.6 && Math.abs(x-BR[i])<2.0){ ok=false; break; }  /* 강 접근로 */
-      if(Math.abs(y-_r1)<2.6 && Math.abs(x-BR[i])<2.0){ ok=false; break; }
-    }
-    if(!ok) continue;
-    for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.25 && Math.abs(y-25.5)<2.4){ ok=false; break; } }
-    if(!ok) continue;
-    for(i=0;i<list.length;i++){ if(Math.hypot(x-list[i].x,y-list[i].y)<(list[i].r+rad)+0.55){ ok=false; break; } }
-    if(!ok) continue;
-    list.push({x:+x.toFixed(2),y:+y.toFixed(2),r:rad,k:kind});
-    return true;
-  }
+/* v857: 설치물 균등 랜덤 배치
+   기존: 난이도·테마 시드 고정 난수(rnd(tk+d)) → 매 전투 똑같은 배치가 다리 회랑 밖
+   좁은 구간에 몰렸다(실측: frost d1 x=5.6~11.4 6개 중 4개가 좌측, lava d0 5개 중 4개가 x≤3.6).
+   조치: ①전투마다 새 난수 시드 ②다리 회랑을 뺀 가용 구간을 폭 비례 x칸 × 세로 4밴드(북2·남2)
+   격자로 나눠 칸을 좌우 번갈아 뽑아 채운다 → 가로 좌우 개수 차 ≤1, 북/남·전 구간 고루 분포.
+   다리 통로·강 밴드·타워 진입로·소품 간 최소 간격 회피는 유지(반경 비례 여유). */
+function bounds(){
+  var COLS=(typeof window.COLS==='number')?window.COLS:18;
+  var r0=(typeof window.RIVER_Y0==='number')?window.RIVER_Y0:15, r1=(typeof window.RIVER_Y1==='number')?window.RIVER_Y1:17;
+  return {x0:1.6, x1:COLS-1.6, r0:r0, r1:r1, ny0:4.6, ny1:r0-0.9, sy0:r1+0.9, sy1:24.2};
+}
+function laneClear(rad){ return rad+0.62; }   /* 소품 반경 + 유닛 반발(0.42) + 여유 */
+function validSpot(list, x, y, rad){
+  var B=bounds(), BR=bridges(), TX=towerX(), i;
+  if(x<B.x0||x>B.x1) return false;
+  var inN=(y>=B.ny0&&y<=B.ny1), inS=(y>=B.sy0&&y<=B.sy1);
+  if(!inN&&!inS) return false;                                   /* 강 밴드(15~17) 및 그 밖 제외 */
+  var c=laneClear(rad), nearRiver=(Math.min(Math.abs(y-B.r0),Math.abs(y-B.r1))<1.7);
+  for(i=0;i<BR.length;i++){ if(Math.abs(x-BR[i]) < c + (nearRiver?0.45:0)) return false; }   /* 다리 회랑·강 접근로 */
+  for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.25 && Math.abs(y-25.5)<2.4) return false; } /* 타워 진입로 */
+  for(i=0;i<list.length;i++){ if(Math.hypot(x-list[i].x,y-list[i].y)<(list[i].r+rad)+0.55) return false; }
+  return true;
+}
+/* 가용 격자 칸 — 다리 회랑을 뺀 가로 구간을 폭 비례 x칸으로, 세로는 북2·남2 밴드 */
+function cellsFor(rad){
+  var B=bounds(), BR=bridges().slice().sort(function(a,b){ return a-b; }), i, j;
+  var c=laneClear(rad), segs=[], cur=B.x0;
+  for(i=0;i<BR.length;i++){ var a=BR[i]-c, b=BR[i]+c;
+    if(a>cur+0.3) segs.push([cur, Math.min(a, B.x1)]);
+    if(b>cur) cur=b; }
+  if(cur<B.x1-0.3) segs.push([cur, B.x1]);
+  var xs=[];
+  for(i=0;i<segs.length;i++){ var w=segs[i][1]-segs[i][0]; if(w<0.3) continue;
+    var n=Math.max(1, Math.round(w/1.5));
+    for(j=0;j<n;j++) xs.push([segs[i][0]+w*j/n, segs[i][0]+w*(j+1)/n]); }
+  var n0=B.ny0, n1=B.ny1, s0=B.sy0, s1=B.sy1, nm=(n0+n1)/2, sm=(s0+s1)/2;
+  var ys=[[n0,nm],[nm,n1],[s0,sm],[sm,s1]];
+  var out=[];
+  for(i=0;i<xs.length;i++) for(j=0;j<ys.length;j++) out.push({x0:xs[i][0], x1:xs[i][1], y0:ys[j][0], y1:ys[j][1]});
+  return out;
+}
+function shuffle(arr, rng){ for(var i=arr.length-1;i>0;i--){ var k=Math.floor(rng()*(i+1)), t=arr[i]; arr[i]=arr[k]; arr[k]=t; } return arr; }
+/* 같은 칸 재사용 금지 — 칸당 소품 1개(세로줄 겹침 방지) */
+function cellUsed(used, c){
+  var cx=(c.x0+c.x1)/2, cy=(c.y0+c.y1)/2;
+  for(var i=0;i<used.length;i++){ if(Math.abs(cx-used[i][0])<0.30 && Math.abs(cy-used[i][1])<0.30) return true; }
   return false;
+}
+/* 좌우 번갈아 배치 — 가로 균형(좌/우 개수 차 ≤1)과 세로 분산을 함께 보장 */
+function placeBalanced(list, queue, rng, used){
+  used=used||[];
+  var placedL=0, placedR=0, i;
+  for(i=0;i<list.length;i++){ if(list[i].x<9) placedL++; else placedR++; }
+  for(i=0;i<queue.length;i++){
+    var it=queue[i], rad=it.r, cells=cellsFor(rad), j;
+    var L=[], R=[];
+    for(j=0;j<cells.length;j++){ if(cellUsed(used, cells[j])) continue; (((cells[j].x0+cells[j].x1)/2)<9 ? L : R).push(cells[j]); }
+    shuffle(L, rng); shuffle(R, rng);
+    var order=((placedL<=placedR) ? [L,R] : [R,L]), done=false;
+    for(var side=0; side<2 && !done; side++){
+      var pool=order[side]||[], tries=Math.min(pool.length, 10);
+      for(var ci=0; ci<tries && !done; ci++){
+        var cell=pool[ci], cw=cell.x1-cell.x0, ch=cell.y1-cell.y0;
+        for(var t=0;t<18;t++){
+          var x=cell.x0+cw*(0.12+0.76*rng()), y=cell.y0+ch*(0.12+0.76*rng());
+          if(validSpot(list, x, y, rad)){
+            list.push({x:+x.toFixed(2), y:+y.toFixed(2), r:rad, k:it.k});
+            used.push([(cell.x0+cell.x1)/2, (cell.y0+cell.y1)/2]);
+            if(x<9) placedL++; else placedR++;
+            done=true; break;
+          }
+        }
+      }
+    }
+  }
+  return list.length;
 }
 
 function rebuild(){
@@ -72,35 +121,28 @@ function rebuild(){
     if(!BASE[tk]) BASE[tk]=clone(src);
     var src2=BASE[tk], i;
     var ext=EXTRA[tk]||['wall'];
-    var r=rnd((tk.length*7919+tk.charCodeAt(0)*131+d*977+37)>>>0);
-    /* v756: 고정 좌표 대신 종류·개수만 이어받아 가시 밴드에 전면 재배치 */
-    var list=[];
-    for(i=0;i<src2.length;i++){
-      var kk=src2[i].k, rr0=+(src2[i].r*(sc.rc||1)).toFixed(2), g2=0;
-      while(g2++<40){ if(place(tk,kk,list,rr0,r)) break; }
-    }
-    if(list.length===0){ list=clone(src2); }
+    /* v857: 전투마다 새로 뽑는 난수 시드(레이아웃은 다음 rebuild 전까지 고정) */
+    var seed=(((Math.random()*4294967296)>>>0) ^ (Date.now()&0xffff))>>>0;
+    window.__raTerrainSeed=seed;
+    var r=rnd(seed);
+    /* 종류·개수는 테마 정체성 그대로 이어받고, 위치만 가용 격자에 균등 랜덤 배치 */
+    var queue=[];
+    for(i=0;i<src2.length;i++) queue.push({k:src2[i].k, r:+(src2[i].r*(sc.rc||1)).toFixed(2)});
     var want=sc.add, guard=0;
-    while(want>0&&guard++<80){
-      var kind=ext[(list.length+guard)%ext.length];
+    while(want>0 && guard++<80){
+      var kind=ext[queue.length%ext.length];
       var rr=0.55+((d*0.06)+(guard%3)*0.05)+r()*0.30;
-      if(place(tk,kind,list,rr,r)) want--;
+      queue.push({k:kind, r:+rr.toFixed(2)}); want--;
     }
-    /* v760b: 최종 정리 — 강 밴드·다리 통로에 남은 항목 제거(어떤 경로로 들어왔든 보장) */
-    try{
-      var _r0b=(typeof window.RIVER_Y0==='number')?window.RIVER_Y0:15, _r1b=(typeof window.RIVER_Y1==='number')?window.RIVER_Y1:17;
-      var BRb=bridges(), keep=[];
-      for(i=0;i<list.length;i++){ var o=list[i], bad=false, bi;
-        if(o.y>_r0b-0.85&&o.y<_r1b+0.85) bad=true;
-        for(bi=0;bi<BRb.length;bi++){ if(Math.abs(o.x-BRb[bi])<1.62){ bad=true; break; } }
-        if(!bad) keep.push(o);
-      }
-      list=keep;
-    }catch(e){}
+    shuffle(queue, r);
+    var list=[], used=[];
+    placeBalanced(list, queue, r, used);
+    if(list.length===0){ list=clone(src2); }
     /* 원본 배열을 제자리 갱신 — g15 렌더러가 매 프레임 OBST[key()] 참조 */
     var ref=(window.__mapObst&&window.__mapObst[tk])?window.__mapObst[tk]:null;
     if(ref&&ref.length!==undefined){ ref.length=0; for(i=0;i<list.length;i++) ref.push(list[i]); }
     window.__terrainCount=ref?ref.length:list.length;
+    try{ if(typeof drawStatic==='function') drawStatic(); }catch(e0){}
     return window.__terrainCount;
   }catch(e){ try{ window.__raTerrErr=String((e&&e.message)||e); }catch(_e){} return -1; }
 }
