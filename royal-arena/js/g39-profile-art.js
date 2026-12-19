@@ -258,9 +258,9 @@
     imp(b, {
       'background-color':'transparent',
       'background-image': tint+', url("'+o.art+'")',
-      'background-size':'auto,auto 100%',        /* v797c: 자연 비율 유지(스트레치 제거) */
+      'background-size':'auto,100% 100%',        /* v856: 판 전체를 버튼 한 장으로 채운다 — auto 100% + repeat-x 는 512x170 판이 42px 높이에서 126px 폭 타일이 되어 좌우 왕관 문양이 잘리고 반복(적용 4메달리온·닫기 3프레임)되던 원인 */
       'background-position':'center,center',
-      'background-repeat':'no-repeat,repeat-x',  /* v797c: 가로는 문양 반복 — 9-slice에 준하는 처리 */
+      'background-repeat':'no-repeat,no-repeat',
       'border': o.border || '1.5px solid #c89b3c',
       'border-radius': o.radius || '12px',
       'color': o.color || '#ffe9b8',
