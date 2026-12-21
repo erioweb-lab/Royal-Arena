@@ -294,4 +294,19 @@
     out.totalMax=54; out.cost5=2; out.gate=4;
     return out;
   };
+
+  /* v861: 재렌더 스크롤 유지 — box.innerHTML='' 로 목록을 비우는 순간 #overlay-skill 의 scrollTop 이
+     0으로 클램프되어 화면이 초기 위치로 튀던 문제 수정. 같은 자리에서 연속 투자(+/−) 가능. */
+  var __g37Render=window.renderSkillList;
+  window.renderSkillList=function(){
+    var box=document.getElementById('sk-grid'), keep=[];
+    if(box){ var e=box; while(e&&e!==document.body){ if(e.scrollTop>0||e.scrollHeight>e.clientHeight+2){ try{ e.style.setProperty('overflow-anchor','none','important'); }catch(err){} keep.push([e,e.scrollTop]); } e=e.parentElement; } }
+    var out=__g37Render.apply(this,arguments);
+    if(keep.length){
+      var rs=function(){ for(var i=0;i<keep.length;i++){ try{ if(keep[i][1]>0&&keep[i][0].scrollTop!==keep[i][1]) keep[i][0].scrollTop=keep[i][1]; }catch(err){} } };
+      rs(); try{ requestAnimationFrame(rs); }catch(err){}
+      setTimeout(rs,90); setTimeout(rs,320); setTimeout(rs,700); setTimeout(rs,1100);
+    }
+    return out;
+  };
 })();
