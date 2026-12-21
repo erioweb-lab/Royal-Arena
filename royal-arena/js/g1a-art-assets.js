@@ -804,10 +804,10 @@ function __raHudInline(){ try{   /* v202: HUD 4요소+DPS 인라인 !important �
 function buildTowers(){
   /* v859: 성·타워를 중앙쪽으로 1타일(390px 기기 기준 약 18px) 인셋 — 상단 시계/칩 바와 하단 수리·킹샷 버튼에
      가리지 않도록. 프린세스 y는 g15 TOWY(테마별)가 덮으므로 그쪽도 같은 값만큼 이동(24.5/25.2/24.4). */
-  var TI=1.0;
+  var TI=1.0, TK=2.0;   /* v860: 프린세스 1타일 · 성(킹타워) 2타일 인셋 — 성 스프라이트가 세로로 커서 1타일로는 상단 시계 바에 윗부분이 가렸다(실측 캡처) */
   towers=[
-    mkTower('blue','king',9,29.6-TI), mkTower('blue','princess',3.5,25.5-TI), mkTower('blue','princess',14.5,25.5-TI),
-    mkTower('red','king',9,2.4+TI),   mkTower('red','princess',3.5,6.5+TI),   mkTower('red','princess',14.5,6.5+TI)
+    mkTower('blue','king',9,29.6-TK), mkTower('blue','princess',3.5,25.5-TI), mkTower('blue','princess',14.5,25.5-TI),
+    mkTower('red','king',9,2.4+TK),   mkTower('red','princess',3.5,6.5+TI),   mkTower('red','princess',14.5,6.5+TI)
   ];
 }
 
