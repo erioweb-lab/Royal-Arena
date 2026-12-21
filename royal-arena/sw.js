@@ -1,4 +1,4 @@
-const CACHE = 'royal-arena-v861';
+const CACHE = 'royal-arena-v862';
 /* v449: 점진 캐싱 — install은 셸만, 전체 자산은 activate 이후 백그라운드 프리페치 */
 const GFONTS=['https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&family=Song+Myung&family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap'];
 const SHELL = ['./', 'index.html','debug-viewport.html', 'manifest.json', 'version.json', 'icon-192.png', 'icon-512.png', 'maskable-512.png',
@@ -10,6 +10,7 @@ const ASSETS = [];
 SHELL.push('js/g19-deck.js');
 SHELL.push('js/g40-hof-art.js','js/g41-glyph-guard.js','js/g42-title-unify.js','js/g43-elem-affinity.js','js/g44-banner-fit.js','js/g45-card-info.js','js/g46-spell-aura.js','js/g47-lab-art.js','js/g48-unlock-clamp.js','js/g49-title-frame.js','js/g50-progress-repair.js');
 SHELL.push('js/g21-mapprof.js','js/g22-skill-feedback.js','js/g23-diff-select.js','js/g24-bridge-top.js','js/g25-map-theme-sync.js','js/g26-map-traits.js','js/g27-boss-elements.js','js/g28-terrain-diff.js','js/g29-boss-phase2.js','js/g30-terrain-destruct.js','js/g31-terrain-capture.js','js/g32-weather.js','js/g33-evolve.js');
+SHELL.push('js/g51-lab-still-v862.js');
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     try {

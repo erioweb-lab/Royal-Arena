@@ -176,3 +176,11 @@
 - 실측 검증(로컬 v861, 390·360): 스크롤 299/349 에서 `+` 3연속 · `−` 1회 · 상단 134/156 위치에서 `+` 1회 — 전 케이스 복원 후 스크롤 오차 0px(이전 +5px 앵커링 드리프트도 소거). SP 30→27 차감·레벨 증가 정상.
 - 게이트 31/31 `RUN_GATES:ALL_OK`. 버전 4곳 범프(v861).
 
+## v862 — 전술 연구소 동적효과 제거 + 저장/닫기 후 주소창 복귀 (2026-12-22)
+
+- 지시: "전술연구소 플러스 마이너스시 화면동적효과 삭제, 전술연구소에서 저장하고 닫기를 누르면 화면2와 같이 주소창이 없어짐. 화면1로 유지."
+- ① 동적효과: `#btn-skill-save.ra-dirty` 의 `raSavePulse` 무한 발광, 저장 시 `skfPop`/`skfRing` 팝·링, 카드 `.sk-item` 의 `transition:box-shadow/border-color/transform`, 버튼 `transition:all`, 상태줄 `#sk-save-note` 페이드, `:active` 눌림 스케일 — `js/g51-lab-still-v862.js` 가 `#overlay-skill` 하위 전체에 `transition:none·animation:none` 을 강제해 +/− 조작 시 화면이 정지 상태로 즉시 갱신된다.
+- ② 주소창: 연구소 스크롤 컨테이너 `#overlay-skill` 은 `position:fixed` 전면 오버레이(구현 v832)이며 `-webkit-overflow-scrolling:touch` 모멘텀 스크롤 + 오버스크롤 체이닝이 안드로이드 크롬의 툴바 접힘을 유발했다. 해당 레거시 속성을 `auto` 로 끄고 `overscroll-behavior:contain`(오버레이·패널)·`none`(html/body/#app)으로 체이닝을 차단. 닫힐 때(닫기 버튼·배경 탭·저장) MutationObserver 로 감지해 오버레이 scrollTop·루트 스크롤·visualViewport offset 을 0으로 되돌리고, 안드로이드 크롬이 '위로 스크롤'에서만 툴바를 복원하는 특성에 맞춰 문서에 2px 스크롤 범위를 80ms 동안 만들어 위로 스크롤하는 복원 너지를 실행한다.
+- 실측(로컬 v862, 390·360): 연구소 내 `getAnimations()` 0건·`transition-duration: 0s`, +/− 연속 조작 시 오버레이 스크롤 유지(v861 계승), 닫은 뒤 `window.pageYOffset 0`·`documentElement.scrollTop 0`·인라인 스타일 잔여 없음.
+- 게이트 31/31 `RUN_GATES:ALL_OK`. 버전 4곳 범프(v862).
+
