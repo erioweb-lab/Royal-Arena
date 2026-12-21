@@ -7,7 +7,7 @@ function key(){ try{ return (window.__mapTheme&&window.__mapTheme.key())||'royal
 /* B2: 프린세스 타워 x — 다리 위치와 정렬해 방어선이 맵마다 다르게 읽히도록 */
 var TOWX={royal:[3.5,14.5], frost:[3.5,14.5], lava:[6.5,11.5], waste:[2.5,15.5],
           abyss:[3.5,14.5], sky:[2.5,15.5], tomb:[6,12], dusk:[3.5,14.5], divine:[6,12]};
-var TOWY={royal:25.5, frost:25.5, lava:26.2, waste:25.4, abyss:25.5, sky:25.4, tomb:26.2, dusk:25.5, divine:26.2};
+var TOWY={royal:24.5, frost:24.5, lava:25.2, waste:24.4, abyss:24.5, sky:24.4, tomb:25.2, dusk:24.5, divine:25.2};   /* v859: buildTowers 인셋(1타일)과 동일 이동 */
 
 /* B3: 장애물 — 다리·진입로를 비켜 배치(경로 차단 금지). 반발만 적용해 끼임 불가 */
 var OBST={

@@ -55,7 +55,7 @@ function validSpot(list, x, y, rad){
   if(!inN&&!inS) return false;                                   /* 강 밴드(15~17) 및 그 밖 제외 */
   var c=laneClear(rad), nearRiver=(Math.min(Math.abs(y-B.r0),Math.abs(y-B.r1))<1.7);
   for(i=0;i<BR.length;i++){ if(Math.abs(x-BR[i]) < c + (nearRiver?0.45:0)) return false; }   /* 다리 회랑·강 접근로 */
-  for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.25 && Math.abs(y-25.5)<2.4) return false; } /* 타워 진입로 */
+  for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.25 && Math.abs(y-24.5)<2.4) return false; } /* 타워 진입로 */
   for(i=0;i<list.length;i++){ if(Math.hypot(x-list[i].x,y-list[i].y)<(list[i].r+rad)+0.55) return false; }
   return true;
 }

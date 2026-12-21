@@ -25,7 +25,7 @@ function addTerrain(n){
         var x=1.8+Math.random()*(COLS-3.6), y=5.2+Math.random()*12.0, ok=true, i;
         for(i=0;i<BR.length;i++){ if(Math.abs(x-BR[i])<1.4){ ok=false; break; } }
         if(!ok) continue;
-        for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.3&&Math.abs(y-25.5)<2.6){ ok=false; break; } }
+        for(i=0;i<TX.length;i++){ if(Math.abs(x-TX[i])<1.3&&Math.abs(y-24.5)<2.6){ ok=false; break; } }
         if(!ok) continue;
         for(i=0;i<L.length;i++){ if(Math.hypot(x-L[i].x,y-L[i].y)<L[i].r+0.98){ ok=false; break; } }
         if(!ok) continue;

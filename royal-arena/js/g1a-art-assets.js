@@ -802,9 +802,12 @@ function __raHudInline(){ try{   /* v202: HUD 4요소+DPS 인라인 !important �
   var dp=q('#dpsw'); if(dp){ st(dp,'top','var(--ra-dps-top,calc(38% - 50px))');   /* v508: 전장 액션/카메라 행과 충돌하지 않는 실측 상한 */ st(dp,'right','8px'); st(dp,'width','96px'); st(dp,'opacity','.7'); st(dp,'pointer-events','none'); }
 }catch(e){ } }
 function buildTowers(){
+  /* v859: 성·타워를 중앙쪽으로 1타일(390px 기기 기준 약 18px) 인셋 — 상단 시계/칩 바와 하단 수리·킹샷 버튼에
+     가리지 않도록. 프린세스 y는 g15 TOWY(테마별)가 덮으므로 그쪽도 같은 값만큼 이동(24.5/25.2/24.4). */
+  var TI=1.0;
   towers=[
-    mkTower('blue','king',9,29.6), mkTower('blue','princess',3.5,25.5), mkTower('blue','princess',14.5,25.5),
-    mkTower('red','king',9,2.4),   mkTower('red','princess',3.5,6.5),   mkTower('red','princess',14.5,6.5)
+    mkTower('blue','king',9,29.6-TI), mkTower('blue','princess',3.5,25.5-TI), mkTower('blue','princess',14.5,25.5-TI),
+    mkTower('red','king',9,2.4+TI),   mkTower('red','princess',3.5,6.5+TI),   mkTower('red','princess',14.5,6.5+TI)
   ];
 }
 
