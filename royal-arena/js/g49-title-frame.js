@@ -49,13 +49,66 @@
     sp(el,'filter','none'); sp(el,'opacity', o.opacity||'1');
   }
 
+  /* ── v863: 버튼 아트 그래픽 ──────────────────────────────────────────────
+     지시: "메인화면 버튼들은 게임과 어울리게 아트그래픽 적용해줘."
+     게임 안에 이미 있는 판(플레이트) 아트 512×170 을 9-slice(border-image)로 씌운다.
+     9-slice 라서 좁고 낮은 버튼에서도 모서리 문양이 늘어나지 않고, 가운데는 비워
+     버튼별 색조(네이비·청록·호박·보라)를 그대로 보여 기능 구분이 유지된다.
+     난이도 3버튼은 전용 리본 아트(보통=월계관·악몽=초승달·지옥=붉은 깃발)를 통째로 사용. */
+  var ART_NAVY='assets/ra_btn_navy.webp';
+  var ART_DIFF=['assets/ra_btn_diff_normal.webp','assets/ra_btn_diff_nightmare.webp','assets/ra_btn_diff_hell.webp'];
+  var TINT_DEF='linear-gradient(180deg,rgba(20,42,74,.96),rgba(10,22,42,.98))';
+  var TINT_ON ='linear-gradient(180deg,rgba(122,94,22,.98),rgba(62,46,8,.99))';
+  var TINT={
+    'btn-info':    'linear-gradient(180deg,rgba(20,44,78,.96),rgba(11,25,46,.98))',
+    'btn-deck':    'linear-gradient(180deg,rgba(10,62,56,.96),rgba(6,34,30,.98))',
+    'btn-relic':   'linear-gradient(180deg,rgba(74,47,16,.96),rgba(38,24,6,.98))',
+    'btn-skill':   'linear-gradient(180deg,rgba(80,45,18,.96),rgba(41,23,8,.98))',
+    'btn-profile': 'linear-gradient(180deg,rgba(34,64,110,.96),rgba(16,32,60,.98))',
+    'btn-hof':     'linear-gradient(180deg,rgba(58,28,90,.96),rgba(30,14,52,.98))'
+  };
+
+  function frame(el,tint,bw){
+    bw=bw||9;
+    try{ if(window.innerWidth<=340) bw=Math.min(bw,6); }catch(e){}   /* v863: 320px 대 — 프레임 두께를 줄여 세로 수납 유지 */
+    /* v863: border-box — 아트 프레임 두께가 버튼 높이를 밀어내지 않게(작은 화면 세로 수납 유지) */
+    sp(el,'box-sizing','border-box');
+    sp(el,'border-width',bw+'px');
+    sp(el,'border-style','solid');
+    sp(el,'border-color','transparent');
+    sp(el,'border-image-source','url("'+ART_NAVY+'")');
+    sp(el,'border-image-slice','46');
+    sp(el,'border-image-width',bw+'px');
+    sp(el,'border-image-repeat','stretch');
+    sp(el,'border-radius','0');
+    sp(el,'background-image',tint||TINT_DEF);
+    sp(el,'background-size','100% 100%');
+    sp(el,'background-color','transparent');
+    sp(el,'color','#f6f9ff');
+    sp(el,'text-shadow','0 1px 2px rgba(0,0,0,.95)');
+    sp(el,'box-shadow','inset 0 1px 0 rgba(255,255,255,.14),0 3px 8px rgba(0,0,0,.5)');
+    sp(el,'filter','none');
+    sp(el,'opacity','1');
+  }
+
   function dbtn(el){
-    var d=+(el.getAttribute('data-d')||0), lk=el.classList.contains('ra-locked'), sel=el.classList.contains('ra-sel');
-    var C=null; try{ C=(window.__raDIFF&&window.__raDIFF.col)?(window.__raDIFF.col[d]||null):null; }catch(e){}
-    plate(el,{border: lk?'rgba(150,162,184,.34)':(C||GOLD), color: lk?'#9fb0cc':(C||'#e8eefc'), radius:'10px',
-      glow: sel? '0 0 0 2px '+(C||GFACE)+',0 0 14px rgba(247,197,49,.38),inset 0 1px 0 rgba(255,255,255,.18)'
-               : 'inset 0 1px 0 rgba(255,255,255,.14),0 2px 6px rgba(0,0,0,.45)',
-      opacity: lk?'.92':'1'});
+    var d=+(el.getAttribute('data-d')||0), lk=el.classList.contains('ra-locked');
+    var sel=el.classList.contains('ra-dsel')||el.classList.contains('ra-sel');
+    var art=ART_DIFF[d]||ART_DIFF[0];
+    sp(el,'box-sizing','border-box');
+    sp(el,'border-width','1px'); sp(el,'border-style','solid');
+    sp(el,'border-color', lk?'rgba(150,162,184,.34)':(sel?GFACE:'rgba(212,175,55,.55)'));
+    sp(el,'border-image-source','none'); sp(el,'border-image-slice','0'); sp(el,'border-image-width','0');
+    sp(el,'border-radius','10px');
+    sp(el,'background-image','url("'+art+'")');
+    /* v863: 100% 120% — 리본을 20% 키워 낮은 버튼에서도 문장(紋章)이 읽히게. 140% 이상은 판 테두리가 잘린다(실측) */
+    sp(el,'background-size','100% 120%'); sp(el,'background-position','center');
+    sp(el,'background-repeat','no-repeat'); sp(el,'background-color','transparent');
+    sp(el,'color','#ffffff');
+    sp(el,'text-shadow','0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.55)');
+    sp(el,'filter', lk?'grayscale(.8) brightness(.6)':(sel?'none':'saturate(.7) brightness(.78)'));
+    sp(el,'opacity','1');
+    sp(el,'box-shadow', sel? '0 0 0 2px '+GFACE+',0 0 14px rgba(247,197,49,.45)':'0 2px 6px rgba(0,0,0,.5)');
   }
 
   function stripEmoji(root){
@@ -75,12 +128,19 @@
     a=sec.querySelectorAll('.theme-row .t-btn'); for(i=0;i<a.length;i++) tile(a[i]);
     a=sec.querySelectorAll('.ra-dbtn');          for(i=0;i<a.length;i++) dbtn(a[i]);
     a=sec.querySelectorAll('#title-actions > button, .t-links button');
-    for(i=0;i<a.length;i++) plate(a[i],{});
+    for(i=0;i<a.length;i++) frame(a[i], TINT[a[i].id]||TINT_DEF, 9);
+    var pk=sec.querySelectorAll('#deck-pick .dkpick');
+    for(i=0;i<pk.length;i++) frame(pk[i], pk[i].classList.contains('on')?TINT_ON:TINT_DEF, 8);
+    var tr=document.getElementById('trophy-chip'); if(tr) frame(tr, TINT_DEF, 8);
+    try{ if(window.innerWidth<=340){
+      var ta2=document.getElementById('title-actions'); if(ta2) sp(ta2,'gap','3px');
+      var dp=document.getElementById('deck-pick'); if(dp) sp(dp,'gap','3px');
+      var dr=document.getElementById('diff-row'); if(dr){ sp(dr,'margin','0'); sp(dr,'gap','4px'); }
+    } }catch(e){}
     var cta=document.getElementById('btn-start');
     if(cta){ sp(cta,'border','2px solid '+GOLD); sp(cta,'border-radius','12px'); }
     var chip=document.getElementById('ra-prof-chip');
-    if(chip) plate(chip,{border:'rgba(212,175,55,.34)', radius:'10px', color:'#cfd8ea',
-      glow:'inset 0 1px 0 rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.35)'});
+    if(chip) frame(chip, TINT_DEF, 8);
     /* v849 정정: 잠금 표기(🔒)는 타일 텍스트에 있고 테스트 계약(test_lock_stability '1LG')이 이를 판독한다.
        화면 전체 strip 은 빌더 재기록과 충돌해 깜빡임을 만들었다 → 타이틀 액션 버튼 라벨로만 한정. */
     var ta=document.getElementById('title-actions'); if(ta) stripEmoji(ta);
