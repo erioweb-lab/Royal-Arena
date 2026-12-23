@@ -57,8 +57,8 @@
   function chipText(be){
     if(!be) return '';
     var wk=weakOf(be), boss=(ELEM_ICO[be]||'')+(ELEM_KO[be]||'');
-    if(!wk) return '약점 없음 ·보스 '+boss;
-    return '약점 '+(ELEM_ICO[wk]||'')+' '+(ELEM_KO[wk]||'')+'  ·보스 '+boss;
+    if(!wk) return '약점 없음';   /* v865: 보스 자신의 공격 속성은 HUD에서 제외(사용자 지시) */
+    return '약점 '+(ELEM_ICO[wk]||'')+' '+(ELEM_KO[wk]||'');   /* v865: '·보스 냉기' 삭제 — 약점만 표시 */
   }
   window.__raAffWeakOf=weakOf;
   window.__raAffChipText=chipText;

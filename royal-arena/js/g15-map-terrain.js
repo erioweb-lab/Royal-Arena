@@ -138,8 +138,10 @@ function drawObst(C){
           rg2.addColorStop(0,'rgba(255,255,255,.16)'); rg2.addColorStop(1,'rgba(0,0,0,0)');
           C.globalAlpha=0.55; C.fillStyle=rg2;
           C.beginPath(); C.ellipse(cx,cy+R*0.2,R*1.42,R*0.78,0,0,7); C.fill();
-          C.globalAlpha=0.85; C.strokeStyle=ring; C.lineWidth=2;
-          C.beginPath(); C.ellipse(cx,cy+R*0.34,R*1.10,R*0.52,0,0,7); C.stroke();
+          /* v865: 소품 위로 크게 지나가던 테마색(서리=금색) 타원 링 — 지면 그림자 테두리에 맞춰 낮추고
+             중립 저채도 림으로 바꿔 '떠 있는 노란 타원'으로 읽히지 않게 한다(사용자 지적). */
+          C.globalAlpha=0.30; C.strokeStyle='rgba(255,255,255,.55)'; C.lineWidth=1.5;
+          C.beginPath(); C.ellipse(cx,cy+R*0.70,R*1.15,R*0.40,0,0,7); C.stroke();
           C.globalAlpha=1;
         }catch(e){}
         C.globalAlpha=0.97;
