@@ -7,8 +7,8 @@ function diff(){ try{ return Math.max(0,Math.min(2,parseInt(localStorage.getItem
 
 var W={
   clear :{n:'\u2600\uFE0F \uB9D1\uC74C', col:'#ffd75e', burn:1.10, freeze:0.95, shock:1.00, range:0},
-  rain  :{n:'\uD83C\uDF27 \uD3ED\uC6B0', col:'#8ec5ff', burn:0.75, freeze:1.00, shock:1.15, range:-0.15},
-  cold  :{n:'\u2744\uFE0F \uD55C\uD30C', col:'#bfe9ff', burn:0.85, freeze:1.40, shock:1.00, range:-0.10},
+  rain  :{n:'\uD83C\uDF27 \uD3ED\uC6B0', col:'#8ec5ff', burn:0.50, freeze:1.00, shock:1.50, range:-0.15},   /* v868: 폭우 화염 0.50·감전 1.50 */
+  cold  :{n:'\u2744\uFE0F \uD55C\uD30C', col:'#bfe9ff', burn:0.75, freeze:1.50, shock:1.00, range:-0.10},   /* v868: 한파 빙결 1.50·화염 0.75 */
   fog   :{n:'\uD83C\uDF2B \uC548\uAC1C', col:'#cfd6e0', burn:1.00, freeze:1.00, shock:1.00, range:-0.50}
 };
 window.__raWeatherCfg=W;
@@ -89,21 +89,42 @@ try{
   }
 }catch(e){}
 
-/* v785: 사거리 보정을 전 유닛·양방향으로 일원화
-   기존 구현 결함 — ①같은 카드의 "첫 아군 1기"에게만 1회 적용(break) ②날씨가 바뀌어도 해제되지 않아
-   안개에서 소환된 유닛은 영구히 사거리가 줄고, 맑음에서 소환된 유닛은 안개가 와도 영향이 없었다.
-   → 유닛별 기본 사거리(_wBase)를 1회 기록하고 120ms 정합 루프에서 (기본+현재 날씨 보정)으로 매번 맞춘다. */
+/* v868: 사거리 보정 — 양 진영 유닛 + 타워 (기획서 docs/weather-plan.md 승인안)
+   · 안개: 원거리(range>1.6) 유닛 → 1.00타일(근접 표준값). 근거리 유닛은 기본 사거리 유지
+   · 안개 타워 예외: 기본 ×0.55 (프린세스 7.5→4.125 · 킹 7.0→3.85) — 타워까지 1.0이면 방어 붕괴
+   · 폭우 −0.15 · 한파 −0.10 (전 유닛·양 팀), 맑음 0
+   · 기본 사거리(__wBase / __wBaseR)에서 매번 재계산 → 날씨 전환 시 즉시 원복·누수 없음 */
+var FOG_UNIT_RANGE=1.00, FOG_TOWER_MUL=0.55, MELEE_MAX=1.6;
 function rangeBase(u){ if(u.__wBase===undefined){ u.__wBase=(u.c&&typeof u.c.range==='number')?u.c.range:1; } return u.__wBase; }
+function wantRangeU(base, wid2){
+  if(wid2==='fog') return (base>MELEE_MAX)?FOG_UNIT_RANGE:base;
+  var add=(W[wid2]&&typeof W[wid2].range==='number')?W[wid2].range:0;
+  return Math.max(0.4, base+add);
+}
+function wantRangeT(base, wid2){
+  if(wid2==='fog'&&base>0) return Math.max(0.4, base*FOG_TOWER_MUL);
+  return base;
+}
+window.__raWeatherRangeWant=wantRangeU;
+window.__raWeatherTowerWant=wantRangeT;
+window.__raWeatherRangeConst={fogUnit:FOG_UNIT_RANGE, fogTower:FOG_TOWER_MUL, meleeMax:MELEE_MAX};
 var __wRangeLoop=setInterval(function(){
   try{
     var g=ST(); if(!g||g.scene!=='battle') return;
-    var add=(W[ST_.w]&&typeof W[ST_.w].range==='number')?W[ST_.w].range:0;
+    var wid2=ST_.w;
     for(var i=0;i<units.length;i++){ var u=units[i];
-      if(!u||u.dead||u.team!=='blue'||u.isTower||!u.c) continue;
-      var want=+(Math.max(0.4,rangeBase(u)+add)).toFixed(2);
+      if(!u||u.dead||u.isTower||!u.c) continue;
+      var want=+wantRangeU(rangeBase(u),wid2).toFixed(2);
       if(Math.abs((u.c.range||0)-want)>0.001){
         if(!u.__wCloned){ u.c=Object.assign({},u.c); u.__wCloned=1; }
         u.c.range=want;
+      }
+    }
+    if(typeof towers!=='undefined'&&towers){
+      for(var j=0;j<towers.length;j++){ var t=towers[j]; if(!t||t.dead) continue;
+        if(t.__wBaseR===undefined){ if(typeof t.range==='number') t.__wBaseR=t.range; else continue; }
+        var tw=+wantRangeT(t.__wBaseR,wid2).toFixed(3);
+        if(typeof t.range!=='number'||Math.abs(t.range-tw)>0.0005) t.range=tw;
       }
     }
   }catch(e){}
@@ -138,27 +159,39 @@ setInterval(function(){
   }catch(e){}
 },120);
 
-/* ---- 화면 칩 ---- */
+/* ---- 화면 칩 (v868: 2줄 — 남은 시간 + 날씨 효과 요약) ---- */
+var SUB={ clear:'\uD654\uC5FC \u00D71.10 \u00B7 \uB0C9\uAE30 \u00D70.95',
+          rain :'\uD654\uC5FC \u00D70.50 \u00B7 \uBC88\uAC1C \u00D71.50',
+          cold :'\uB0C9\uAE30 \u00D71.40 \u00B7 \uD654\uC5FC \u00D70.75',
+          fog  :'\uC6D0\uAC70\uB9AC 1.00 \u00B7 \uD0C0\uC6CC \u00D70.55' };
 function paintChip(){
   try{
     var el=document.getElementById('ra-weather-chip');
     if(!el){
       el=document.createElement('div'); el.id='ra-weather-chip';
       el.style.cssText='position:fixed;z-index:99980;padding:2px 7px;border-radius:9px;'+
-        'font:800 10px/1.2 system-ui,sans-serif;background:rgba(8,14,26,.80);border:1px solid rgba(255,255,255,.26);'+
-        'pointer-events:none;letter-spacing:-.3px;white-space:nowrap;max-width:78px;overflow:hidden;text-overflow:ellipsis';
+        'font:800 10px/1.15 system-ui,sans-serif;background:rgba(8,14,26,.80);border:1px solid rgba(255,255,255,.26);'+
+        'pointer-events:none;letter-spacing:-.3px;white-space:nowrap;text-align:center';
       document.body.appendChild(el);
     }
     var c=W[ST_.w]||W.clear;
+    var sec=Math.max(0,Math.round(90-(ST_.since||0)));
+    var html='<div>'+c.n+' '+sec+'s</div><div style="font:700 8.5px/1.2 system-ui,sans-serif;opacity:.92;margin-top:1px">'+(SUB[ST_.w]||'')+'</div>';
+    if(el.__wxhtml!==html){ el.innerHTML=html; el.__wxhtml=html; }
     var bt=ST();
-    el.textContent=c.n+' '+Math.max(0,Math.round(90-(ST_.since||0)))+'s';
     el.style.color=c.col;
     el.style.display=(bt&&bt.scene==='battle')?'block':'none';
-    /* v762: 시간 표시 오른쪽 — 타이머 우측 끝 + 6px, 상단 HUD 행과 같은 y */
+    /* v762: 시간 표시 오른쪽 — 타이머 우측 끝 + 6px, 화면 밖으로 넘치지 않게 오른쪽 클램프 */
     var tm=document.getElementById('timer');
     if(tm){
       var tr=tm.getBoundingClientRect();
-      el.style.left=Math.round(tr.right+6)+'px';
+      var ew=el.offsetWidth||92;
+      /* v868: 우측 배속 버튼(#camera-status)과 겹치지 않게 최대 폭 제한 */
+      var mr=(window.innerWidth||390)-4;
+      var cs=document.getElementById('camera-status'); if(cs){ var cn=(cs.closest&&cs.closest('button'))||cs; var cr=cn.getBoundingClientRect(); if(cr.left>0) mr=Math.min(mr, Math.floor(cr.left-4)); }
+      var lx=Math.min(Math.round(tr.right+6), Math.max(4, Math.round((window.innerWidth||390)-ew-4)));
+      el.style.maxWidth=Math.max(72, mr-lx)+'px'; el.style.overflow='hidden';
+      el.style.left=lx+'px';
       el.style.top=Math.round(tr.top+(tr.height-16)/2)+'px';
     } else { el.style.left='72px'; el.style.top='8px'; }
   }catch(e){}

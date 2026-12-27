@@ -167,9 +167,9 @@ function explodeFireball(p){
   fx.push({x:p.x1,y:p.y1,t:0,dur:0.2,kind:'flash'});
   for(const u3 of units){ if(u3.dead||u3.team!==et) continue; if(Math.hypot(u3.x-p.x1,u3.y-p.y1)<=c.radius){ u3.burnT=Math.max(u3.burnT||0,2); u3.burnDps=18; u3.burnAcc=0; } }   /* v138: 지속 화염 — 폭발 지점 적 2초 도트 */
   for(const u of units){ if(u.dead||u.team!==et) continue;
-    if(Math.hypot(u.x-p.x1,u.y-p.y1)<=c.radius) dealDamage(u,spellDmg(c.dmg),p.team,true); }
+    if(Math.hypot(u.x-p.x1,u.y-p.y1)<=c.radius) dealDamage(u,spellDmg(c.dmg),p.team,true,{elem:'fire'}); }
   for(const t of towers){ if(t.dead||t.team!==et) continue;
-    if(Math.hypot(t.x-p.x1,t.y-p.y1)<=c.radius+0.5) dealDamage(t,spellDmg(c.towerDmg),p.team); }
+    if(Math.hypot(t.x-p.x1,t.y-p.y1)<=c.radius+0.5) dealDamage(t,spellDmg(c.towerDmg),p.team,false,{elem:'fire'}); }
 }
 
 /* v380: 파편 유성 착탄 — 소형 폭발+부분 피해(화상은 본 낙하 전담, 중복 부여 없음) */
@@ -177,7 +177,7 @@ function explodeMeteorBit(p){
   fx.push({x:p.x1,y:p.y1,t:0,dur:0.4,kind:'boom'}); fx.push({x:p.x1,y:p.y1,t:0,dur:0.25,kind:'flash'}); fx.push({x:p.x1,y:p.y1,t:0,dur:0.45,kind:'ring',col:'rgba(255,177,77,.85)'});
   addParts(p.x1,p.y1,10,'#ffb14d',2.6,0.5,45);
   const et=enemyOf(p.team);
-  for(const u of units){ if(u.dead||u.team===p.team) continue; if(Math.hypot(u.x-p.x1,u.y-p.y1)<=1.0) dealDamage(u,p.dmg,p.team,true); }
+  for(const u of units){ if(u.dead||u.team===p.team) continue; if(Math.hypot(u.x-p.x1,u.y-p.y1)<=1.0) dealDamage(u,p.dmg,p.team,true,{elem:'fire'}); }
 }
 /* v324+380: 플라즈마 — 플라즈마탄 발사(착탄 단일 대상 280+화상 3초)+잔류 존 4.2초 */
 function castPlasma(team,x,y){ const c=CARDS.plasma;
@@ -191,8 +191,8 @@ function explodePlasma(p){ const c=CARDS.plasma, et=enemyOf(p.team), x=p.x1, y=p
   fx.push({x,y,t:0,dur:4.2,kind:'plasmazone',r:c.radius,team:team});   /* v380: 공격지역 지속 그래픽 존(시각 전용 — 밸런스 불변) */
   var __bt=null,__bd=1e9;
   for(const u of units){ if(u.dead||u.team!==et||u.isTower) continue; var __d3=Math.hypot(u.x-x,u.y-y); if(__d3<=c.radius&&__d3<__bd){ __bd=__d3; __bt=u; } }
-  if(__bt){ __bt.burnT=Math.max(__bt.burnT||0,3); __bt.burnDps=20; __bt.burnAcc=0; dealDamage(__bt,spellDmg(c.dmg),team,true); floats.push({dx:(Math.random()*10-5),dy:0,x:__bt.x,y:__bt.y-1.4,txt:'🌀 '+Math.round(spellDmg(c.dmg)),t:0.8,col:'#cf9dff',big:true}); fx.push({x:__bt.x,y:__bt.y,t:0,dur:0.4,kind:'ring',col:'rgba(230,210,255,.95)'}); addParts(__bt.x,__bt.y,10,'#e6d2ff',2.6,0.5,35); }
-  for(const t of towers){ if(t.dead||t.team!==et) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.5) dealDamage(t,spellDmg(c.towerDmg),team); } }
+  if(__bt){ __bt.burnT=Math.max(__bt.burnT||0,3); __bt.burnDps=20; __bt.burnAcc=0; dealDamage(__bt,spellDmg(c.dmg),team,true,{elem:'thunder'}); floats.push({dx:(Math.random()*10-5),dy:0,x:__bt.x,y:__bt.y-1.4,txt:'🌀 '+Math.round(spellDmg(c.dmg)),t:0.8,col:'#cf9dff',big:true}); fx.push({x:__bt.x,y:__bt.y,t:0,dur:0.4,kind:'ring',col:'rgba(230,210,255,.95)'}); addParts(__bt.x,__bt.y,10,'#e6d2ff',2.6,0.5,35); }
+  for(const t of towers){ if(t.dead||t.team!==et) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.5) dealDamage(t,spellDmg(c.towerDmg),team,false,{elem:'thunder'}); } }
 /* v324: 맹독 안개 — 광역 중독 틱 6초 */
 function castVenom(team,x,y){ const c=CARDS.venom, et=enemyOf(team);
   fx.push({x,y,t:0,dur:0.7,kind:'ring',col:'rgba(165,232,92,.85)'}); fx.push({x,y,t:0.15,dur:0.9,kind:'ring',col:'rgba(165,232,92,.5)'}); fx.push({x,y,t:0,dur:6,kind:'venomzone',r:c.radius,team:team});   /* v409: 존 틱 팀 필터용 */ addParts(x,y,16,'#a5e85c',2.8,0.6,25); sfx('cast'); S.spellQuiet=1.6;
@@ -280,7 +280,7 @@ function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처�
 function killUnit(u,expire){
   if(u.key==='phoenix'&&!u.__rev&&!S.over){ u.__rev=1; u.dead=false; u.hp=u.maxHp*0.5;   /* v559: 불사조 — 1회 부활(50%)+폭발 150 */
     fx.push({x:u.x,y:u.y,t:0,dur:0.7,kind:'boom'}); addParts(u.x,u.y,18,'#ffb46a',3.4,0.6,50);
-    for(const e2 of units){ if(e2.dead||e2.isTower||e2.team===u.team) continue; if(Math.hypot(e2.x-u.x,e2.y-u.y)<=1.8) dealDamage(e2,150,u.team); }
+    for(const e2 of units){ if(e2.dead||e2.isTower||e2.team===u.team) continue; if(Math.hypot(e2.x-u.x,e2.y-u.y)<=1.8) dealDamage(e2,150,u.team,false,u); }
     try{ banner('🔥 불사조 부활!',1500); }catch(e){} return; }
   if(u.key==='golemm'&&!u.__dlv){ u.__dlv=1;   /* v559: 마그마 골렘 — 사망 시 용암 잔열 존 4s */
     fx.push({x:u.x,y:u.y,t:0,dur:4,kind:'crater',r:2,team:u.team}); fx.push({x:u.x,y:u.y,t:0,dur:3,kind:'burnzone',r:2,team:u.team}); }
@@ -454,24 +454,24 @@ function updateFx(dt){
   updateParts(dt);
   for(const f of fx){   /* v326: 지역 지속 이펙트 틱 */
 if(f.kind==='rotzone'){ f._acc=(f._acc||0)+dt; if(f._acc>=0.5){ f._acc=0;   /* v521: 부패 존 틱 — 10dps+rotT 유지 */
-      for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.rotT=2; dealDamage(u,5,f.team); if(Math.random()<0.35) addParts(u.x,u.y-0.3,2,'#c8a03c',1.5,0.4,-30); } }
+      for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.rotT=2; dealDamage(u,5,f.team,false,{elem:'poison'}); if(Math.random()<0.35) addParts(u.x,u.y-0.3,2,'#c8a03c',1.5,0.4,-30); } }
     } }
     else if(f.kind==='timewarp'){ f._acc=(f._acc||0)+dt; if(f._acc>=0.5){ f._acc=0;   /* v521: 시간 감속 존 틱 — 무피해·warpT 갱신 */
       for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r) u.warpT=0.7; }
     } }
     else if(f.kind==='shockzone'){ f._acc=(f._acc||0)+dt; if(f._acc>=0.5){ f._acc=0;   /* v519: 감전 존 틱 — 12dps+아크 파편 */
-      for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.stun=Math.max(u.stun||0,0.35); dealDamage(u,6,f.team); if(Math.random()<0.4) addParts(u.x,u.y-0.3,2,'#cfe9ff',1.6,0.35,80); } }
+      for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.stun=Math.max(u.stun||0,0.35); dealDamage(u,6,f.team,false,{elem:'thunder'}); if(Math.random()<0.4) addParts(u.x,u.y-0.3,2,'#cfe9ff',1.6,0.35,80); } }
     } }
     else     if(f.kind==='snowzone'){ f._acc=(f._acc||0)+dt; const __zt=f._acc>=0.5; if(__zt) f._acc=0;   /* v407: 눈보라 냉기 틱 — 둔화 유지+10dps(0.5s마다 5) */
-      for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.slowT=Math.max(u.slowT||0,0.6); if(__zt){ u.frozenT=Math.max(u.frozenT||0,0.4); dealDamage(u,spellDmg(5),f.team,true); if(Math.random()<0.35) floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.1,txt:'❄',t:0.45,col:'#bfe4ff',big:false}); } } } }
+      for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.slowT=Math.max(u.slowT||0,0.6); if(__zt){ u.frozenT=Math.max(u.frozenT||0,0.4); dealDamage(u,spellDmg(5),f.team,true,{elem:'ice'}); if(Math.random()<0.35) floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.1,txt:'❄',t:0.45,col:'#bfe4ff',big:false}); } } } }
     else if(f.kind==='plasmazone'||f.kind==='crater'){ f._acc=(f._acc||0)+dt; const __zt=f._acc>=0.5; if(__zt) f._acc=0;   /* v407: 존 틱 데미지 — 플라즈마 8dps·분화구 6dps(0.5s마다) */
-      if(__zt) for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ dealDamage(u,spellDmg(f.kind==='plasmazone'?4:3),f.team,true); if(Math.random()<0.35) floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.1,txt:f.kind==='plasmazone'?'⚡':'🔥',t:0.45,col:f.kind==='plasmazone'?'#cf9dff':'#ff9d3c',big:false}); } } }
+      if(__zt) for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ dealDamage(u,spellDmg(f.kind==='plasmazone'?4:3),f.team,true,{elem:f.kind==='plasmazone'?'thunder':'fire'}); if(Math.random()<0.35) floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.1,txt:f.kind==='plasmazone'?'⚡':'🔥',t:0.45,col:f.kind==='plasmazone'?'#cf9dff':'#ff9d3c',big:false}); } } }
     else if(f.kind==='healzone'){ f._acc=(f._acc||0)+dt; const __zt=f._acc>=0.5; if(__zt) f._acc=0;   /* v409: 잔류 회복 존 — 0.5s마다 아군 +5(10dps) */
       if(__zt) for(const u of units){ if(u.dead||u.isTower||u.team!==f.team||u.hp>=u.maxHp) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.hp=Math.min(u.maxHp,u.hp+5); addParts(u.x,u.y-0.3,2,'#a8f0c0',1.2,0.5,55); if(Math.random()<0.5) floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.1,txt:'+5',t:0.5,col:'#8fe6a8',big:false}); } } }   /* v469: 힐 존 잎사귀 파티클 상승 */    else if(f.kind==='venomzone'){ f._acc2=(f._acc2||0)+dt; const __vt=f._acc2>=0.5; if(__vt) f._acc2=0;   /* v409: 맹독 존 재진입 재부여 — 존 내 적은 중독 6s 유지 갱신(venDps 30 유지) */
       if(__vt) for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.venT=Math.max(u.venT||0,6); u.venDps=Math.max(u.venDps||0,30); } } }
     else if(f.kind==='stormzone'){ f._acc=(f._acc||0)+dt; const __zt=f._acc>=0.5; if(__zt) f._acc=0;   /* v408: 번개 폭풍 틱 — 6dps(0.5s마다 3)+진입 미니기절(존당 1회·재진입 재부여) */
       for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.stun=Math.max(u.stun||0,0.35); if(u._stormId!==f){ u._stormId=f; floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.2,txt:'⚡ 기절',t:0.6,col:'#ffe95e',big:false}); }
-        if(__zt){ dealDamage(u,spellDmg(3),f.team,true); if(Math.random()<0.35) floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.1,txt:'⚡',t:0.45,col:'#ffe95e',big:false}); } } } }
+        if(__zt){ dealDamage(u,spellDmg(3),f.team,true,{elem:'thunder'}); if(Math.random()<0.35) floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.1,txt:'⚡',t:0.45,col:'#ffe95e',big:false}); } } } }
     else if(f.kind==='burnzone'){ f._acc=(f._acc||0)+dt; if(f._acc>=0.5){ f._acc=0;
       for(const u of units){ if(u.dead||u.isTower||u.team===f.team) continue; if(Math.hypot(u.x-f.x,u.y-f.y)<=f.r){ u.burnT=Math.max(u.burnT||0,1.5); u.burnDps=Math.max(u.burnDps||0,14); u.burnAcc=0; } } } }
   }
