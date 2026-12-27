@@ -96,6 +96,35 @@ function wrapDmg(){
 if(!wrapDmg()){ var wdT=setInterval(function(){ if(wrapDmg()) clearInterval(wdT); },150); setTimeout(function(){ try{clearInterval(wdT);}catch(e){} },8000); }
 window.__raWeatherPatched=function(){ return !!(window.dealDamage&&window.dealDamage.__wx868); };
 
+/* ══════════════════ ③ 날씨별 유닛 이동속도 (v871) ══════════════════
+   지상 / 중형(대형 탱커) / 비행 3분류 + 냉기 원소의 한파 면제. 양 진영 동일. */
+var WMOVE={
+  clear:{ground:1.00, heavy:1.00, flying:1.00},
+  rain :{ground:0.87, heavy:0.80, flying:0.93},
+  cold :{ground:0.84, heavy:0.78, flying:0.90},
+  fog  :{ground:0.92, heavy:0.88, flying:0.86}
+};
+var WHEAVY={giant:1,golem:1,golemm:1,boss:1};
+function moveClass(u){
+  if(!u) return 'ground';
+  if(u.c&&u.c.flying) return 'flying';
+  if(u.key&&WHEAVY[u.key]) return 'heavy';
+  return 'ground';
+}
+function moveMul(u){
+  var row=WMOVE[wid()]||WMOVE.clear, m=row[moveClass(u)];
+  try{
+    if(wid()==='cold'){
+      var el=window.__raAffElemOf?window.__raAffElemOf(u):'physical';
+      if(el==='ice') m=1.00;   /* 냉기 원소 유닛은 한파 둔화 면제 */
+    }
+  }catch(e){}
+  return m;
+}
+window.__raWeatherMove=moveMul;
+window.__raWeatherMoveTable=WMOVE;
+window.__raWeatherMoveClass=moveClass;
+
 /* ══════════════════ ④ 전장 아트 레이어 ══════════════════ */
 function geom(){ var w=612,h=1088; try{ if(typeof VW==='number'&&VW>0) w=VW; }catch(e){} try{ if(typeof VH==='number'&&VH>0) h=VH; }catch(e){} return {w:w,h:h}; }
 function bscale(){ try{ return (typeof BSCALE==='number'&&BSCALE>0)?BSCALE:1; }catch(e){ return 1; } }

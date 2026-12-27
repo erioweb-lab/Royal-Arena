@@ -235,6 +235,35 @@ async def run(pw, bad, info):
             for w_,v_ in {'clear':115,'rain':50,'cold':70,'fog':95}.items():
                 if ut['ranged'].get(w_) != v_: bad.append(f"마법사(화염)→타워 {w_} {ut['ranged'].get(w_)} (기대 {v_})")
 
+        # v871: 날씨별 이동속도 — 지상/중형/비행 3분류 + 냉기 원소의 한파 면제 (배율 API + moveUnit 실이동 비율)
+        mv = await pg.evaluate("""()=>{ const mk=(key,flying)=>({key:key,team:'blue',c:{spd:1.2,flying:!!flying},x:9,y:24,dead:false,target:{x:6,y:5}});
+          const out={api:{}, ratio:{}};
+          for(const [name,o] of [['knight',mk('knight')],['giant',mk('giant')],['minions',mk('minions',true)],['golem',mk('golem')]]){
+            out.api[name]={}; const d={};
+            for(const w of ['clear','rain','cold','fog']){
+              window.__raWeatherSet(w,false);
+              out.api[name][w]=+(window.__raWeatherMove(o)).toFixed(3);
+              o.x=9; o.y=24; o._stk=0; o._lx=undefined; const x0=o.x, y0=o.y;
+              moveUnit(o,1);
+              d[w]=Math.hypot(o.x-x0,o.y-y0);
+            }
+            out.ratio[name]={};
+            for(const w of ['rain','cold','fog']) out.ratio[name][w]=+(d[w]/d.clear).toFixed(3);
+          }
+          return out; }""")
+        info['move']=mv
+        exp_api={'knight':{'clear':1.0,'rain':0.87,'cold':0.84,'fog':0.92},
+                 'giant':{'clear':1.0,'rain':0.80,'cold':0.78,'fog':0.88},
+                 'minions':{'clear':1.0,'rain':0.93,'cold':0.90,'fog':0.86},
+                 'golem':{'clear':1.0,'rain':0.80,'cold':1.0,'fog':0.88}}
+        for name,row in exp_api.items():
+            for w_,v_ in row.items():
+                got=mv['api'][name].get(w_)
+                if got is None or abs(got-v_) > 0.011: bad.append(f"이동배율 {name} {w_} {got} (기대 {v_})")
+            for w_ in ('rain','cold','fog'):
+                r=mv['ratio'][name].get(w_); e=exp_api[name][w_]
+                if r is None or abs(r-e) > 0.02: bad.append(f"실이동 비율 {name} {w_}/clear {r} (기대 {e})")
+
         async def wait_rng(want_s, want_k, tries=14):
             v = None
             for _ in range(tries):
@@ -320,7 +349,7 @@ async def main():
     finally:
         pass
     print('INFO', {k:v for k,v in info.items() if k in ('start','scene','hook','fx')})
-    for k in ('tbl','dmg','tower','unit_tower','fog','rain','clear','px'):
+    for k in ('tbl','dmg','tower','unit_tower','move','fog','rain','clear','px'):
         if k in info: print(' ', k, info[k])
     if bad:
         print('WEATHER_MULT:FAIL')
