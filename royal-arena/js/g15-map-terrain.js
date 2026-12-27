@@ -33,6 +33,7 @@ try{
       var r=__bt.apply(null,arguments);
       try{
         var k=key(), tx=TOWX[k]||TOWX.royal, ty=TOWY[k]||25.5;
+        var RDY=(typeof window.__raRedShift==='number')?window.__raRedShift:2.0;   /* v866: 적 타워 하향 오프셋 — g1a buildTowers 가 화면 배율로 계산해 둔 값 */
         var bp=[], br=[];
         for(var i=0;i<towers.length;i++){ var t=towers[i];
           if(t.kind!=='princess') continue;
@@ -40,8 +41,8 @@ try{
         bp.sort(function(a,b){return a.x-b.x;}); br.sort(function(a,b){return a.x-b.x;});
         if(bp[0]){ bp[0].x=tx[0]; bp[0].y=ty; }
         if(bp[1]){ bp[1].x=tx[1]; bp[1].y=ty; }
-        if(br[0]){ br[0].x=tx[0]; br[0].y=ROWS-ty; }
-        if(br[1]){ br[1].x=tx[1]; br[1].y=ROWS-ty; }
+        if(br[0]){ br[0].x=tx[0]; br[0].y=ROWS-ty+RDY; }   /* v866: 적 프린세스도 2타일 아래로 — 상단 HUD(시계·칩 바)에 타워 윗부분이 가리지 않게 */
+        if(br[1]){ br[1].x=tx[1]; br[1].y=ROWS-ty+RDY; }
         window.__towPlaced=[tx[0],tx[1],ty];
       }catch(e){}
       return r;

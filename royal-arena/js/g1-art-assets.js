@@ -547,11 +547,44 @@ function __raHudInline(){ try{   /* v202: HUD 4요소+DPS 인라인 !important �
 function buildTowers(){
   /* v859: 성·타워를 중앙쪽으로 1타일(390px 기기 기준 약 18px) 인셋 — 상단 시계/칩 바와 하단 수리·킹샷 버튼에
      가리지 않도록. 프린세스 y는 g15 TOWY(테마별)가 덮으므로 그쪽도 같은 값만큼 이동(24.5/25.2/24.4). */
-  var TI=1.0, TK=2.0;   /* v860: 프린세스 1타일 · 성(킹타워) 2타일 인셋 — 성 스프라이트가 세로로 커서 1타일로는 상단 시계 바에 윗부분이 가렸다(실측 캡처) */
+  var TI=1.0, TK=2.0;
+  /* v866: 적 타워 3기(성·프린세스)를 아래(강 쪽)로 내려 상단 시계·칩 바에 가리지 않게 한다(사용자 지시).
+     화면이 작을수록 캔버스 배율이 줄어 HUD 가 타일을 더 많이 덮으므로, 실제 상단바 하단(css px)과
+     캔버스 배율을 읽어 필요한 타일 수를 계산한다(HP 바·숫자까지 보이도록 상단바 +20css 여유, 2.0~3.2타일). */
+  var RY=2.0;
+  function __redShiftNeed(){
+    try{
+      var cv=document.getElementById('arena')||document.querySelector('canvas');
+      var bar=document.getElementById('topbar');
+      if(!cv||!bar) return 0;
+      var rc=cv.getBoundingClientRect(), sc=(rc.height||0)/H;
+      if(!(sc>0.08)) return 0;
+      var els=bar.querySelectorAll('*'), hb=0, i, r;
+      for(i=0;i<els.length;i++){ r=els[i].getBoundingClientRect(); if(r.width>0&&r.height>0&&r.bottom>hb) hb=r.bottom; }
+      if(!(hb>0)) return 0;
+      return Math.min(3.2,Math.max(2.0,Math.round((((hb+20)/sc+114)/34-4.4)*10)/10));
+    }catch(e){ return 0; }
+  }
+  try{ var __n0=__redShiftNeed(); if(__n0>RY) RY=__n0; }catch(e){}
+  try{ window.__raRedShift=RY; }catch(e){}   /* v860: 프린세스 1타일 · 성(킹타워) 2타일 인셋 — 성 스프라이트가 세로로 커서 1타일로는 상단 시계 바에 윗부분이 가렸다(실측 캡처) */
   towers=[
     mkTower('blue','king',9,29.6-TK), mkTower('blue','princess',3.5,25.5-TI), mkTower('blue','princess',14.5,25.5-TI),
-    mkTower('red','king',9,2.4+TK),   mkTower('red','princess',3.5,6.5+TI),   mkTower('red','princess',14.5,6.5+TI)
+    mkTower('red','king',9,2.4+TK+RY),   mkTower('red','princess',3.5,6.5+TI+RY),   mkTower('red','princess',14.5,6.5+TI+RY)
   ];
+  /* v866: startMatch 시점에는 타이틀 화면이 아직 떠 있어 캔버스 크기가 0 일 수 있다 — 레이아웃이 잡힌 뒤
+     다시 계산해 적 타워만 같은 오프셋만큼 보정한다(회전·리사이즈에도 1회 훅). */
+  try{
+    var __applyRed=function(){ try{
+      var need=__redShiftNeed(); if(!need) return;
+      var cur=(typeof window.__raRedShift==='number')?window.__raRedShift:RY;
+      var d=Math.round((need-cur)*10)/10; if(!d) return;
+      window.__raRedShift=need;
+      for(var __j=0;__j<towers.length;__j++){ if(towers[__j].team==='red') towers[__j].y=+(towers[__j].y+d).toFixed(3); }
+    }catch(e){} };
+    window.__raRedShiftApply=__applyRed;
+    requestAnimationFrame(__applyRed); setTimeout(__applyRed,250); setTimeout(__applyRed,900);
+    if(!window.__raRedShiftHooked){ window.__raRedShiftHooked=1; window.addEventListener('resize',function(){ try{ if(window.__raRedShiftApply) window.__raRedShiftApply(); }catch(e){} }); }
+  }catch(e){}
 }
 
 /* ---------- 유닛 생성 ---------- */
