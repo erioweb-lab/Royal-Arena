@@ -11,7 +11,11 @@ async def main():
   await page.evaluate("() => window.eval(\"fx.push({x:9,y:9,t:0,dur:2.5,kind:'rotzone',r:2.2,team:'red'},{x:12,y:9,t:0,dur:2.5,kind:'timewarp',r:2.2,team:'red'})\")")
   await page.wait_for_timeout(1000)
   r1=await page.evaluate("() => window.eval(\"JSON.stringify({rot:fx.some(f=>f.kind==='rotzone'),warp:fx.some(f=>f.kind==='timewarp'),warpAcc:(fx.find(f=>f.kind==='timewarp')||{})._acc!==undefined})\")")
-  await page.wait_for_timeout(2400)
+  # v869: 저프레임에서 게임 시간이 벽시계보다 느림 → 소멸을 최대 7s 폴링(단언 동일)
+  for _ in range(14):
+   await page.wait_for_timeout(500)
+   _g=await page.evaluate("() => window.eval(\"!fx.some(f=>f.kind==='rotzone'||f.kind==='timewarp')\")")
+   if _g: break
   r2=await page.evaluate("() => window.eval(\"JSON.stringify({gone:!fx.some(f=>f.kind==='rotzone'||f.kind==='timewarp')})\")")
   wire=await page.evaluate("() => window.eval(\"JSON.stringify({tomb:(__raMAPS.find(m=>m.id==='tomb')||{}).ult,dusk:(__raMAPS.find(m=>m.id==='dusk')||{}).ult})\")")
   d1=json.loads(r1);d2=json.loads(r2);w=json.loads(wire)

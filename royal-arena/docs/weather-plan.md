@@ -129,3 +129,9 @@
 | 게이트 | `GATES_PASS=32 / 32 RUN_GATES:ALL_OK` (기존 31 + `test_weather_mult`) |
 
 - 간소화 토글: 설정 화면 UI가 아니라 `window.__raWeatherFxSimple(true|false)` / localStorage `ra_wfx_simple` 플래그로 제공(파티클 절반·밴드 그대로, 차기 설정 UI 작업에서 버튼 연결 예정).
+
+
+## 9. v869 후속 (사용자 지시 2건)
+
+1. **비는 한 방향으로** — 비줄기 텍스처 스크롤 부호를 고쳐(위로 흐르던 버그) 타일 2겹·빗방울·튀김 모두 왼쪽 아래 동일 방향(기울기 -0.17,1). 라이브 프레임 2장 상관 이동벡터 실측으로 확인.
+2. **타워 공격에도 동일 배율** — 타워 원소 = 맵 원소(`__bossElemInfo().id` → royal/holy, frost/ice, lava/fire, waste/earth, abyss/poison, sky/thunder, tomb/shadow, dusk/time, divine/holy; 없으면 물리). 타워 투사체 피해도 `WDMG[날씨][타워원소]` 배율을 받는다. 타워가 **피격 대상**일 때의 배율은 v868부터 동일하게 적용 중(테스트의 피해 실측은 상대 타워를 대상으로 측정).

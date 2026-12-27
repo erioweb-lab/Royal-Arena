@@ -51,9 +51,20 @@ function scaleDmg(dmg, m){
 }
 window.__raWeatherApplyDmg=function(dmg, elem){ return scaleDmg(dmg, window.__raWeatherDmg(elem)); };
 
+/* v869: 타워 공격 원소 — 타워에는 카드 키가 없어 기존에는 항상 물리(폭우 0.95)로만 처리됐다.
+   맵 원소(g27 보스 원소 id → 없으면 g43 BY_THEME 과 같은 표)로 판정해 유닛과 동일한 WDMG 배율을 받는다. */
+var KNOWN_EL={fire:1,ice:1,thunder:1,earth:1,poison:1,holy:1,shadow:1,time:1,physical:1};
+var THEME_ELEM={royal:'holy',frost:'ice',lava:'fire',waste:'earth',abyss:'poison',sky:'thunder',tomb:'shadow',dusk:'time',divine:'holy'};
+function towerElem(t){
+  try{
+    if(window.__bossElemInfo){ var bi=window.__bossElemInfo(); var bid=bi&&bi.id&&String(bi.id).toLowerCase(); if(bid&&KNOWN_EL[bid]) return bid; }
+  }catch(e){}
+  try{ var k=(window.__mapTheme&&window.__mapTheme.key&&window.__mapTheme.key())||'royal'; return THEME_ELEM[k]||'physical'; }catch(e){ return 'physical'; }
+}
+window.__raTowerElem=towerElem;
 function elemOfHit(source, fromSpell){
   try{
-    if(source){ if(window.__raAffElemOf) return window.__raAffElemOf(source); if(source.elem) return normEl(source.elem); if(source.key) return normEl(source.key); }
+    if(source){ if(source.isTower) return towerElem(source); if(window.__raAffElemOf) return window.__raAffElemOf(source); if(source.elem) return normEl(source.elem); if(source.key) return normEl(source.key); }
     if(fromSpell && window.__raSpellKey){ if(window.__raAffElemOf) return window.__raAffElemOf({elem:window.__raSpellKey}); return normEl(window.__raSpellKey); }
   }catch(e){}
   return 'physical';
@@ -203,8 +214,12 @@ function stepP(dt, t, w){
   if(FXA.flashT>0) FXA.flashT=Math.max(0, FXA.flashT-dt);
 }
 
+/* v869: 비 방향 수정 — 오프셋이 커지면 타일이 아래·오른쪽(+ox,+oy)으로 흐른다.
+   기존에는 sx=-(ox%tw) 라서 비줄기 텍스처가 위·오른쪽으로 올라가 낙하 파티클과 반대 방향으로 보였다. */
 function tileDraw(c, img, ox, oy){
-  var tw=img.width, th=img.height, sx=-(ox%tw), sy=-(oy%th), g=geom(), W0=g.w, H0=g.h, x, y;
+  var tw=img.width, th=img.height, g=geom(), W0=g.w, H0=g.h, x, y;
+  var sx=ox%tw; if(sx>0) sx-=tw;
+  var sy=oy%th; if(sy>0) sy-=th;
   for(y=sy; y<H0; y+=th) for(x=sx; x<W0; x+=tw) c.drawImage(img, x, y);
 }
 function nP(n){ return FXA.simple? Math.max(3, Math.round(n*0.5)) : n; }
@@ -225,8 +240,9 @@ function drawRain(c, wt, t, dt){
   c.save();
   c.beginPath(); c.rect(0,0,W0,H0); c.clip();
   c.globalAlpha=wt*0.9;
-  tileDraw(c, C.rainFar, t*250, t*520);
-  tileDraw(c, C.rainNear, t*420, t*900);
+  /* v869: 비는 전부 한 방향(왼쪽 아래) — 텍스처 이동벡터 = 빗줄기 기울기(-0.17, 1) × 속도, 빗방울 파티클과 동일 */
+  tileDraw(c, C.rainFar, -t*260*0.17, t*260);
+  tileDraw(c, C.rainNear, -t*470*0.17, t*470);
   c.restore();
   /* 빗줄기 파티클(근경) */
   c.strokeStyle='rgba(222,238,255,'+(0.34*wt).toFixed(3)+')'; c.lineWidth=1.1; c.lineCap='round';

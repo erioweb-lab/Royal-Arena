@@ -26,8 +26,7 @@ def serve():
     return p
 
 def url():
-    if BASE.startswith('http://127.0.0.1:4183'):
-        return f'http://127.0.0.1:{PORT}/index.html'
+    # v869: 자체 서버를 띄우지 않는다(재실행 시 EADDRINUSE). 게이트 러너가 4183 서버를 띄워 두고 CARD_BASE 를 준다.
     return BASE
 
 TBL = """()=>{
@@ -144,8 +143,10 @@ async def run(pw, bad, info):
             bad.append(f"한파 냉기 100 → {t['apply']['ice100_cold']} (기대 140)")
         if not t.get('patched'):
             bad.append('dealDamage 래퍼 미설치')
-        if 'v868' not in (t.get('ver') or ''):
-            bad.append(f"verchip={t.get('ver')}")
+        bld = await pg.evaluate("()=>fetch('version.json?t='+Date.now()).then(r=>r.json()).then(j=>j.build).catch(()=>null)")
+        info['build']=bld
+        if not bld or (t.get('ver') or '') != 'v'+str(bld).lstrip('v'):
+            bad.append(f"verchip={t.get('ver')} version.json={bld}")
 
         # 전투 시작
         st = await pg.evaluate("()=>{ try{ if(typeof startMatch==='function'){ startMatch('classic'); return 'startMatch'; } }catch(e){} const b=document.getElementById('btn-start'); if(b){ b.click(); return 'click'; } return 'none'; }")
@@ -169,6 +170,28 @@ async def run(pw, bad, info):
             if d['phys100_rain'] != 95: bad.append(f"실측 폭우 물리 100 → {d['phys100_rain']} (기대 95)")
             if d['spellkey_fire_rain'] != 50: bad.append(f"주문브리지 폭우 화염 100 → {d['spellkey_fire_rain']} (기대 50)")
             if d['source_wizard_rain'] != 50: bad.append(f"유닛source 마법사 폭우 100 → {d['source_wizard_rain']} (기대 50)")
+        # 타워 공격도 동일 배율 (v869) — 타워 원소 = 맵 원소
+        tw = await pg.evaluate("""()=>{ const t=(towers||[]).find(q=>q.team==='blue'&&!q.dead&&q.kind==='princess'); const tw=(towers||[]).find(q=>q.team==='red'&&!q.dead&&q.kind==='princess');
+          if(!t||!tw) return {err:'no tower'};
+          const el=(window.__raTowerElem?window.__raTowerElem(t):null); if(!el) return {err:'no __raTowerElem'};
+          const out={elem:el, map:(window.__mapTheme&&window.__mapTheme.key&&window.__mapTheme.key())||null, res:{}};
+          for(const w of ['clear','rain','cold','fog']){
+            window.__raWeatherSet(w,false);
+            const mul=window.__raWeatherTable[w][el];
+            const expect=Math.max(1, mul<1?Math.floor(100*mul):Math.round(100*mul));
+            const a=tw.hp; tw.shield=0; window.dealDamage(tw,100,'blue',false,t);
+            out.res[w]={mul:mul, expect:expect, got:Math.round(a-tw.hp)};
+          }
+          return out; }""")
+        info['tower']=tw
+        if tw.get('err'):
+            bad.append('TOWER: '+tw['err'])
+        else:
+            for w_, v_ in tw['res'].items():
+                if v_['got'] != v_['expect']:
+                    bad.append(f"타워 공격 {w_} elem={tw['elem']} 100 → {v_['got']} (기대 {v_['expect']}, mul {v_['mul']})")
+            if all(abs(v_['mul']-1) < 1e-9 for v_ in tw['res'].values()):
+                bad.append(f"타워 원소 {tw['elem']} — 날씨 배율이 전부 1")
 
         # 사거리 — 안개
         await pg.evaluate("()=>{ window.__raWeatherSet('fog',false); P.elixir=10; }")
@@ -238,17 +261,15 @@ async def run(pw, bad, info):
 
 async def main():
     srv = None
-    if url().startswith(f'http://127.0.0.1:{PORT}'):
-        srv = serve()
     from playwright.async_api import async_playwright
     bad=[]; info={}
     try:
         async with async_playwright() as pw:
             await run(pw, bad, info)
     finally:
-        if srv: srv.terminate()
+        pass
     print('INFO', {k:v for k,v in info.items() if k in ('start','scene','hook','fx')})
-    for k in ('tbl','dmg','fog','rain','clear','px'):
+    for k in ('tbl','dmg','tower','fog','rain','clear','px'):
         if k in info: print(' ', k, info[k])
     if bad:
         print('WEATHER_MULT:FAIL')
