@@ -18,11 +18,14 @@ function wid(){ try{ return (window.__raWeather&&window.__raWeather.w)||'clear';
 function perf(){ return (typeof performance!=='undefined'&&performance.now)?performance.now():Date.now(); }
 
 /* ══════════════════ ① 원소별 피해 배율 — 단일 진실원 ══════════════════ */
+/* v870: 모든 원소가 날씨에 따라 30% 이상 달라지도록 재설계 (원소별 max/min >= 1.30, 날씨별 내부 스프레드도 >= 1.30)
+   폭우 화염 0.50·번개 1.50 / 한파 냉기 1.40·화염 0.70 / 안개 망령 1.30·신성 0.80 / 맑음 화염·신성 1.15·냉기·망령 0.85
+   물리(타워 고정 원소 포함)도 맑음 1.05 ↔ 안개 0.80 로 31% 차이 */
 var WDMG={
-  clear:{fire:1.10, ice:0.95, thunder:1.00, poison:1.00, earth:1.00, holy:1.05, shadow:0.95, time:1.00, physical:1.00},
-  rain :{fire:0.50, ice:1.00, thunder:1.50, poison:0.80, earth:0.85, holy:1.00, shadow:1.05, time:1.00, physical:0.95},
-  cold :{fire:0.75, ice:1.40, thunder:1.00, poison:0.85, earth:1.00, holy:1.00, shadow:1.00, time:0.95, physical:1.00},
-  fog  :{fire:1.00, ice:1.00, thunder:1.00, poison:1.10, earth:1.00, holy:0.90, shadow:1.10, time:1.05, physical:1.00}
+  clear:{fire:1.15, ice:0.85, thunder:1.00, poison:0.90, earth:1.05, holy:1.15, shadow:0.85, time:0.95, physical:1.05},
+  rain :{fire:0.50, ice:1.00, thunder:1.50, poison:0.70, earth:0.80, holy:1.00, shadow:1.15, time:1.10, physical:0.85},
+  cold :{fire:0.70, ice:1.40, thunder:0.95, poison:0.75, earth:0.90, holy:1.00, shadow:1.05, time:0.85, physical:0.95},
+  fog  :{fire:0.95, ice:1.00, thunder:0.90, poison:1.25, earth:0.95, holy:0.80, shadow:1.30, time:1.20, physical:0.80}
 };
 window.__raWeatherTable=WDMG;
 
@@ -55,12 +58,8 @@ window.__raWeatherApplyDmg=function(dmg, elem){ return scaleDmg(dmg, window.__ra
    맵 원소(g27 보스 원소 id → 없으면 g43 BY_THEME 과 같은 표)로 판정해 유닛과 동일한 WDMG 배율을 받는다. */
 var KNOWN_EL={fire:1,ice:1,thunder:1,earth:1,poison:1,holy:1,shadow:1,time:1,physical:1};
 var THEME_ELEM={royal:'holy',frost:'ice',lava:'fire',waste:'earth',abyss:'poison',sky:'thunder',tomb:'shadow',dusk:'time',divine:'holy'};
-function towerElem(t){
-  try{
-    if(window.__bossElemInfo){ var bi=window.__bossElemInfo(); var bid=bi&&bi.id&&String(bi.id).toLowerCase(); if(bid&&KNOWN_EL[bid]) return bid; }
-  }catch(e){}
-  try{ var k=(window.__mapTheme&&window.__mapTheme.key&&window.__mapTheme.key())||'royal'; return THEME_ELEM[k]||'physical'; }catch(e){ return 'physical'; }
-}
+/* v870: 타워는 물리 속성 고정 (사용자 지시) — v869 의 맵 원소 판정 폐기. 물리 행(맑음 1.05·폭우 0.85·한파 0.95·안개 0.80)만 적용 */
+function towerElem(t){ return 'physical'; }
 window.__raTowerElem=towerElem;
 function elemOfHit(source, fromSpell){
   try{

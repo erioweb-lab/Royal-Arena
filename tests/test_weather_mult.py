@@ -124,17 +124,27 @@ async def run(pw, bad, info):
 
         t = await pg.evaluate(TBL)
         info['tbl']=t
-        E = {
-          'clear.fire':1.10,'clear.ice':0.95,'clear.thunder':1.00,'clear.holy':1.05,'clear.shadow':0.95,
-          'rain.fire':0.50,'rain.ice':1.00,'rain.thunder':1.50,'rain.poison':0.80,'rain.earth':0.85,'rain.physical':0.95,
-          'cold.fire':0.75,'cold.ice':1.40,'cold.time':0.95,'cold.poison':0.85,
-          'fog.poison':1.10,'fog.holy':0.90,'fog.shadow':1.10,'fog.time':1.05,'fog.fire':1.00,
+        FULL = {
+          'clear':{'fire':1.15,'ice':0.85,'thunder':1.00,'poison':0.90,'earth':1.05,'holy':1.15,'shadow':0.85,'time':0.95,'physical':1.05},
+          'rain' :{'fire':0.50,'ice':1.00,'thunder':1.50,'poison':0.70,'earth':0.80,'holy':1.00,'shadow':1.15,'time':1.10,'physical':0.85},
+          'cold' :{'fire':0.70,'ice':1.40,'thunder':0.95,'poison':0.75,'earth':0.90,'holy':1.00,'shadow':1.05,'time':0.85,'physical':0.95},
+          'fog'  :{'fire':0.95,'ice':1.00,'thunder':0.90,'poison':1.25,'earth':0.95,'holy':0.80,'shadow':1.30,'time':1.20,'physical':0.80},
         }
+        E = {w+'.'+e: FULL[w][e] for w in FULL for e in FULL[w]}
         for k,v in E.items():
             w,e = k.split('.')
             got = t[w][e]
             if abs(got-v) > 1e-9:
                 bad.append(f"WDMG {k}={got} (기대 {v})")
+        # v870: 날씨가 바뀌면 원소별 피해가 30% 이상 달라져야 한다 (원소별 max/min >= 1.30, 날씨별 내부 스프레드 >= 1.30)
+        for e_ in FULL['clear']:
+            vv = [FULL[w][e_] for w in FULL]
+            if max(vv)/min(vv) < 1.30 - 1e-9:
+                bad.append(f'원소 {e_} 날씨 간 차이 {max(vv)/min(vv):.2f} < 1.30 ({vv})')
+        for w_ in FULL:
+            vv = list(FULL[w_].values())
+            if max(vv)/min(vv) < 1.30 - 1e-9:
+                bad.append(f'날씨 {w_} 원소 간 스프레드 {max(vv)/min(vv):.2f} < 1.30')
         if t['apply']['fire150_rain'] != 75:
             bad.append(f"폭우 화염 150 → {t['apply']['fire150_rain']} (기대 75)")
         if t['apply']['thunder110_rain'] != 165:
@@ -164,10 +174,10 @@ async def run(pw, bad, info):
             bad.append('DMG: '+d['err'])
         else:
             if d['fire150_rain'] != 75: bad.append(f"실측 폭우 화염 150 → {d['fire150_rain']} (기대 75)")
-            if d['fire150_clear'] != 165: bad.append(f"실측 맑음 화염 150 → {d['fire150_clear']} (기대 165)")
+            if d['fire150_clear'] != 173: bad.append(f"실측 맑음 화염 150 → {d['fire150_clear']} (기대 173)")
             if d['thunder110_rain'] != 165: bad.append(f"실측 폭우 번개 110 → {d['thunder110_rain']} (기대 165)")
             if d['ice100_cold'] != 140: bad.append(f"실측 한파 냉기 100 → {d['ice100_cold']} (기대 140)")
-            if d['phys100_rain'] != 95: bad.append(f"실측 폭우 물리 100 → {d['phys100_rain']} (기대 95)")
+            if d['phys100_rain'] != 85: bad.append(f"실측 폭우 물리 100 → {d['phys100_rain']} (기대 85)")
             if d['spellkey_fire_rain'] != 50: bad.append(f"주문브리지 폭우 화염 100 → {d['spellkey_fire_rain']} (기대 50)")
             if d['source_wizard_rain'] != 50: bad.append(f"유닛source 마법사 폭우 100 → {d['source_wizard_rain']} (기대 50)")
         # 타워 공격도 동일 배율 (v869) — 타워 원소 = 맵 원소
@@ -193,12 +203,53 @@ async def run(pw, bad, info):
             if all(abs(v_['mul']-1) < 1e-9 for v_ in tw['res'].values()):
                 bad.append(f"타워 원소 {tw['elem']} — 날씨 배율이 전부 1")
 
+        # v870: 유닛 → 타워 공격 실측 (근접 물리·원거리 화염) — 날씨 배율이 그대로 적용돼야 한다
+        ut = await pg.evaluate("""async()=>{ const W=ms=>new Promise(r=>setTimeout(r,ms));
+          const tw=(towers||[]).find(q=>q.team==='red'&&!q.dead&&q.kind==='princess')||(towers||[]).find(q=>q.team==='red'&&!q.dead);
+          if(!tw) return {err:'no red tower'};
+          const kn={key:'knight',team:'blue',c:{range:0.9,dmg:100,hs:1.1,elem:null},x:tw.x,y:tw.y+0.8,r:0.45,hp:1200,maxHp:1200,dead:false};
+          const wiz={key:'wizard',team:'blue',c:{range:5.0,dmg:100,hs:1.0,elem:null},x:tw.x,y:tw.y+3,r:0.4,hp:420,maxHp:420,dead:false};
+          units.push(kn); units.push(wiz);
+          /* v870: 측정 격리 — 전투 루프를 멈춰(사망 타이머만 유지) AI 유닛의 동시 타격·이동을 차단. 투사체는 계속 날아와 명중한다 */
+          const __ov=S.over, __et=S.endTimer; S.over=true; S.endTimer=9999;
+          const out={melee:{}, ranged:{}, elemWiz:(window.__raWeatherElemOf?window.__raWeatherElemOf(wiz):null), elemKn:(window.__raWeatherElemOf?window.__raWeatherElemOf(kn):null)};
+          for(const w of ['clear','rain','cold','fog']){
+            window.__raWeatherSet(w,false);
+            if(tw.hp<tw.maxHp*0.3) tw.hp=tw.maxHp;
+            tw.shield=0; tw.burnT=0; tw.slowT=0; tw.stun=0; tw.frozenT=0; tw.rotT=0;
+            const h0=tw.hp; try{ hitTarget(kn,tw,100); }catch(e){ out.melee[w]='err'; }
+            out.melee[w]=Math.round(h0-tw.hp);
+            if(tw.hp<tw.maxHp*0.3) tw.hp=tw.maxHp;
+            tw.shield=0; tw.burnT=0; tw.slowT=0; tw.stun=0; tw.frozenT=0; tw.rotT=0;
+            const h1=tw.hp; try{ hitTarget(wiz,tw,100); }catch(e){ out.ranged[w]='err'; }
+            const t0=performance.now(); while(Math.abs(h1-tw.hp)<0.001 && performance.now()-t0<2500){ await W(25); }
+            out.ranged[w]=Math.round(h1-tw.hp);
+          }
+          S.over=__ov; S.endTimer=__et; try{ units.splice(units.indexOf(kn),1); units.splice(units.indexOf(wiz),1); }catch(e){}
+          return out; }""")
+        info['unit_tower']=ut
+        if ut.get('err'): bad.append('UNIT_TOWER: '+ut['err'])
+        else:
+            for w_,v_ in {'clear':105,'rain':85,'cold':95,'fog':80}.items():
+                if ut['melee'].get(w_) != v_: bad.append(f"기사(물리)→타워 {w_} {ut['melee'].get(w_)} (기대 {v_})")
+            for w_,v_ in {'clear':115,'rain':50,'cold':70,'fog':95}.items():
+                if ut['ranged'].get(w_) != v_: bad.append(f"마법사(화염)→타워 {w_} {ut['ranged'].get(w_)} (기대 {v_})")
+
+        async def wait_rng(want_s, want_k, tries=14):
+            v = None
+            for _ in range(tries):
+                await pg.wait_for_timeout(250)
+                v = await pg.evaluate("()=>{ const u=(units||[]).filter(q=>!q.dead&&q.key==='sniper'&&q.team==='blue')[0]; const k=(towers||[]).filter(q=>!q.dead&&q.kind==='king').map(q=>+q.range.toFixed(3)); return {s:u?+u.c.range.toFixed(2):null, k:k}; }")
+                if v['s'] is not None and v['k'] and abs(v['s']-want_s) < 0.02 and all(abs(x-want_k) < 0.02 for x in v['k']):
+                    return v
+            return v
+
         # 사거리 — 안개
         await pg.evaluate("()=>{ window.__raWeatherSet('fog',false); P.elixir=10; }")
         await pg.evaluate("()=>{ P.elixir=10; spawnCard('sniper','blue',5,24); spawnCard('musketeer','blue',7,24); spawnCard('wizard','blue',9,24); spawnCard('archers','blue',11,24); spawnCard('sniper','red',5,8); spawnCard('catapult','red',7,8); spawnCard('knight','blue',13,24); }")
         await pg.wait_for_timeout(600)
         await pg.evaluate("()=>{ window.__raWeatherSet('fog',false); }")
-        await pg.wait_for_timeout(500)
+        await wait_rng(1.0, 3.85)
         gf = await pg.evaluate("()=>{ const r={}; const pick=[['sniper','blue'],['musketeer','blue'],['wizard','blue'],['archers','blue'],['sniper','red'],['catapult','red'],['knight','blue']]; for(const [k,team] of pick){ const u=(units||[]).filter(q=>!q.dead&&q.key===k&&q.team===team)[0]; if(u) r[k+'_'+team]=+u.c.range.toFixed(3); } const t=(towers||[]).filter(q=>!q.dead); r.king=t.filter(q=>q.kind==='king').map(q=>+q.range.toFixed(3)); r.princess=t.filter(q=>q.kind==='princess').map(q=>+q.range.toFixed(3)); return r; }")
         info['fog']=gf
         for k in ['sniper_blue','musketeer_blue','wizard_blue','archers_blue','sniper_red','catapult_red']:
@@ -217,7 +268,7 @@ async def run(pw, bad, info):
 
         # 폭우 전환 → 원복 확인(-0.15, 타워 원복)
         await pg.evaluate("()=>{ window.__raWeatherSet('rain',false); }")
-        await pg.wait_for_timeout(500)
+        await wait_rng(8.35, 7.0)
         gr = await pg.evaluate("()=>{ const r={}; const u=(units||[]).filter(q=>!q.dead&&q.key==='sniper'&&q.team==='blue')[0]; if(u) r.sniper=+u.c.range.toFixed(3); const t=(towers||[]).filter(q=>!q.dead); r.king=t.filter(q=>q.kind==='king').map(q=>+q.range.toFixed(3)); r.princess=t.filter(q=>q.kind==='princess').map(q=>+q.range.toFixed(3)); return r; }")
         info['rain']=gr
         if gr.get('sniper') is not None and abs(gr['sniper']-8.35) > 0.011: bad.append(f'폭우 sniper range={gr["sniper"]} (기대 8.35)')
@@ -225,7 +276,7 @@ async def run(pw, bad, info):
             if abs(kr-7.0) > 0.011: bad.append(f'폭우 king range={kr} (기대 7.0 원복)')
         # 맑음 전환 → 완전 원복
         await pg.evaluate("()=>{ window.__raWeatherSet('clear',false); }")
-        await pg.wait_for_timeout(500)
+        await wait_rng(8.5, 7.0)
         gc = await pg.evaluate("()=>{ const r={}; const u=(units||[]).filter(q=>!q.dead&&q.key==='sniper'&&q.team==='blue')[0]; if(u) r.sniper=+u.c.range.toFixed(3); const u2=(units||[]).filter(q=>!q.dead&&q.key==='musketeer'&&q.team==='blue')[0]; if(u2) r.musketeer=+u2.c.range.toFixed(3); const t=(towers||[]).filter(q=>!q.dead); r.king=t.filter(q=>q.kind==='king').map(q=>+q.range.toFixed(3)); r.princess=t.filter(q=>q.kind==='princess').map(q=>+q.range.toFixed(3)); return r; }")
         info['clear']=gc
         if gc.get('sniper') is not None and abs(gc['sniper']-8.5) > 0.011: bad.append(f'맑음 sniper range={gc["sniper"]} (기대 8.5)')
@@ -269,7 +320,7 @@ async def main():
     finally:
         pass
     print('INFO', {k:v for k,v in info.items() if k in ('start','scene','hook','fx')})
-    for k in ('tbl','dmg','tower','fog','rain','clear','px'):
+    for k in ('tbl','dmg','tower','unit_tower','fog','rain','clear','px'):
         if k in info: print(' ', k, info[k])
     if bad:
         print('WEATHER_MULT:FAIL')

@@ -160,10 +160,10 @@ setInterval(function(){
 },120);
 
 /* ---- 화면 칩 (v868: 2줄 — 남은 시간 + 날씨 효과 요약) ---- */
-var SUB={ clear:'\uD654\uC5FC \u00D71.10 \u00B7 \uB0C9\uAE30 \u00D70.95',
-          rain :'\uD654\uC5FC \u00D70.50 \u00B7 \uBC88\uAC1C \u00D71.50',
-          cold :'\uB0C9\uAE30 \u00D71.40 \u00B7 \uD654\uC5FC \u00D70.75',
-          fog  :'\uC6D0\uAC70\uB9AC 1.00 \u00B7 \uD0C0\uC6CC \u00D70.55' };
+var SUB={ clear:'화염·신성 ×1.15 · 냉기 ×0.85',
+          rain :'화염 ×0.50 · 번개 ×1.50',
+          cold :'냉기 ×1.40 · 화염 ×0.70',
+          fog  :'원거리 1.00 · 타워 ×0.55' };
 function paintChip(){
   try{
     var el=document.getElementById('ra-weather-chip');
