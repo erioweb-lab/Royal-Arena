@@ -98,7 +98,7 @@ P8(nseed cost)는 코드 1줄+테스트 기대값 갱신으로 즉시 가능. P1
 
 ---
 ## 8. 보스 리밸런싱 P1~P4 실행 기록 (2026-12-29, v889)
-- 계획 문서 `royal-arena/docs/boss-ladder-rebalance-plan.md`의 P1~P4 전체 구현·검증 완료.
+- 계획 문서 `docs/boss-ladder-rebalance-plan.md`의 P1~P4 전체 구현·검증 완료.
 - G2 헤드리스 실측(리졸버 오버라이드): divine hp 8192(=3200×1.60 diff×1.60 mult)·dmg 229(=185×1.24 dmgMul), tomb dmg 270(dmgMul 1.18)·소환 6기(2회 호출, 재트리거 후에도 6), royal 5120/198 기준선 유지. 페이지 오류 0.
 - P3 구현 교훈: sigAcc 잔량으로 인한 연속 재트리거 시 가드만으로 캡이 깨질 수 있어 사후 절단(`__sk2`)으로 결정론적 ≤6 보장.
 
