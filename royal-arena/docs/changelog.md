@@ -297,3 +297,10 @@
 - **정렬 통일**: `RA_HUD.tools.zoom` 26→30 으로 `−`/배율/`+`/`설정` 높이를 타이머와 같은 30px로.
 - **좁은 화면 보정(≤400px)**: topbar gap 8→4px, 배율 표시 폭 56px(폰트 9.5px), 설정 패딩 6px, 줌 버튼 28px, 칩 패딩 7px — 360px에서도 btn-sound가 화면 밖으로 14px 넘치던 것 해소(실측 overflow 0).
 - **검증**: 390/360/430px 실측 겹침 0·넘침 0, 전 항목 y=6~7·h=30 한 줄. 게이트 32/32.
+
+## v875 — 날씨 효과 슬림 스트립(시안 C): 날씨 변경 시 5초 표시 · 칩 탭 재표시 (2026-12-28)
+- **신규 `#ra-weather-strip` (g32)**: 상단바 아래(top 38px, h 24px, 좌우 4px) 슬림 스트립. 문구는 `__raWeatherTable`(WDMG)에서 공격 최대▲·최소▼ 원소 1쌍 + `__raWeatherMoveTable`(WMOVE)에서 지상·중형·비행을 표시 시점에 계산(하드코딩 없음). 맑음처럼 이동 변화가 없으면 이동 그룹 생략.
+- **표시 규칙**: `setW()`(기상 변화·매치 시작)에서 `stripShow()` → 5,000ms 후 자동 숨김(마감 시각 기준 + paintChip 500ms 워치독). 전투 종료·화면 이탈 시 숨김. 5초 내 재요청은 타이머 리셋.
+- **칩 탭 재표시**: `#ra-weather-chip` 에 `pointer-events:auto`, `role="button"`, `tabindex="0"`, `aria-label="날씨 효과 다시 보기"` + click/Enter/Space → `stripShow()`. 눌림 피드백 추가.
+- **반응형**: ≤380px 폰트 9.5px·간격 5px·패딩 7px. `prefers-reduced-motion` 시 트랜지션 생략.
+- **테스트**: `tests/test_weather_strip.py` 신규 — 시작직후 표시/5초 숨김/강제 변경 4날씨 문구/칩 탭·재탭 연장/숨김 상태/390·360 좌표(상단바 36 위·약점칩 64 아래·겹침 0·넘침 0). 게이트 33/33.

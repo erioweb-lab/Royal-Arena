@@ -50,6 +50,7 @@ function setW(id, announce){
     try{ fx.push({x:9,y:16,t:0,dur:0.7,kind:'ring',col:'rgba(255,255,255,.55)'}); }catch(e){}
   }
   try{ paintChip(); }catch(e){}
+  try{ stripShow(id); }catch(e){}
   return prev!==id;
 }
 window.__raWeatherSet=function(id,announce){ return setW(id,announce); };
@@ -168,10 +169,10 @@ var SUBT={ clear:'화염·신성 ×1.15', rain:'번개 ×1.50', cold:'냉기 ×1
 function chipStyle(){
   if(document.getElementById('ra-weather-chip-css')) return;
   var st=document.createElement('style'); st.id='ra-weather-chip-css';
-  st.textContent='#ra-weather-chip{display:none;align-items:center;height:30px!important;box-sizing:border-box;padding:0 9px;border-radius:999px;background:rgba(18,24,43,.62);border:1px solid rgba(255,215,110,.5);font:800 11.5px/1 system-ui,sans-serif;letter-spacing:-.3px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}'+
+  st.textContent='#ra-weather-chip{display:none;align-items:center;height:30px!important;box-sizing:border-box;padding:0 9px;border-radius:999px;background:rgba(18,24,43,.62);border:1px solid rgba(255,215,110,.5);font:800 11.5px/1 system-ui,sans-serif;letter-spacing:-.3px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 6px rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}'+
     '#ra-weather-chip .wmn{display:inline-block;overflow:hidden;text-overflow:ellipsis;max-width:100%}'+
     '#ra-weather-chip .wfx{display:none;font:700 10px/1 system-ui,sans-serif;opacity:.92;margin-left:6px}'+
-    '@media (min-width:430px){#ra-weather-chip .wfx{display:inline}}'+'@media (max-width:399px){#ra-weather-chip{padding:0 7px;font-size:11px}}';
+    '@media (min-width:430px){#ra-weather-chip .wfx{display:inline}}'+'@media (max-width:399px){#ra-weather-chip{padding:0 7px;font-size:11px}}'+'#ra-weather-chip:active{filter:brightness(1.25)}#ra-weather-chip:focus-visible{outline:2px solid #ffe08a;outline-offset:2px}';
   document.head.appendChild(st);
 }
 function paintChip(){
@@ -179,6 +180,7 @@ function paintChip(){
     var tb=document.getElementById('topbar');
     var el=document.getElementById('ra-weather-chip');
     if(!el){ el=document.createElement('div'); el.id='ra-weather-chip'; }
+    if(!el.__wxBound){ el.__wxBound=true; el.setAttribute('role','button'); el.setAttribute('tabindex','0'); el.setAttribute('aria-label','날씨 효과 다시 보기'); el.addEventListener('click',function(){ try{ stripShow(ST_.w); }catch(e){} }); el.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); try{ stripShow(ST_.w); }catch(e){} } }); }
     if(tb && el.parentElement!==tb){
       var tm0=document.getElementById('timer');
       if(tm0&&tm0.parentElement===tb) tb.insertBefore(el,tm0.nextSibling); else tb.appendChild(el);
@@ -192,9 +194,64 @@ function paintChip(){
     el.style.color=c.col;
     el.title=(SUB[ST_.w]||'');
     el.style.display=(bt&&bt.scene==='battle')?'inline-flex':'none';
+    try{ var sEl=document.getElementById('ra-weather-strip'); if(sEl&&sEl.style.display!=='none'){ if(!(bt&&bt.scene==='battle'&&!bt.over)||performance.now()>=__stripUntil) sEl.style.display='none'; } }catch(e){}
   }catch(e){}
 }
 setInterval(paintChip,500);
+
+/* ---- v875: 날씨 효과 슬림 스트립 (시안 C) — 날씨 변경/칩 탭 시 5초 표시 후 자동 숨김 ---- */
+var STRIP_MS=5000;
+var STRIP_ELNAME={fire:'화염',ice:'냉기',thunder:'번개',poison:'맹독',earth:'대지',holy:'신성',shadow:'망령',time:'시간',physical:'물리'};
+var STRIP_ORD=['fire','ice','thunder','poison','earth','holy','shadow','time','physical'];
+var __stripUntil=0, __stripTimer=null;
+function stripCss(){
+  if(document.getElementById('ra-weather-strip-css')) return;
+  var st=document.createElement('style'); st.id='ra-weather-strip-css';
+  st.textContent='#ra-weather-strip{position:fixed;left:4px;right:4px;top:calc(38px + env(safe-area-inset-top,0px));height:24px;border-radius:999px;background:rgba(12,18,32,.82);border:1px solid rgba(255,215,110,.45);box-shadow:0 2px 6px rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;gap:7px;padding:0 10px;font:800 10px/1 system-ui,sans-serif;color:#e9eefb;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:99979;transition:opacity .24s ease}'+
+    '#ra-weather-strip .lbl{color:#9fb0c8}#ra-weather-strip .up{color:#7ef0b0}#ra-weather-strip .dn{color:#ff8b7a}#ra-weather-strip .div{width:1px;height:14px;background:rgba(255,255,255,.25);flex:0 0 1px}'+
+    '@media (max-width:380px){#ra-weather-strip{font-size:9.5px;gap:5px;padding:0 7px}}'+
+    '@media (prefers-reduced-motion: reduce){#ra-weather-strip{transition:none}}';
+  document.head.appendChild(st);
+}
+function stripHtml(wid){
+  var w=wid||ST_.w, tbl=window.__raWeatherTable||null, mv=window.__raWeatherMoveTable||null;
+  var atk='', mov='', i;
+  if(tbl&&tbl[w]){
+    var row=tbl[w], mn=null, mx=null;
+    for(i=0;i<STRIP_ORD.length;i++){ var k=STRIP_ORD[i], v=row[k]; if(v==null) continue;
+      if(mx===null||v>row[mx]) mx=k; if(mn===null||v<row[mn]) mn=k; }
+    if(mx!==null&&mn!==null&&mx!==mn&&Math.abs(row[mx]-row[mn])>1e-9){
+      atk='<span class="lbl">공격</span><span>'+STRIP_ELNAME[mx]+' '+row[mx].toFixed(2)+'<span class="up">▲</span></span><span>'+STRIP_ELNAME[mn]+' '+row[mn].toFixed(2)+'<span class="dn">▼</span></span>';
+    }
+  }
+  if(mv&&mv[w]){
+    var r2=mv[w];
+    if(Math.abs(r2.ground-1)>1e-9||Math.abs(r2.heavy-1)>1e-9||Math.abs(r2.flying-1)>1e-9){
+      mov='<span class="lbl">이동</span><span>지상 '+r2.ground.toFixed(2)+'</span><span>중형 '+r2.heavy.toFixed(2)+'</span><span>비행 '+r2.flying.toFixed(2)+'</span>';
+    }
+  }
+  if(!atk&&!mov) return '';
+  return atk+((atk&&mov)?'<span class="div"></span>':'')+mov;
+}
+function stripHide(){ try{ var e=document.getElementById('ra-weather-strip'); if(e) e.style.display='none'; }catch(e){} __stripUntil=0; try{ if(__stripTimer){ clearTimeout(__stripTimer); __stripTimer=null; } }catch(e){} }
+function stripShow(wid){
+  try{
+    var bt=ST(); if(!bt||bt.scene!=='battle'||bt.over) return;
+    stripCss();
+    var el=document.getElementById('ra-weather-strip');
+    if(!el){ el=document.createElement('div'); el.id='ra-weather-strip'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
+    var html=stripHtml(wid); if(!html){ stripHide(); return; }
+    if(el.__wxshtml!==html){ el.innerHTML=html; el.__wxshtml=html; }
+    el.style.display='flex';
+    __stripUntil=performance.now()+STRIP_MS;
+    try{ if(__stripTimer) clearTimeout(__stripTimer); }catch(e){}
+    __stripTimer=setTimeout(function(){ try{ if(performance.now()>=__stripUntil-30) stripHide(); }catch(e){} }, STRIP_MS);
+  }catch(e){}
+}
+window.__raWeatherStripShow=function(w){ stripShow(w||ST_.w); };
+window.__raWeatherStripHide=stripHide;
+window.__raWeatherStripNow=function(){ var e=document.getElementById('ra-weather-strip'); return { shown: !!(e&&e.style.display!=='none'), text: e?e.innerText:'', until:+__stripUntil.toFixed(0), ms:STRIP_MS }; };
+
 
 try{ if(typeof startMatch==='function'){ var __sm=startMatch;
   startMatch=function(){ var r=__sm.apply(null,arguments); begin(); return r; }; } }catch(e){}

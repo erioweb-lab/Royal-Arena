@@ -164,3 +164,11 @@
 - 적용 지점: `g1a moveUnit` 의 속도식에 `window.__raWeatherMove(u)` 를 곱한다(둔화·시간감속·유물 배율과 곱연산, 양 진영 동일).
 - 분류: 비행 = `u.c.flying`, 중형 = giant·golem·golemm·boss, 그 외 지상.
 - 검증: 배율 API 4유닛×4날씨 + `moveUnit(u,1)` 실이동 거리 비율(날씨/맑음) 일치.
+
+
+## 12. v875 — 시안 C 슬림 스트립 (승인 구현)
+
+- 상단바 바로 아래 `#ra-weather-strip` (top 38px, h 24px, 좌우 4px). 문구: `공격 <최대 원소> <배율>▲ <최소 원소> <배율>▼ ｜ 이동 지상 … 중형 … 비행 …` (맑음은 이동 그룹 생략).
+- 데이터: `WDMG`·`WMOVE`(g54)에서 표시 시점에 계산.
+- 표시: `setW()` 트리거(기상 변화·매치 시작) → 5초 후 자동 숨김. 칩(`#ra-weather-chip`) 탭 → 다시 5초. 5초 내 재탭은 리셋. 전투 종료/화면 이탈 시 숨김.
+- 검증: `tests/test_weather_strip.py`.
