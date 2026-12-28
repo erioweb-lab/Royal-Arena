@@ -2,7 +2,7 @@
 """v868 — 날씨 강화 게이트
 ① WDMG 표 값(폭우 화염 0.50·번개 1.50, 한파 냉기 1.40·화염 0.75, 맑음 화염 1.10)
 ② 실제 피해 경로: dealDamage 래퍼가 폭우 화염을 0.50(하한, 내림)로, 번개를 1.50으로 적용
-③ 안개 사거리: 원거리(range>1.6) 아군·적 유닛 = 1.00타일, 근거리 불변, 타워 ×0.55(4.125/3.85)
+③ 안개 사거리(v884): 원거리(range>1.6) 아군·적 유닛 ×0.50, 근거리 불변, 타워 ×0.50(3.50/3.75)
 ④ 날씨 전환 시 원거리·타워 사거리·피해 배율 즉시 원복
 ⑤ 전장 아트: render 훅 설치 + 날씨 4종 캔버스 평균색 차이(실제 픽셀 샘플)
 """
@@ -278,20 +278,23 @@ async def run(pw, bad, info):
         await pg.evaluate("()=>{ P.elixir=10; spawnCard('sniper','blue',5,24); spawnCard('musketeer','blue',7,24); spawnCard('wizard','blue',9,24); spawnCard('archers','blue',11,24); spawnCard('sniper','red',5,8); spawnCard('catapult','red',7,8); spawnCard('knight','blue',13,24); }")
         await pg.wait_for_timeout(600)
         await pg.evaluate("()=>{ window.__raWeatherSet('fog',false); }")
-        await wait_rng(1.0, 3.85)
-        gf = await pg.evaluate("()=>{ const r={}; const pick=[['sniper','blue'],['musketeer','blue'],['wizard','blue'],['archers','blue'],['sniper','red'],['catapult','red'],['knight','blue']]; for(const [k,team] of pick){ const u=(units||[]).filter(q=>!q.dead&&q.key===k&&q.team===team)[0]; if(u) r[k+'_'+team]=+u.c.range.toFixed(3); } const t=(towers||[]).filter(q=>!q.dead); r.king=t.filter(q=>q.kind==='king').map(q=>+q.range.toFixed(3)); r.princess=t.filter(q=>q.kind==='princess').map(q=>+q.range.toFixed(3)); return r; }")
+        await wait_rng(4.25, 3.50)
+        gf = await pg.evaluate("()=>{ const r={}; const pick=[['sniper','blue'],['musketeer','blue'],['wizard','blue'],['archers','blue'],['sniper','red'],['catapult','red'],['knight','blue']]; for(const [k,team] of pick){ const u=(units||[]).filter(q=>!q.dead&&q.key===k&&q.team===team)[0]; if(u){ r[k+'_'+team]=+u.c.range.toFixed(3); r[k+'_base']=+(u.__wBase!==undefined?u.__wBase:u.c.range).toFixed(3); } } const t=(towers||[]).filter(q=>!q.dead); r.king=t.filter(q=>q.kind==='king').map(q=>+q.range.toFixed(3)); r.princess=t.filter(q=>q.kind==='princess').map(q=>+q.range.toFixed(3)); return r; }")
         info['fog']=gf
         for k in ['sniper_blue','musketeer_blue','wizard_blue','archers_blue','sniper_red','catapult_red']:
             if k not in gf:
                 bad.append(f'안개 유닛 누락 {k}')
-            elif abs(gf[k]-1.0) > 0.011:
-                bad.append(f'안개 {k} range={gf[k]} (기대 1.0)')
+            else:
+                base=gf.get(k+'_base')
+                exp=None if base is None else round(base*0.5,3)   # v884: 안개 원거리 ×0.50
+                if exp is None or abs(gf[k]-exp) > 0.011:
+                    bad.append(f'안개 {k} range={gf[k]} (기대 base×0.50={exp})')
         if gf.get('knight_blue') is not None and abs(gf['knight_blue']-0.9) > 0.011:
             bad.append(f"안개 근거리 knight range={gf['knight_blue']} (기대 0.9 유지)")
         for kr in (gf.get('king') or []):
-            if abs(kr-3.85) > 0.011: bad.append(f'안개 king range={kr} (기대 3.85)')
+            if abs(kr-3.50) > 0.011: bad.append(f'안개 king range={kr} (기대 3.50)')
         for pr in (gf.get('princess') or []):
-            if abs(pr-4.125) > 0.011: bad.append(f'안개 princess range={pr} (기대 4.125)')
+            if abs(pr-3.75) > 0.011: bad.append(f'안개 princess range={pr} (기대 3.75)')
         if len(gf.get('king') or []) < 2 or len(gf.get('princess') or []) < 2:
             bad.append(f"타워 수 부족 king={gf.get('king')} princess={gf.get('princess')}")
 

@@ -91,14 +91,14 @@ try{
 }catch(e){}
 
 /* v868: 사거리 보정 — 양 진영 유닛 + 타워 (기획서 docs/weather-plan.md 승인안)
-   · 안개: 원거리(range>1.6) 유닛 → 1.00타일(근접 표준값). 근거리 유닛은 기본 사거리 유지
-   · 안개 타워 예외: 기본 ×0.55 (프린세스 7.5→4.125 · 킹 7.0→3.85) — 타워까지 1.0이면 방어 붕괴
+   · 안개(v884): 원거리(range>1.6) 유닛 사거리 ×0.50. 근거리 유닛은 기본 사거리 유지
+   · 안개 타워(v884): 기본 ×0.50 (프린세스 7.5→3.75 · 킹 7.0→3.50)
    · 폭우 −0.15 · 한파 −0.10 (전 유닛·양 팀), 맑음 0
    · 기본 사거리(__wBase / __wBaseR)에서 매번 재계산 → 날씨 전환 시 즉시 원복·누수 없음 */
-var FOG_UNIT_RANGE=1.00, FOG_TOWER_MUL=0.55, MELEE_MAX=1.6;
+var FOG_UNIT_MUL=0.50, FOG_TOWER_MUL=0.50, MELEE_MAX=1.6;
 function rangeBase(u){ if(u.__wBase===undefined){ u.__wBase=(u.c&&typeof u.c.range==='number')?u.c.range:1; } return u.__wBase; }
 function wantRangeU(base, wid2){
-  if(wid2==='fog') return (base>MELEE_MAX)?FOG_UNIT_RANGE:base;
+  if(wid2==='fog') return (base>MELEE_MAX)?Math.max(0.4,base*FOG_UNIT_MUL):base;
   var add=(W[wid2]&&typeof W[wid2].range==='number')?W[wid2].range:0;
   return Math.max(0.4, base+add);
 }
@@ -108,7 +108,7 @@ function wantRangeT(base, wid2){
 }
 window.__raWeatherRangeWant=wantRangeU;
 window.__raWeatherTowerWant=wantRangeT;
-window.__raWeatherRangeConst={fogUnit:FOG_UNIT_RANGE, fogTower:FOG_TOWER_MUL, meleeMax:MELEE_MAX};
+window.__raWeatherRangeConst={fogUnit:FOG_UNIT_MUL, fogTower:FOG_TOWER_MUL, meleeMax:MELEE_MAX};
 var __wRangeLoop=setInterval(function(){
   try{
     var g=ST(); if(!g||g.scene!=='battle') return;
@@ -164,8 +164,8 @@ setInterval(function(){
 var SUB={ clear:'화염·신성 ×1.15 · 냉기 ×0.85',
           rain :'화염 ×0.50 · 번개 ×1.50',
           cold :'냉기 ×1.40 · 화염 ×0.70',
-          fog  :'원거리 1.00 · 타워 ×0.55' };
-var SUBT={ clear:'화염·신성 ×1.15', rain:'번개 ×1.50', cold:'냉기 ×1.40', fog:'원거리 1.00' };
+          fog  :'원거리 ×0.50 · 타워 ×0.50' };
+var SUBT={ clear:'화염·신성 ×1.15', rain:'번개 ×1.50', cold:'냉기 ×1.40', fog:'원거리 ×0.50' };
 function chipStyle(){
   if(document.getElementById('ra-weather-chip-css')) return;
   var st=document.createElement('style'); st.id='ra-weather-chip-css';

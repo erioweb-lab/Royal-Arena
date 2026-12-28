@@ -114,7 +114,7 @@ async def main():
 
             rg = await pg.evaluate(RANGE)
             chk(len(rg['clear']) == 3 and all(abs(x - 0.9) < 0.01 for x in rg['clear']), f'{w}x{h} 맑음 사거리 0.9 x3')
-            chk(len(rg['fog']) == 3 and all(abs(x - 0.9) < 0.01 for x in rg['fog']), f'{w}x{h} 안개 근거리 사거리 0.9 유지(v868: 원거리만 1.00)')
+            chk(len(rg['fog']) == 3 and all(abs(x - 0.9) < 0.01 for x in rg['fog']), f'{w}x{h} 안개 근거리 사거리 0.9 유지(v884: 원거리만 ×0.50)')
             chk(all(abs(x - 0.9) < 0.01 for x in rg['back']), f'{w}x{h} 맑음 복귀 원복')
 
             # 타이밍 플레이크 대응: 1차 실패 시 400ms 대기 후 1회 재측정(단언 자체는 동일)
