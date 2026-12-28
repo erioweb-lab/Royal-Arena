@@ -159,41 +159,39 @@ setInterval(function(){
   }catch(e){}
 },120);
 
-/* ---- 화면 칩 (v868: 2줄 — 남은 시간 + 날씨 효과 요약) ---- */
+/* ---- 화면 칩 (v874: 상단바 한 줄 편입 — 타이머 옆 flex 항목, 1줄 고정, 겹침 없음) ---- */
 var SUB={ clear:'화염·신성 ×1.15 · 냉기 ×0.85',
           rain :'화염 ×0.50 · 번개 ×1.50',
           cold :'냉기 ×1.40 · 화염 ×0.70',
           fog  :'원거리 1.00 · 타워 ×0.55' };
+var SUBT={ clear:'화염·신성 ×1.15', rain:'번개 ×1.50', cold:'냉기 ×1.40', fog:'원거리 1.00' };
+function chipStyle(){
+  if(document.getElementById('ra-weather-chip-css')) return;
+  var st=document.createElement('style'); st.id='ra-weather-chip-css';
+  st.textContent='#ra-weather-chip{display:none;align-items:center;height:30px!important;box-sizing:border-box;padding:0 9px;border-radius:999px;background:rgba(18,24,43,.62);border:1px solid rgba(255,215,110,.5);font:800 11.5px/1 system-ui,sans-serif;letter-spacing:-.3px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}'+
+    '#ra-weather-chip .wmn{display:inline-block;overflow:hidden;text-overflow:ellipsis;max-width:100%}'+
+    '#ra-weather-chip .wfx{display:none;font:700 10px/1 system-ui,sans-serif;opacity:.92;margin-left:6px}'+
+    '@media (min-width:430px){#ra-weather-chip .wfx{display:inline}}'+'@media (max-width:399px){#ra-weather-chip{padding:0 7px;font-size:11px}}';
+  document.head.appendChild(st);
+}
 function paintChip(){
   try{
+    var tb=document.getElementById('topbar');
     var el=document.getElementById('ra-weather-chip');
-    if(!el){
-      el=document.createElement('div'); el.id='ra-weather-chip';
-      el.style.cssText='position:fixed;z-index:99980;padding:2px 7px;border-radius:9px;'+
-        'font:800 10px/1.15 system-ui,sans-serif;background:rgba(8,14,26,.80);border:1px solid rgba(255,255,255,.26);'+
-        'pointer-events:none;letter-spacing:-.3px;white-space:nowrap;text-align:center';
-      document.body.appendChild(el);
-    }
+    if(!el){ el=document.createElement('div'); el.id='ra-weather-chip'; }
+    if(tb && el.parentElement!==tb){
+      var tm0=document.getElementById('timer');
+      if(tm0&&tm0.parentElement===tb) tb.insertBefore(el,tm0.nextSibling); else tb.appendChild(el);
+    } else if(!tb && el.parentElement!==document.body){ document.body.appendChild(el); }
+    chipStyle();
     var c=W[ST_.w]||W.clear;
     var sec=Math.max(0,Math.round(90-(ST_.since||0)));
-    var html='<div>'+c.n+' '+sec+'s</div><div style="font:700 8.5px/1.2 system-ui,sans-serif;opacity:.92;margin-top:1px">'+(SUB[ST_.w]||'')+'</div>';
+    var html='<span class="wmn">'+c.n+' '+sec+'s</span><span class="wfx">'+(SUBT[ST_.w]||'')+'</span>';
     if(el.__wxhtml!==html){ el.innerHTML=html; el.__wxhtml=html; }
     var bt=ST();
     el.style.color=c.col;
-    el.style.display=(bt&&bt.scene==='battle')?'block':'none';
-    /* v762: 시간 표시 오른쪽 — 타이머 우측 끝 + 6px, 화면 밖으로 넘치지 않게 오른쪽 클램프 */
-    var tm=document.getElementById('timer');
-    if(tm){
-      var tr=tm.getBoundingClientRect();
-      var ew=el.offsetWidth||92;
-      /* v868: 우측 배속 버튼(#camera-status)과 겹치지 않게 최대 폭 제한 */
-      var mr=(window.innerWidth||390)-4;
-      var cs=document.getElementById('camera-status'); if(cs){ var cn=(cs.closest&&cs.closest('button'))||cs; var cr=cn.getBoundingClientRect(); if(cr.left>0) mr=Math.min(mr, Math.floor(cr.left-4)); }
-      var lx=Math.min(Math.round(tr.right+6), Math.max(4, Math.round((window.innerWidth||390)-ew-4)));
-      el.style.maxWidth=Math.max(72, mr-lx)+'px'; el.style.overflow='hidden';
-      el.style.left=lx+'px';
-      el.style.top=Math.round(tr.top+(tr.height-16)/2)+'px';
-    } else { el.style.left='72px'; el.style.top='8px'; }
+    el.title=(SUB[ST_.w]||'');
+    el.style.display=(bt&&bt.scene==='battle')?'inline-flex':'none';
   }catch(e){}
 }
 setInterval(paintChip,500);
