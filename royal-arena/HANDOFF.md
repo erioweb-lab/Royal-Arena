@@ -160,3 +160,9 @@ RUN_GATES:ALL_OK
 
 ## 검증 프로토콜
 `node --check`(편집 파일) → `bash run_gates.sh`(ALL_OK) → 4뷰포트(360×601·360×780·393×873·412×915) playwright 실측 → 스크린샷 `gsk understand_images` 판독 → 커밋 → 푸시(`PUSH:REAL_OK`) → 라이브 칩·`version.json` 폴링 → changelog/progress/HANDOFF 기록 → `gsk skills save`.
+
+
+## v889 (2026-12-29) — 보스 리밸런싱 P1~P4
+- g1a `__raMAPS` mult 재가파(tomb 1.44·dusk 1.50·divine 1.60) + `dmgMul` 신설(1.00→1.24, 맵당 +3%) · g14 `applyArch` dmgMul 곱셈 · tomb 소환 2회 호출 + 생존 캡 6기(사후 절단 `__sk2`) · g1a 웨이브 스케일 idx≥6 강화(hp 0.42/dmg 0.20).
+- G2 실측: royal 5120/198 · divine 8192/229 · tomb 7373/270·소환 6기·재트리거 후에도 6 유지 · 페이지 오류 0.
+- 주의: 차기 신규 맵 추가 시 `dmgMul` 필드도 함께 지정(미지정 시 ×1.00). 헤드리스 검증 시 localStorage 주입은 비신뢰 — 리졸버 오버라이드 사용(`/tmp/verify_v889f.py` 참조).

@@ -104,7 +104,9 @@ function sig(u){ var a=u.__arch||curArch(); var base=Math.round((u.c&&u.c.dmg||2
       hitArea(u,u.x,u.y,a.sigR,base,{slow:a.slow,rot:a.rot,stun:a.stun});
       banner('⚠ '+a.n+' — 폭발!',1200); sfx('boom'); dbg.sig++;
     } else if(a.sig==='summon'){
-      for(var s2=0;s2<1;s2++){ try{ spawnCard('skarmy','red',u.x,u.y+0.7); }catch(e){} }   /* v665: 소환 시그니처도 18→9 — 동일 메커니즘 일관 */
+      var __sk=0; for(var s3=0;s3<units.length;s3++){ if(!units[s3].dead&&units[s3].key==='skarmy'&&units[s3].team==='red') __sk++; }
+      if(__sk===0){ for(var s2=0;s2<2;s2++){ try{ spawnCard('skarmy','red',u.x+(s2-0.5)*0.8,u.y+0.7); }catch(e){} } }
+      var __sk2=0; for(var s4=0;s4<units.length;s4++){ var __e2=units[s4]; if(!__e2.dead&&__e2.key==='skarmy'&&__e2.team==='red'){ if(__sk2>=6) __e2.dead=true; else __sk2++; } }   /* v889b: P3 사후 절단 — 트리거 횟수 무관 생존 해골 ≤6 보장 */
       fx.push({x:u.x,y:u.y,t:0,dur:0.6,kind:'ring',col:'rgba(150,220,150,.9)'});
       banner('💀 '+a.n+' — 해골 부대!',1400); sfx('call'); dbg.sig++;
     }
@@ -113,6 +115,7 @@ function sig(u){ var a=u.__arch||curArch(); var base=Math.round((u.c&&u.c.dmg||2
 
 function bossUnit(){ try{ var g=ST(); if(g){ if(g.boss&&!g.boss.dead) return g.boss;
     for(var i3=0;i3<units.length;i3++){ if(units[i3].key==='boss'&&!units[i3].dead) return units[i3]; } } }catch(e){} return null; }
+function mapDmgMul(){ try{ var i=(typeof __raMapIdx==='function')?__raMapIdx():0; var m=(window.__raMAPS&&__raMAPS[i])||{}; return (typeof m.dmgMul==='number')?m.dmgMul:1; }catch(e){ return 1; } }   /* v889: P2 맵별 보스 dmg 사다리 */
 function applyArch(){
   try{
     var b=bossUnit(); if(!b) return;
@@ -120,7 +123,7 @@ function applyArch(){
     if(b.__archKey===k&&b.__arch){ return; }
     b.__arch=a; b.__archKey=k; b.sigAcc=0;
     b.c.range=a.range; b.c.hs=a.hs;
-    b.c.dmg=Math.round(a.dmg*(1+0.15*((ST()&&ST().__bossWave)||0)));
+    b.c.dmg=Math.round(a.dmg*mapDmgMul()*(1+0.15*((ST()&&ST().__bossWave)||0)));   /* v889: P2 dmgMul 적용 */
     b.c.splash=a.splash;
     var _g9=ST(); if(_g9) _g9.__bossArchName=a.n;
     dbg.arch=a.n; dbg.applied++;

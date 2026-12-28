@@ -1,5 +1,17 @@
 # changelog
 
+## v889 — 보스 리밸런싱 P1~P4: 지옥 마지막 지도가 최고 난이도 보스 (2026-12-29)
+
+- **P1 체력 사다리 재가파**(g1a `__raMAPS`): tomb mult 1.42→**1.44** · dusk 1.44→**1.50** · divine 1.48→**1.60** — 상단 3맵의 평지 구간 제거, divine이 유일하게 1.60.
+- **P2 공격력 맵 사다리**: `__raMAPS[]`에 `dmgMul` 신설(royal 1.00 → 맵당 +3% → divine **1.24**) + g14 `applyArch`가 `mapDmgMul()` 곱셈. ARCH 원본 표·`__raDIFF` 지옥 배율(1.60/1.42/1.35)·1.31 기준선 규칙 무변경.
+- **P3 소환 정가**(tomb): `sig:'summon'` 1회→**2회 호출**(skarmy 3체×2=6기) + **생존 캡 6기** — 사후 절단(`__sk2`)으로 재트리거 횟수와 무관하게 동시생존 ≤6 보장. 소환몹 dmg는 지옥 맵 dmgMul(1.18) 자동 적용.
+- **P4 상위 3맵 웨이브 스케일**(g1a `spawnBossNow`): idx≥6(tomb~divine) hp +35%→**42%** · dmg +15%→**20%**.
+- 신규 맵 추가 시 주의: `dmgMul` 필드 미지정 시 ×1.00 폴백.
+- **G1**: `node --check` 3청크(g1a/g1c/g14) 통과 · `balance_check` BALANCE:OK cards=45 · OUTLIER 0(보스는 CARDS 밖).
+- **G2 헤드리스 실측**(리졸버 오버라이드 격리, `/tmp/verify_v889f.py`): royal hp 5120/dmg 198(기준선) · divine hp **8192**(=3200×1.6×1.60)/dmg **229**(=185×1.24) · tomb hp 7373/dmg **270**(dmgMul 1.18)·mult 1.44 · 소환 **6기**, scCalls=2·sigTriggers=1, 재트리거 후에도 6 유지 · `spawnBossNow` 내 P4 토큰(0.42/`__raMapIdx()>=6`) 확인 · 페이지 오류 0.
+- 교훈: 헤드리스에서 `add_init_script` localStorage 주입은 SW 캐시 페이지에서 소실됨(diff=null 실측) — 검증은 `__raMapIdx`·`__raDiffHp`·`__mapTheme.key` 런타임 오버라이드로 수행.
+
+
 ## v888 — 도감 그리드 DECK 리터럴 보완 + UI_GEOMETRY 게이트 통과 (2026-12-29)
 
 - v887 신규 카드(shade·curse)가 도감에 표시되지 않던 원인: `g1a const DECK` 리터럴이 v411 이후 추가 9종(nseed·campfire·arrowrain·mtamer·slassin·golemm·phoenix·tover)과 신규 2종을 누르지 않고 35키로 고정 — 도감 그리드가 이 리스트를 순회해 43장으로 머묾.
