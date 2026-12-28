@@ -285,7 +285,7 @@ async def run(pw, bad, info):
             if k not in gf:
                 bad.append(f'안개 유닛 누락 {k}')
             else:
-                base=gf.get(k+'_base')
+                base=gf.get(k.rsplit('_',1)[0]+'_base')   # v887fix: 스냅샷 키는 '카드키_base'
                 exp=None if base is None else round(base*0.5,3)   # v884: 안개 원거리 ×0.50
                 if exp is None or abs(gf[k]-exp) > 0.011:
                     bad.append(f'안개 {k} range={gf[k]} (기대 base×0.50={exp})')

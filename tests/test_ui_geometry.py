@@ -94,7 +94,7 @@ async def main():
             await pg.evaluate("()=>{const b=document.getElementById('btn-deck');if(b)b.click();}")
             await pg.wait_for_timeout(2500)
             d = await pg.evaluate(DECK)
-            chk(d['n'] == 43 and d['badges'] == 43, f'{w}x{h} 덱 카드·배지 43')
+            chk(d['n'] == 45 and d['badges'] == 45, f'{w}x{h} 덱 카드·배지 45')
             chk(d['coverNm'] == 0 and d['coverSt'] == 0 and d['outCard'] == 0, f'{w}x{h} 배지 겹침·넘침 0')
             chk(d['slots'] == 2 and d['slotOver'] == 0, f'{w}x{h} 덱 슬롯 2개·화면 내')
             chk(d['deckN'] == 8 and d['label8'], f'{w}x{h} 전투 덱 8장·라벨 8/8')
@@ -105,7 +105,7 @@ async def main():
             await pg.wait_for_timeout(1400)
             pk = await pg.evaluate(PICK)
             chk(pk['n'] == 2 and pk['off'] == 0, f'{w}x{h} 타이틀 덱 선택 2개·화면 내')
-            chk(pk['cols'] == 4 and pk['cards'] == 43, f'{w}x{h} 도감 4열·43장')
+            chk(pk['cols'] == 4 and pk['cards'] == 45, f'{w}x{h} 도감 4열·45장')
 
             await pg.evaluate("()=>{document.getElementById('btn-start').click();}")
             await pg.wait_for_timeout(4300)
