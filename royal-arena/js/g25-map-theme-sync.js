@@ -13,7 +13,7 @@
   if(window.__RA_MTS) return; window.__RA_MTS = 1;
 
   var MID = {royal:'classic', frost:'ice', lava:'lava', waste:'wasteland', abyss:'abyss',
-             sky:'ice', tomb:'abyss', dusk:'lava', divine:'classic'};
+             sky:'sky', tomb:'tomb', dusk:'dusk', divine:'divine'};   /* v877: 별칭 폐지 — 천공·묘지·황혼·신계 4지도가 각자 테마(팔레트·존·원소·지형)로 렌더 */
 
   function mapIdx(){ try{ return (typeof __raMapIdx==='function') ? __raMapIdx() : 0; }catch(e){ return 0; } }
   function mapObj(){ try{ return __raMAPS[mapIdx()] || null; }catch(e){ return null; } }

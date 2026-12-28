@@ -7,7 +7,7 @@
   'use strict';
   var GOLD='#d4af37', GFACE='#f7c531';
   var MAP={classic:'ra_map_classic.webp',lava:'ra_map_lava.webp',ice:'ra_map_ice.webp',wasteland:'ra_map_wasteland.webp',
-           abyss:'ra_map_abyss.webp',sky:'ra_map_sky.webp',tomb:'ra_map_tomb.webp',dusk:'ra_map_dusk.webp',divine:'ra_map_divine.webp'};
+           abyss:'ra_map_abyss.webp',sky:'ra_map_sky.webp?v=877',tomb:'ra_map_tomb.webp',dusk:'ra_map_dusk.webp',divine:'ra_map_divine.webp'};   /* v877: 천공 썸네일 재생성 캐시버스터 */
   /* 명시 목록만 제거 — ✓ · 같은 기호를 건드리지 않는다 */
   var EMO=/[\u{1F464}\u{1F3C6}\u{1F396}\u{1F512}\u{1F0CF}\u{1F947}\u{1F451}\u{2694}\u{1F6E1}\u{1F530}\u{26A1}\u{1F525}\uFE0F]/u;
   var PLATE='linear-gradient(180deg,rgba(13,24,41,.92),rgba(9,17,30,.96))';

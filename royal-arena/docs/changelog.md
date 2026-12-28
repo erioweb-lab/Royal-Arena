@@ -314,3 +314,11 @@
   - 엘릭서 부족(`__effCost > A.elixir`)이면 선택하지 않음. 대상이 없으면 기존 유닛 선택 유지.
 - **부수 오류 수복(g1b `castSpellBase`)**: `tover` 분기가 없어 `else castFireball` 폴백으로 **시간 지배자 사용 시 파이어볼이 함께 발사**됐다(실측: `castSpellBase('tover')` → projs +1 fireball, fx +1). `if(key==='tover') return;` 로 차단(시간 지배자 효과는 `playCard` 가 직접 시전).
 - **테스트**: `tests/test_ai_unit_spell.py` 신규 — tover 폴백 회귀 · AI healwind/tover 랜덤 선택(200회) · 대상 없음 미사용 · 엘릭서 부족 미선택 · healwind 실회복(red 3기·blue 불변·healzone team=red) · tover `_hasteT=5`·파이어볼 0 · 지원 주문 없는 손에서 유성우 선택 유지.
+
+## v877 — 천공 정원 = 폭풍/뇌운 테마 · 지도 테마 별칭 4종 폐지 (2026-12-28)
+- **사용자 지시**: "천공정원 컨셉이 서리왕국이랑 한데 컨셉이 맞나?" → 감사 결과 9지도 중 4지도가 별칭(g25 MID · index.html 다음스테이지 MID: sky→ice, tomb→abyss, dusk→lava, divine→classic)으로 다른 테마로 렌더 → 옵션 3(천공=폭풍/뇌운) 승인 + 중복 감사.
+- **별칭 폐지**: g25 MID · index.html MID → `sky:'sky', tomb:'tomb', dusk:'dusk', divine:'divine'`. 천공 정원=⚡ 돌풍·낙뢰/thunder, 봉인 묘지=💀 망자의 손/shadow, 황혼 신전=⏳ 시간 왜곡/time, 잠든 신계=✨ 성광/healzone 복귀(각 테이블 항목은 이미 존재, 도달 불가였음).
+- **천공 정원 뇌운 테마**: THEMES.sky 팔레트 `g1 #2f3a55 / g2 #3c4968 / river #1e3a6e·#3f6fc4 / spark rgba(255,238,150,.85) / bush #35566b / amb 'rain'` (ice 팔레트와 채널차 15→약 120). g1b drawAmbient sky = 빗줄기, g13 PCFG sky = 번개 불티(n10, rgba(255,238,150,.55), v −0.4).
+- **아트 재생성**: `assets/ground_sky.webp`(640×640 뇌운+번개 금맥) · `assets/ra_map_sky.webp`(640×361 뇌운 위 부유 정원+낙뢰). 캐시버스터: g9-wide ground `?v=877` · index.html CSS 썸네일 `?v=877` · g49-title-frame sky `?v=877`.
+- **테스트**: `tests/test_theme_distinct.py` 신규 — 9타일→9테마 1:1 · `__mapTheme.key()` 매핑 · 별칭 폐지 소스 계약 · sky↔ice 팔레트/지면/썸네일 거리 하한 · ZONE/THEME_ELEM 도달성 · 9지도 전투 무오류.
+- 게이트 35/35 `RUN_GATES:ALL_OK`.

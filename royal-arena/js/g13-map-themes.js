@@ -74,7 +74,7 @@ try{ (function(){
   }catch(e){} return __dt.apply(null,arguments); }; } }catch(e){}
 
   /* ---- A3: 환경 파티클 오버레이 ---- */
-  var PCFG={classic:{n:14,c:'rgba(255,255,255,.30)',v:0.35},lava:{n:22,c:'rgba(255,150,60,.55)',v:-0.55},ice:{n:30,c:'rgba(230,245,255,.75)',v:0.28},wasteland:{n:18,c:'rgba(230,205,140,.45)',v:0.5},abyss:{n:16,c:'rgba(150,255,190,.35)',v:-0.25},sky:{n:12,c:'rgba(200,235,255,.45)',v:0.22},tomb:{n:20,c:'rgba(190,220,210,.40)',v:-0.35},dusk:{n:18,c:'rgba(255,200,150,.45)',v:0.3},divine:{n:16,c:'rgba(255,246,190,.55)',v:-0.3}};
+  var PCFG={classic:{n:14,c:'rgba(255,255,255,.30)',v:0.35},lava:{n:22,c:'rgba(255,150,60,.55)',v:-0.55},ice:{n:30,c:'rgba(230,245,255,.75)',v:0.28},wasteland:{n:18,c:'rgba(230,205,140,.45)',v:0.5},abyss:{n:16,c:'rgba(150,255,190,.35)',v:-0.25},sky:{n:10,c:'rgba(255,238,150,.55)',v:-0.4},tomb:{n:20,c:'rgba(190,220,210,.40)',v:-0.35},dusk:{n:18,c:'rgba(255,200,150,.45)',v:0.3},divine:{n:16,c:'rgba(255,246,190,.55)',v:-0.3}};
   var cv=null,ac=null,ps=[],raf=0;
   function mk(){ if(cv) return; cv=document.createElement('canvas'); cv.id='ra-amb'; cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:3'; document.body.appendChild(cv); ac=cv.getContext('2d'); }
   function resize(){ try{ var a=document.getElementById('arena'); if(!a) a=document.querySelector('canvas'); if(!a||!cv) return; var r=a.getBoundingClientRect(); if(cv.width!==Math.round(r.width)||cv.height!==Math.round(r.height)){ cv.width=Math.round(r.width); cv.height=Math.round(r.height); } cv.style.left=r.left+'px'; cv.style.top=r.top+'px'; cv.style.width=r.width+'px'; cv.style.height=r.height+'px'; }catch(e){} }

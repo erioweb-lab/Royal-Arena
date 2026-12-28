@@ -700,6 +700,7 @@ function drawAmbient(){
   if(S.theme==='lava'){ ctx.globalAlpha=fade*(0.55+0.4*Math.sin(now*6+a.x*7));
       ctx.fillStyle='#ff9d3c'; ctx.beginPath(); ctx.arc(px,py,2.2,0,7); ctx.fill();
       ctx.globalAlpha=fade*0.3; ctx.fillStyle='#ffd75e'; ctx.beginPath(); ctx.arc(px,py,4.5,0,7); ctx.fill(); }
+    else if(S.theme==='sky'){ ctx.globalAlpha=fade*0.55; ctx.strokeStyle='rgba(190,215,255,.85)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px-3.2,py+11); ctx.stroke(); }   /* v877: 천공 정원 — 눈 대신 빗줄기 */
     else { ctx.globalAlpha=fade*0.8; ctx.fillStyle='#fff';
       ctx.beginPath(); ctx.arc(px,py,1.8,0,7); ctx.fill(); }
   }
