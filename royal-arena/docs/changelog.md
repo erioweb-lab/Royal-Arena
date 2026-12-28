@@ -304,3 +304,13 @@
 - **칩 탭 재표시**: `#ra-weather-chip` 에 `pointer-events:auto`, `role="button"`, `tabindex="0"`, `aria-label="날씨 효과 다시 보기"` + click/Enter/Space → `stripShow()`. 눌림 피드백 추가.
 - **반응형**: ≤380px 폰트 9.5px·간격 5px·패딩 7px. `prefers-reduced-motion` 시 트랜지션 생략.
 - **테스트**: `tests/test_weather_strip.py` 신규 — 시작직후 표시/5초 숨김/강제 변경 4날씨 문구/칩 탭·재탭 연장/숨김 상태/390·360 좌표(상단바 36 위·약점칩 64 아래·겹침 0·넘침 0). 게이트 33/33.
+
+## v876 — 적군 지원(유닛) 주문 랜덤 사용 + 시간 지배자 파이어볼 오발 수복 (2026-12-28)
+- **사용자 지시**: 적군 엘릭서 소모 스킬이 AOE 주문뿐 → 아군 유닛 대상 주문도 랜덤하게 사용.
+- **실측(수정 전)**: 적 AI `aiTick` 은 `firstIn(hand,['meteor','plasma'])`·`fireball`·`zap` 만 골라 **AOE 데미지 주문만** 사용. 손에 `healwind`/`tover` 가 있어도 60/60회 유닛 카드(`knight`)만 선택 → 지원 주문이 손패를 영구히 점유. `DECK` 에는 `healwind`·`tover` 가 포함되어 있어 실제 전투에서도 발생.
+- **수복(g1b `aiTick`)**: 매 판단 시 45% 확률로 지원 주문 분기.
+  - `healwind`(회복의 바람): 반경 2.5 내 결손 체력 합 ≥ 140 · 2기 이상일 때 피해가 가장 심한 아군을 중심으로 시전.
+  - `tover`(시간 지배자): 반경 2.4 내 아군 2기 이상 밀집 지점 중심으로 시전.
+  - 엘릭서 부족(`__effCost > A.elixir`)이면 선택하지 않음. 대상이 없으면 기존 유닛 선택 유지.
+- **부수 오류 수복(g1b `castSpellBase`)**: `tover` 분기가 없어 `else castFireball` 폴백으로 **시간 지배자 사용 시 파이어볼이 함께 발사**됐다(실측: `castSpellBase('tover')` → projs +1 fireball, fx +1). `if(key==='tover') return;` 로 차단(시간 지배자 효과는 `playCard` 가 직접 시전).
+- **테스트**: `tests/test_ai_unit_spell.py` 신규 — tover 폴백 회귀 · AI healwind/tover 랜덤 선택(200회) · 대상 없음 미사용 · 엘릭서 부족 미선택 · healwind 실회복(red 3기·blue 불변·healzone team=red) · tover `_hasteT=5`·파이어볼 0 · 지원 주문 없는 손에서 유성우 선택 유지.

@@ -111,6 +111,7 @@ function updateProjs(dt){
   projs=projs.filter(p=>!p.done);
 }
 function castSpellBase(key,team,x,y){ if(S.spells) S.spells[team]=(S.spells[team]||0)+1;   // v99 P8: 주문 사용 집계
+  if(key==='tover') return;   /* v876: 시간 지배자는 playCard 가 직접 시전한다 — 폴백(else castFireball)이 시간 지배자 사용 시 파이어볼을 함께 발사하던 오류 수복 */
   if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else castFireball(team,x,y);
 }
 /* v213: 회복의 바람 — 아군 광역 회복 */
@@ -591,6 +592,25 @@ function aiTick(dt){
   A.timer=(1.0+Math.random()*0.8)/(1+0.25*(aiDiff()*0.7+aiMeta()*0.3));   /* v143 */
   const hand=A.hand;
   if(!A._opened){ A._opened=1; var __fp=firstIn(hand,['knight','valk','musketeer','archers','skarmy','minions'])||hand[0]; playCard(A,hand.indexOf(__fp),Math.random()<0.5?BRIDGES[0]:BRIDGES[1],3.2); return; }   /* v403: 개전 5초 첫 배치 보장 — 코스트≤5 확정 스폰 */
+  /* v876: 적군 유닛(지원) 주문 — AOE 데미지 주문만 쓰던 적 AI가 아군 유닛 대상 주문(회복의 바람·시간 지배자)도 랜덤하게 사용 */
+  { const __supC=hand.filter(k=>k==='healwind'||k==='tover');
+    if(__supC.length&&Math.random()<0.45){
+      const __rmy=units.filter(u=>u.team==='red'&&!u.dead&&!u.isTower&&u.spawnFx<=0);
+      let __sk=null,__sx=null,__sy=null;
+      for(const k of __supC){
+        const __cost=(typeof __effCost==='function')?__effCost(A,k):CARDS[k].cost; if(__cost>A.elixir) continue;
+        if(k==='healwind'){   /* 회복의 바람 — 피해가 가장 심한 아군 중심, 반경 2.5 내 결손 체력 합 ≥ 140(2기 이상) */
+          let w0=null; for(const u of __rmy){ if(u.hp<u.maxHp*0.85&&(!w0||u.hp/u.maxHp<w0.hp/w0.maxHp)) w0=u; }
+          if(w0){ const R=CARDS.healwind.radius; let nd=0,n=0; for(const u of __rmy){ if(u.hp<u.maxHp&&Math.hypot(u.x-w0.x,u.y-w0.y)<=R){ nd+=u.maxHp-u.hp; n++; } }
+            if(n>=2&&nd>=140){ __sk=k; __sx=w0.x; __sy=w0.y; break; } }
+        } else {   /* 시간 지배자 — 반경 2.4 내 아군 2기 이상 밀집 지점 */
+          let b0=null,bn=1; for(const a of __rmy){ let n=0,cx=0,cy=0; for(const u of __rmy){ if(Math.hypot(a.x-u.x,a.y-u.y)<=CARDS.tover.radius){ n++; cx+=u.x; cy+=u.y; } } if(n>=2&&n>bn){ bn=n; b0={x:cx/n,y:cy/n}; } }
+          if(b0){ __sk=k; __sx=b0.x; __sy=b0.y; break; }
+        }
+      }
+      if(__sk){ playCard(A,hand.indexOf(__sk),clamp(__sx,1.5,16.5),clamp(__sy,2.5,15.5)); return; }
+    }
+  }
   const threats=units.filter(u=>u.team==='blue'&&!u.dead&&u.spawnFx<=0&&u.y<17.5);
   let pick=null,px=9,py=6;
   if(threats.length){
