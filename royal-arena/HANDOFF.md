@@ -171,3 +171,8 @@ RUN_GATES:ALL_OK
 ## v890 (2026-12-29) — divine 위기 강화
 - g14 `__bossStep`: divine 보스 hp<30% 최초 도달 시 hs −10%(1회성 `__crisis`). 타 맵 무영향.
 - G2 실측: divine hs 2.0→1.8(재스텝 불변)·royal 무변화·페이지 오류 0. 검증 스크립트 `/tmp/verify_v890.py`.
+
+
+## v891 (2026-12-29) — divine 최종 보스 배너
+- g1a `spawnBossNow`: divine 5번째 보스(__bossWave===4) 강림 시 '👑 최종 수호신 강림!' 배너 2.6s+boomL(기존 강림 배너 대체). 타 맵·웨이브는 기존 배너 유지.
+- G2 실측: MutationObserver `#banner` 판독(고유 텍스트 기준) — divine+wave4 '최종 수호신 강림'+show 기록, HP 21,955(계획 문서 22,830→21,955 정정), 대조군 2건 미노출, 오류 0. 검증 스크립트 `/tmp/verify_v891c.py`. 매치 초 팁 배너 로테이션 때문에 캡처 대신 DOM 변이 판독 사용.
