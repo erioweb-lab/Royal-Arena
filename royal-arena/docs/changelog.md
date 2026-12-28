@@ -1,5 +1,13 @@
 # changelog
 
+## v887 — P10 암흑 신규 카드 2종: shade(그림자 궁수)·curse(저주) (2026-12-29)
+
+- `shade` 유닛(암흑 원거리 딜러): dmg 94/hs 1.1/range 5.5/hp 620/대공 Y — cost 4·원가치 효율 100%. 안개 ×1.30 시너지로 암흑 상성을 실전 보상으로 전환.
+- `curse` 주문(암흑 광역): 즉발 320/radius 2.4/towerDmg 80 — cost 4. 적 유닛에 저주 4초(curseT) → **받는 피해 +20%**(dealDamage 진입부 곱셈·대상 스칼라라 v405 대공 필터와 무충돌). 유닛 틱 루프에서 curseT 감쇠.
+- 아트: unit-card-art 파이프라인 — 카드 2장(gpt-image-2·스타일 레퍼런스 기사/파이어볼), 스프라이트·공격 프레임은 카드를 `-i`로 동일 캐릭터 유지, rmbg 알파 0.60/0.62 밴드 통과. ra_card_shade.jpg·ra_card_curse.jpg(512)·ra_spr_shade.webp·ra_frame_shade_atk.webp(256). ART_NEW·ART_FRAMES(shade_idle/shade_atk) 등록 — 프레임 스왑 자동.
+- 등록: g1a CARDS·__GRADE(rare)·ART_NEW·ART_FRAMES, g45 원소 매핑(shadow), g1b castCurse+디스패치+curseT.
+- 게이트: node --check 2종 통과·balance_check 45카드. v886(nseed cost 5→4)에 이은 암흑 라인업 보강.
+
 ## v886 — nseed(악몽 종자) 코스트 정가 (2026-12-29)
 
 - 정가 결과: nseed 효율 45%(중앙값 329 대비) — 전 카드 중 유일 −45% 밖 아웃라이어(공식 게이트는 코스트 선형 재계산 관계로 OUTLIER 0 표기하나 원가치 감사 기준 저효율).

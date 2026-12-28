@@ -4,6 +4,7 @@ function updateUnit(u,dt){
   if(u.spawnFx>0){ u.spawnFx-=dt; return; }
   if(u.comboCd>0) u.comboCd-=dt;
   if(u.key==='batqueen'&&!u.dead){ u._batCd=(u._batCd===undefined?5:u._batCd)-dt; if(u._batCd<=0){ u._batCd=5; var __bn=0; for(const b2 of units){ if(b2._bat===1&&!b2.dead) __bn++; } if(__bn<3){ var __bc=Object.assign({},CARDS.minions,{hp:180,dmg:35,count:1}); var __nb={id:uid++, key:'minions', team:u.team, c:__bc, r:0.34, x:clamp(u.x+0.3,0.7,COLS-0.7), y:clamp(u.y+(u.team==='blue'?-0.4:0.4),0.7,ROWS-0.7), hp:180, maxHp:180, cd:0.4, swing:0, bob:Math.random()*6.28, target:null, spawnFx:0.45, building:false, life:0, dead:false, stun:0, slowT:0, frozenT:0, chargeT:0, charging:false, dir:u.team==='blue'?-Math.PI/2:Math.PI/2}; __nb._bat=1; units.push(__nb); fx.push({x:u.x,y:u.y,t:0,dur:0.3,kind:'ring',col:'rgba(190,140,255,.7)'}); sfx('cast'); } } }   /* v411: 박쥐 여왕 — 5초마다 아기 박쥐 소환(동시 3기 상한·미니언 스프라이트 재사용) */
+  if(u.curseT>0){ u.curseT-=dt; if(u.curseT<=0) u.curseT=0; }   /* v887: 저주 지속 감쇠 */
   if(u.burnT>0){ u.burnT-=dt; u.burnAcc+=dt;
     if(Math.random()<0.25) addParts(u.x,u.y-0.3,1,'#ff9d3c',0.8,0.3,-30);
     if(u.burnAcc>=0.5){ const __bd=Math.round(u.burnDps*u.burnAcc*(window.__raBurnDotMul?window.__raBurnDotMul():1)); u.burnAcc=0; u.hp-=__bd; u.hurt=0.06; addParts(u.x,u.y-0.4,2,'#ff9d3c',1.4,0.4,-30);   /* v195: 화염 연출 */
@@ -112,7 +113,7 @@ function updateProjs(dt){
 }
 function castSpellBase(key,team,x,y){ if(S.spells) S.spells[team]=(S.spells[team]||0)+1;   // v99 P8: 주문 사용 집계
   if(key==='tover') return;   /* v876: 시간 지배자는 playCard 가 직접 시전한다 — 폴백(else castFireball)이 시간 지배자 사용 시 파이어볼을 함께 발사하던 오류 수복 */
-  if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else castFireball(team,x,y);
+  if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else if(key==='curse') castCurse(team,x,y); else castFireball(team,x,y);
 }
 /* v213: 회복의 바람 — 아군 광역 회복 */
 function castHealWind(team,x,y){ const c=CARDS.healwind;
@@ -151,6 +152,10 @@ function castZap(team,x,y){
   for(const t of towers){ if(t.dead||t.team!==et) continue;
     if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); }
 }
+function castCurse(team,x,y){ const c=CARDS.curse;
+  fx.push({x,y,t:0,dur:0.6,kind:'ring',col:'rgba(160,110,220,.9)'}); addParts(x,y,14,'#b58cff',2.6,0.55,40); sfx('cast'); S.spellQuiet=1.4;   /* v887: 저주 시전 연출 */
+  for(const u of units){ if(u.dead||u.team===team) continue; if(Math.hypot(u.x-x,u.y-y)<=c.radius){ u.curseT=Math.max(u.curseT||0,c.curseDur||4); floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.2,txt:'저주',t:0.7,col:'#b58cff',big:false}); dealDamage(u,spellDmg(c.dmg),team,true); } }
+  for(const t of towers){ if(t.dead||t.team!==team) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); } }
 function castFireball(team,x,y){
   const kt=towers.find(t=>t.team===team&&t.kind==='king'&&!t.dead)||{x:9,y:team==='blue'?29:3};
   const d=Math.hypot(x-kt.x,y-kt.y);
@@ -237,7 +242,7 @@ if(b&&!b.dead&&!b.__bp2&&b.hp<=b.maxHp*0.5){
 
 }catch(__bpf){} };
 
-function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처를 전달해 공격자·대상 프레이밍 */
+function dealDamage(e,dmg,fromTeam,fromSpell,source){ if(e&&e.curseT>0&&typeof dmg==='number'){ dmg=Math.max(1,Math.round(dmg*1.2)); }   /* v887: 저주 약화 */   /* v508-camera: 출처를 전달해 공격자·대상 프레이밍 */
   try{ if(e&&!e.isTower) tutCombat(); }catch(e2){}   /* v147: 첫 교전 관전 훅 */
    // v114: fromSpell — 주문(파이어볼·자패) 피해는 줌인 유발 없음, 일반 유닛 교전만 줌인
   if(S&&S.relic==='relic_atk'&&fromTeam==='blue'&&e&&e.team==='red'&&!e.isTower) dmg=Math.round(dmg*1.1);   /* v678: 다중 */

@@ -37,7 +37,7 @@
      정체성과 어긋난 지정을 바로잡는다. g43 elemOf 가 이 표를 최우선으로 본다. */
   var FIX = {
     blizzard:'ice', healwind:'holy', cleric:'holy', tover:'time',
-    golemm:'fire', phoenix:'fire', nseed:'shadow', slassin:'shadow', batqueen:'shadow',
+    golemm:'fire', phoenix:'fire', nseed:'shadow', slassin:'shadow', batqueen:'shadow', shade:'shadow', curse:'shadow',
     mtamer:'thunder', campfire:'fire', buzzer:'fire',
     giant:'earth', boar:'physical', prince:'physical',
     musketeer:'physical', sniper:'physical', xbow:'physical',
