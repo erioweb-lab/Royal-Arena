@@ -176,3 +176,8 @@ RUN_GATES:ALL_OK
 ## v891 (2026-12-29) — divine 최종 보스 배너
 - g1a `spawnBossNow`: divine 5번째 보스(__bossWave===4) 강림 시 '👑 최종 수호신 강림!' 배너 2.6s+boomL(기존 강림 배너 대체). 타 맵·웨이브는 기존 배너 유지.
 - G2 실측: MutationObserver `#banner` 판독(고유 텍스트 기준) — divine+wave4 '최종 수호신 강림'+show 기록, HP 21,955(계획 문서 22,830→21,955 정정), 대조군 2건 미노출, 오류 0. 검증 스크립트 `/tmp/verify_v891c.py`. 매치 초 팁 배너 로테이션 때문에 캡처 대신 DOM 변이 판독 사용.
+
+
+## v892 (2026-12-29) — 전술연구소 저장 후 주소창 접힘 재발 방지
+- g51 3중 강화: ①오버레이 전 자손 overscroll-behavior:contain ②rootReset 무조건 원복+카운터 ③💾 저장 클릭 시 80/450ms 원복 2회.
+- G2 실측: 저장/닫기 각각 원복 발화·pageYOffset 0·overflow hidden·오류 0(`/tmp/verify_v892.py`). 실기기 툴바 접힘 재발 여부는 사용자 확인 대기 — 재발 시 다음 단계는 '저장 후 overlay 닫기 강제' 또는 툴바 복귀 제스처 안내.

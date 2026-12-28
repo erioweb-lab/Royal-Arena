@@ -28,6 +28,7 @@ function css(){
     + 'html body #overlay-skill{overscroll-behavior:contain !important;-webkit-overflow-scrolling:auto !important}'
     + 'html body #overlay-skill .rpanel{overscroll-behavior:contain !important;-webkit-overflow-scrolling:auto !important}'
     /* ③ ± 연타 시 더블탭 줌·핀치로 화면이 움직이는 경로 차단(세로 스크롤은 허용) */
+    + 'html body #overlay-skill *{overscroll-behavior:contain !important}'   /* v892: 내부 목록 스크롤 체이닝 → 툴바 접힘 차단 */
     + 'html body #overlay-skill{touch-action:pan-y !important}'
     + 'html body #overlay-skill button{touch-action:manipulation !important}';
   (document.head||document.documentElement).appendChild(st);
@@ -40,7 +41,8 @@ function rootReset(){
     var de=document.documentElement, b=document.body, vv=window.visualViewport;
     var y=Math.round(window.pageYOffset||de.scrollTop||b.scrollTop||0);
     var vTop=vv?Math.round(vv.offsetTop||0):0, vLeft=vv?Math.round(vv.offsetLeft||0):0;
-    if(y||vTop||vLeft){ window.scrollTo(0,0); try{ de.scrollTop=0; b.scrollTop=0; }catch(e){} }
+    window.scrollTo(0,0); try{ de.scrollTop=0; b.scrollTop=0; }catch(e){}   /* v892: 무조건 원복 — 저장 후에도 툴바 복귀 유도 */
+    window.__raLabResetCount=(window.__raLabResetCount||0)+1;   /* v892: G2 실측 카운터 */
     try{ if(typeof window.__vvh==='function') window.__vvh(); }catch(e){}
   }catch(e){}
 }
@@ -77,6 +79,10 @@ function watch(){
   window.addEventListener('resize',function(){
     try{ if(ov.classList.contains('hidden') && (window.pageYOffset||0)>0) rootReset(); }catch(e){}
   });
+  /* v892: 💾 저장 클릭 → 재렌더 후 80/450ms 에 원복 2회(저장만 하고 닫지 않는 경로 커버) */
+  document.addEventListener('click',function(ev){
+    try{ var t=ev.target; if(t&&t.closest&&t.closest('#btn-skill-save')){ setTimeout(rootReset,80); setTimeout(rootReset,450); } }catch(e){}
+  },true);
 }
 
 css(); watch(); blurActive();
