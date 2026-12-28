@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v828 — 전술 연구소 비활성 흐림 + 배경/버튼 아트 검증 (3회)
 
-시드: off1=3(최대) · def1=1(활성) · mag1=0(비활성) → 한 화면에서 두 상태를 동시에 비교.
+시드: off1=5(최대) · def1=1(활성) · mag1=0(비활성) → 한 화면에서 두 상태를 동시에 비교.
 단언:
  A. 상태 클래스·배지가 레벨과 일치
  B. 픽셀: 비활성 카드 본문 평균 밝기 < 활성 카드 - DIM   (흐림 실측)
@@ -25,7 +25,7 @@ MIN_INK = 0.012
 SCALE = 3
 
 SEED = """try{
-  localStorage.setItem('ra_skills_v1', JSON.stringify({off1:3,def1:1,mag1:0}));
+  localStorage.setItem('ra_skills_v1', JSON.stringify({off1:5,def1:1,mag1:0}));
   localStorage.setItem('ra_sp_v1', JSON.stringify({sp:3,total:9}));
   localStorage.setItem('ra_sp_mig_v2','1');
 }catch(e){}"""
@@ -81,7 +81,7 @@ async def round_once(pw, rnd, bad, log):
         await pg.goto(f'http://127.0.0.1:{PORT}/index.html', wait_until='load')
         await pg.wait_for_timeout(4200)
         await pg.evaluate("""()=>{ try{
-            localStorage.setItem('ra_skills_v1', JSON.stringify({off1:3,def1:1,mag1:0}));
+            localStorage.setItem('ra_skills_v1', JSON.stringify({off1:5,def1:1,mag1:0}));
             localStorage.setItem('ra_sp_v1', JSON.stringify({sp:3,total:9}));
             localStorage.setItem('ra_sp_mig_v2','1');
           }catch(e){} }""")

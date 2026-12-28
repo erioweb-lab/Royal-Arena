@@ -142,7 +142,7 @@ async def main():
         async with async_playwright() as pw:
             for r in range(1, ROUNDS+1):
                 before = len(bad)
-                await run(pw, r, f'R{r}-active', {'off1':3,'def1':1,'mag1':0}, 3, bad, log,
+                await run(pw, r, f'R{r}-active', {'off1':5,'def1':1,'mag1':0}, 3, bad, log,
                           shoot=('v831_lab_390.png' if r==1 else None))
                 await run(pw, r, f'R{r}-dirty', {'mag1':0}, 3, bad, log, click_sk='mag1')
                 await run(pw, r, f'R{r}-unlock', {'def1':0}, 5, bad, log, click_sk='def1', click_n=2)
