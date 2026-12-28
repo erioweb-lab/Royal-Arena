@@ -166,3 +166,8 @@ RUN_GATES:ALL_OK
 - g1a `__raMAPS` mult 재가파(tomb 1.44·dusk 1.50·divine 1.60) + `dmgMul` 신설(1.00→1.24, 맵당 +3%) · g14 `applyArch` dmgMul 곱셈 · tomb 소환 2회 호출 + 생존 캡 6기(사후 절단 `__sk2`) · g1a 웨이브 스케일 idx≥6 강화(hp 0.42/dmg 0.20).
 - G2 실측: royal 5120/198 · divine 8192/229 · tomb 7373/270·소환 6기·재트리거 후에도 6 유지 · 페이지 오류 0.
 - 주의: 차기 신규 맵 추가 시 `dmgMul` 필드도 함께 지정(미지정 시 ×1.00). 헤드리스 검증 시 localStorage 주입은 비신뢰 — 리졸버 오버라이드 사용(`/tmp/verify_v889f.py` 참조).
+
+
+## v890 (2026-12-29) — divine 위기 강화
+- g14 `__bossStep`: divine 보스 hp<30% 최초 도달 시 hs −10%(1회성 `__crisis`). 타 맵 무영향.
+- G2 실측: divine hs 2.0→1.8(재스텝 불변)·royal 무변화·페이지 오류 0. 검증 스크립트 `/tmp/verify_v890.py`.

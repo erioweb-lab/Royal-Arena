@@ -136,6 +136,7 @@ window.__bossStep=function(dt){
   applyArch();
   var b=bossUnit(); if(!b) { pending.length=0; return; }
   var a=b.__arch; if(!a) return;
+  if(b.__archKey==='divine'&&!b.__crisis){ var __chp=(typeof b.c.hp==='number')?b.c.hp:b.hp; if(__chp>0&&b.maxHp&&__chp<b.maxHp*0.3){ b.c.hs=Math.max(0.3,Math.round(b.c.hs*0.9*100)/100); b.__crisis=true; } }   /* v890: divine 위기 — hp<30% 시 공격 간격 −10%(1회성) */
   if(a.sig!=='none'&&a.sigT>0){
     b.sigAcc=(b.sigAcc||0)+dt; dbg.acc=b.sigAcc;
     var need=a.sigT*(b.__bp2?0.65:1);
