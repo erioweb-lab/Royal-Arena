@@ -11,6 +11,18 @@
 if(window.__RA_LAB_SCROLLLOCK) return; window.__RA_LAB_SCROLLLOCK=1;
 function now(){ try{ return performance.now(); }catch(e){ return Date.now(); } }
 var SP_LOCK=0;   /* v878: 연구소 SP 패널 높이 하한(세션 동안 상승만) */
+var USER_T=0;    /* v880: 마지막 사용자 스크롤 입력 시각 — 잠금이 스크롤을 되돌리지 않게 */
+
+/* v880: 사용자 스크롤 신호 바인딩 — 투자 직후 잠금 틱이 scrollTop 을 lock.y 로 강제 복원해
+   화면이 위로 튀던 문제(실측 560→260) 차단. touchmove/wheel 만 스크롤 의도로 본다(탭은 아님). */
+function bindUser(){
+  try{
+    var ov=document.getElementById('overlay-skill'); if(!ov||ov.__raUserBound) return;
+    ov.__raUserBound=1;
+    var mark=function(){ USER_T=now(); };
+    ['touchmove','wheel'].forEach(function(ev){ ov.addEventListener(ev, mark, {passive:true, capture:true}); });
+  }catch(e){}
+}
 
 function wrap(){
   if(window.__RA_SCROLLLOCK_WRAP) return;
@@ -54,11 +66,14 @@ function wrap(){
       var t0=now(), done=false, lastNat=-1, stable=0;
       var releaseSp=function(){   /* v878: 잠금 해제는 오버레이 닫힘에서만 — 렌더 중 풀면 5px 출렁임이 재발한다 */
         try{ if(sp && SP_LOCK>0) sp.style.setProperty('min-height',SP_LOCK+'px','important'); }catch(e){} };
-      var release=function(){ done=true; try{ box.style.removeProperty('min-height'); }catch(e){} releaseSp(); try{ if(ov.scrollTop!==lock.y) ov.scrollTop=lock.y; }catch(e){} };
+      var release=function(){ done=true; try{ box.style.removeProperty('min-height'); }catch(e){} releaseSp(); try{ if(now()-USER_T>=500 && ov.scrollTop!==lock.y) ov.scrollTop=lock.y; }catch(e){} };
       var tick=function(){
         if(done) return;
         try{
-          if(ov.scrollTop!==lock.y) ov.scrollTop=lock.y;
+          if(ov.scrollTop!==lock.y){
+            if(now()-USER_T<500){ release(); return; }   /* v880: 사용자 스크롤 우선 — 되돌리지 않고 잠금 해제 */
+            ov.scrollTop=lock.y;
+          }
           var h=natH();
           if(ready() && h>=lock.h-1){ if(Math.abs(h-lastNat)<=1) stable++; else stable=0; lastNat=h; }
           else { stable=0; lastNat=h; }
@@ -84,8 +99,9 @@ function watchOv(){
     try{ if(ov.classList.contains('hidden')){ var sp=document.getElementById('sk-sp'); if(sp) sp.style.removeProperty('min-height'); SP_LOCK=0; } }catch(e){}
   });
   ov.__raSpLockObs.observe(ov,{attributes:true,attributeFilter:['class']});
+  bindUser();
 }
-var n=0, boot=function(){ wrap(); watchOv(); if(window.__RA_SCROLLLOCK_WRAP) return; if(++n<80) setTimeout(boot,120); };
+var n=0, boot=function(){ wrap(); watchOv(); bindUser(); if(window.__RA_SCROLLLOCK_WRAP) return; if(++n<80) setTimeout(boot,120); };
 boot();
 try{ window.addEventListener('load', function(){ try{ wrap(); watchOv(); }catch(e){} }); }catch(e){}
 })();

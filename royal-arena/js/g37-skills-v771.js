@@ -346,17 +346,27 @@
     return out;
   };
 
-  /* v861: 재렌더 스크롤 유지 — box.innerHTML='' 로 목록을 비우는 순간 #overlay-skill 의 scrollTop 이
-     0으로 클램프되어 화면이 초기 위치로 튀던 문제 수정. 같은 자리에서 연속 투자(+/−) 가능. */
+  /* v861/v880: 재렌더 스크롤 유지 — 전체 재렌더(box.innerHTML='')로 scrollTop 이 클램프된 경우 같은 위치로 되돌린다.
+     v880: 90/320/700/1100ms 예약 복원 폐기 — 예약 복원이 그 사이 사용자가 내린 스크롤을 다시 끌어올려
+           '투자 후 스크롤 시 화면이 갑자기 위로 이동'했다(실측: scrollTop 560 → 260 으로 되돌아감).
+     이제 렌더 직후 동기 1회 + 다음 프레임 1회만 복원하고, 사용자가 스크롤(touchmove/wheel)한 직후 600ms 안에는 복원하지 않는다. */
+  var __g37UserT=0;
+  try{
+    ['touchmove','wheel'].forEach(function(ev){
+      document.addEventListener(ev, function(){ __g37UserT=Date.now(); }, {capture:true, passive:true});
+    });
+  }catch(e){}
   var __g37Render=window.renderSkillList;
   window.renderSkillList=function(){
     var box=document.getElementById('sk-grid'), keep=[];
     if(box){ var e=box; while(e&&e!==document.body){ if(e.scrollTop>0||e.scrollHeight>e.clientHeight+2){ try{ e.style.setProperty('overflow-anchor','none','important'); }catch(err){} keep.push([e,e.scrollTop]); } e=e.parentElement; } }
     var out=__g37Render.apply(this,arguments);
     if(keep.length){
-      var rs=function(){ for(var i=0;i<keep.length;i++){ try{ if(keep[i][1]>0&&keep[i][0].scrollTop!==keep[i][1]) keep[i][0].scrollTop=keep[i][1]; }catch(err){} } };
+      var rs=function(){
+        if(Date.now()-__g37UserT<600) return;
+        for(var i=0;i<keep.length;i++){ try{ if(keep[i][1]>0 && keep[i][0].scrollTop<keep[i][1]) keep[i][0].scrollTop=keep[i][1]; }catch(err){} }
+      };
       rs(); try{ requestAnimationFrame(rs); }catch(err){}
-      setTimeout(rs,90); setTimeout(rs,320); setTimeout(rs,700); setTimeout(rs,1100);
     }
     return out;
   };

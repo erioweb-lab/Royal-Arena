@@ -82,6 +82,9 @@ async def main():
     chk('touch-action:pan-y !important' in g51 and 'touch-action:manipulation !important' in g51,
         '② ± 버튼 touch-action (더블탭 줌·핀치 차단)')
     chk('blurActive' in g51 and "a.blur()" in g51, '② ± 클릭 후 포커스 해제(포커스 스크롤 차단)')
+    chk('setTimeout(rs,90)' not in g37 and '__g37UserT' in g37, '② g37 예약 스크롤 복원(90/320/700/1100ms) 폐기 + 사용자 입력 우선')
+    g53 = open(os.path.join(ARENA, 'js/g53-lab-scrolllock-v867.js'), encoding='utf-8').read()
+    chk('var USER_T=0;' in g53 and 'now()-USER_T<500' in g53 and 'bindUser()' in g53, '② g53 잠금 틱은 사용자 스크롤(touchmove/wheel) 우선')
     chk('function patchGrid(box, spEl)' in g37 and 'if(patchGrid(box, spEl)) return;' in g37
         and g37.index('if(patchGrid(box, spEl)) return;') < g37.index("box.innerHTML='';"),
         '② g37 인플레이스 패치 경로가 innerHTML 재구축보다 먼저(±/저장 시 재구축 없음)')
@@ -124,6 +127,31 @@ async def main():
                 if sign == '+':
                     chk(bool(r.get('badge')) and '활성화' in r.get('badge'), f"③ '+' 후 배지 갱신 '{r.get('badge')}'")
                 chk(r.get('ghost') is False, f"③ '{sign}' 클릭 후 고스트 잔존 없음")
+
+        # ⑥ v880: 투자 직후 사용자 스크롤이 예약·고정 복원에 의해 위로 되돌아가지 않아야 한다
+        jump = await pg.evaluate("""async ()=>{
+          const ov=document.getElementById('overlay-skill'), box=document.getElementById('sk-grid');
+          const btns=[...box.querySelectorAll('button')].filter(b=>(b.textContent||'').trim()==='+' && !b.disabled && !b.classList.contains('ra-b-dis'));
+          const t=btns.find(b=>{const r=b.getBoundingClientRect(); return r.top>80 && r.bottom<innerHeight-80;})||btns[0];
+          if(!t) return {err:'no btn'};
+          ov.scrollTop=260; await new Promise(r=>setTimeout(r,150));
+          const rec=[]; let on=true; const tick=()=>{ if(!on) return; rec.push(Math.round(ov.scrollTop)); requestAnimationFrame(tick); };
+          requestAnimationFrame(tick);
+          await new Promise(r=>setTimeout(r,60));
+          t.click();
+          await new Promise(r=>setTimeout(r,120));
+          ov.dispatchEvent(new TouchEvent('touchstart',{bubbles:true}));
+          ov.dispatchEvent(new TouchEvent('touchmove',{bubbles:true}));
+          const tgt=Math.min(560, ov.scrollHeight-ov.clientHeight);
+          const from=rec.length;   /* 스크롤 이동 이후 프레임만 판정 */
+          ov.scrollTop=tgt;
+          await new Promise(r=>setTimeout(r,1300));
+          on=false;
+          const after=rec.slice(from+1);
+          return {frames:rec.length, uniq:[...new Set(after)], target:Math.round(tgt), final:Math.round(ov.scrollTop)};
+        }""")
+        chk(jump.get('err') is None and jump.get('uniq') == [jump.get('target')],
+            f"⑥ 투자 후 스크롤 유지 — scrollTop {jump.get('target')} 고정(예약 복원으로 되돌아가지 않음) {jump}")
 
         save_chk = await pg.evaluate("""async ()=>{
           const box=document.getElementById('sk-grid'), ov=document.getElementById('overlay-skill');
