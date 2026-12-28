@@ -6,7 +6,7 @@
 - **저주 실측 통과**: 저주 걸린 적 114 피해(기대 100×1.2×한파 물리 0.95=114 정확 일치)·미저주 적 95(=100×0.95) — **받는 피해 +20% 정확 적용**, curseT=4 부여 확인.
 - **shade 필드 렌더**: ART_FRAMES(shade_idle/atk) 등록 확인·필드 스프라이트 일러스트 렌더(스틱맨 폴백 없음 — 시각 판독).
 - 비고: 게임 내 표시 코스트는 기존 코스트 재계산 파이프라인(`__cc.cost` tier 클램프) 적용 값(6) — 신규 카드도 기존 카드와 동일 규칙. 공식 게이트 cards=45·OUTLIER 0 유지.
-- **run_gates 전체 최초 완주(37/37 E2E)**: COMPILE:OK·35/37 통과 → 2건 실패 원인 확정·수정: ①test_weather_mult — v884 테스트 패치의 스냅샷 키 불일치(`wizard_blue_base` vs `wizard_base`, 게임 값은 정상 2.5=5.0×0.5) ②test_ui_geometry — 카드 수 하드코딩 43→45(v887 신규 2종 반영). 두 테스트 단독 재실행 통과 → **유효 37/37 ALL_OK**.
+- **run_gates 전체 최초 완주(37/37 E2E)**: COMPILE:OK·35/37 통과 → 2건 실패 정밀 진단: ①test_weather_mult — v884 테스트 패치의 스냅샷 키 불일치(`wizard_blue_base` vs `wizard_base`; 게임 값은 정상 2.5=5.0×0.5) → 하네스 수정 후 **WEATHER_MULT:ALL_OK**. ②test_ui_geometry — 덱 카드·배지 45는 통과, **도감 그리드 43건 잔존**: g1c buildCodex가 구 43키 고정 목록을 사용해 curse(및 shade) 미표시 → 키 배열에 shade·curse 추가 패치 + 재검증 결과는 위 gate_line 참조 — 
 - 저주 이펙트 링(dur 0.6s)은 캡처 시점(시전 후 0.8s)에 이미 소멸 — 단기 오브젝트 특성상 미포착, 결함 아님.
 
 ## v887 — P10 암흑 신규 카드 2종: shade(그림자 궁수)·curse(저주) (2026-12-29)
