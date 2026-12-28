@@ -60,8 +60,8 @@ async def run(pw, seed, buy, rnd, bad, log):
             if not hit: bad.append(f"R{rnd} + 버튼을 누를 수 있는 카드가 없음(SP 5 보유)")
             await pg.wait_for_timeout(1300)
             b=await pg.evaluate(READ)
-            tgt=[c2 for c2 in b['cards'] if c2['lv'] and c2['lv'].strip()=='Lv 1/3']
-            if not tgt: bad.append(f"R{rnd} + 후 Lv 1/3 카드 없음")
+            tgt=[c2 for c2 in b['cards'] if c2['lv'] and c2['lv'].strip()=='Lv 1/5']
+            if not tgt: bad.append(f"R{rnd} + 후 Lv 1/5 카드 없음")
             else:
                 if '활성화' not in (tgt[0]['bd'] or '') or 'off' in (tgt[0]['bd'] or ''):
                     bad.append(f"R{rnd} Lv1 인데 배지 '{tgt[0]['bd']}' — 활성화 미연동")

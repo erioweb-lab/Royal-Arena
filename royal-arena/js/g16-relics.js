@@ -52,7 +52,7 @@
   try{ applyRelics=window.applyRelics; }catch(e){}
 
   window.spellDmg=function(d){
-    d=Math.round(d*(1+0.10*(((typeof S!=='undefined'&&S&&S._sk)&&S._sk.mag2)||0)));
+    d=Math.round(d*(1+0.10*(((typeof S!=='undefined'&&S&&S._sk)&&S._sk.mag2)||0)+0.08*(((typeof S!=='undefined'&&S&&S._sk)&&S._sk.skm1)||0)));   /* v881: +mag7 광휘의 인장 +8%/lv */
     if(has('relic_spell')) d=Math.round(d*mul('atk',1.25));
     return d;
   };

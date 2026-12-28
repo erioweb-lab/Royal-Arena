@@ -17,7 +17,7 @@
    S._sk={off1:skillLv('off1'),off2:skillLv('off2'),off3:skillLv('off3'),
           def2:skillLv('def2'),
           mag1:skillLv('mag1'),mag2:skillLv('mag2'),mag3:skillLv('mag3'),
-          skc1:skillLv('off7'),skc2:skillLv('off8'),skf1:skillLv('def7'),skr1:skillLv('def8'),skm2:skillLv('mag8')};
+          skc1:skillLv('off7'),skc2:skillLv('off8'),skf1:skillLv('def7'),skr1:skillLv('def8'),skm2:skillLv('mag8'),skm1:skillLv('mag7')};   /* v881: mag7(광휘의 인장) 누락분 추가 */
    var hb=1+0.10*skillLv('def1')+0.10*skillLv('def3');
    for(var i=0;i<towers.length;i++){ var t=towers[i]; if(t.team==='blue'){ t.maxHp=Math.round(t.maxHp*hb); t.hp=t.maxHp; } }
  }catch(e){} };
@@ -34,7 +34,7 @@
  var W=null, WSP=0;
  function wStart(){ W={}; try{ var o=skillsObj()||{}; for(var k in o) if(o[k]) W[k]=o[k]; WSP=spState().sp; }catch(e){ W={}; WSP=0; } }
  function wLv(id){ return (W&&W[id])||0; }
- function wCanBuy(d){ if(wLv(d.id)>=3) return false; if(WSP<1) return false;
+ function wCanBuy(d){ if(wLv(d.id)>=5) return false; if(WSP<1) return false;
    if(d.tier>=2){ var lo=colSkill(d.col,d.tier-1); if(lo&&wLv(lo.id)<2) return false; } return true; }
  function wBuy(id){ var d=null; for(var i=0;i<SKILLS.length;i++) if(SKILLS[i].id===id) d=SKILLS[i];
    if(!d||!wCanBuy(d)) return false; W[id]=wLv(id)+1; WSP-=1; return true; }
@@ -65,7 +65,7 @@
        var lv=wLv(d.id);
        var locked=(d.tier>=2&&wLv(colSkill(d.col,d.tier-1).id)<2);
        var item=document.createElement('div'); item.className='sk-item t'+d.tier;
-       item.innerHTML='<b>'+d.col+' '+d.name+'</b><small>'+d.desc+'</small><span class="sk-lv">Lv '+lv+'/3</span>';
+       item.innerHTML='<b>'+d.col+' '+d.name+'</b><small>'+d.desc+'</small><span class="sk-lv">Lv '+lv+'/5</span>';
        var minus=document.createElement('button'); minus.textContent='−'; minus.disabled=lv<=0;
        minus.onclick=function(){ wRefund(d.id); renderSkillList(); };
        var plus=document.createElement('button'); plus.textContent='+'; plus.disabled=(locked||!wCanBuy(d));

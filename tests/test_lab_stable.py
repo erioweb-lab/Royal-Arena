@@ -121,7 +121,7 @@ async def main():
             else:
                 chk(r['n'] >= 30 and all(len(r[k]) == 1 for k in ('itemTops', 'gridTops', 'gridHeights', 'spHeights', 'scrollTops')),
                     f"③ '{sign}' 클릭 42프레임 불변 sk={r.get('sk')} n={r['n']} itemTops={r.get('itemTops')} gridTops={r.get('gridTops')} gridH={r.get('gridHeights')} spH={r.get('spHeights')} scrollTop={r.get('scrollTops')}")
-                exp_lv = ('Lv 0/3', 'Lv 1/3') if sign == '+' else ('Lv 1/3', 'Lv 0/3')
+                exp_lv = ('Lv 0/5', 'Lv 1/5') if sign == '+' else ('Lv 1/5', 'Lv 0/5')
                 chk(r.get('same') is True, f"③ '{sign}' 인플레이스 갱신 — 카드 DOM 노드 15장 동일(재구축 없음) sk={r.get('sk')}")
                 chk((r.get('lvBefore'), r.get('lvAfter')) == exp_lv, f"③ '{sign}' 레벨 텍스트 {r.get('lvBefore')} → {r.get('lvAfter')} (기대 {exp_lv})")
                 if sign == '+':

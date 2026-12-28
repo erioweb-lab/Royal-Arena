@@ -8,7 +8,9 @@
   if(typeof SKILLS==='undefined'||typeof skillLv!=='function') return;
 
   function tierOf(d){ return d&&d.tier?d.tier:1; }
-  function costOf(d){ return tierOf(d)>=5?2:1; }
+  var MAXLV = 5;          /* v881: 스킬 레벨 상한 3 → 5 (사용자 지시) */
+  var COLMAX = 30;        /* v881: 5레벨 계열 만렙 = T1~T4 4칸×5×1 + T5 5×2 = 30 SP (3계열 90) */
+  function costOf(d){ if(typeof d==='string'){ d=find(d)||{}; } return tierOf(d)>=5?2:1; }
   /* ══ v841: 행(Row) 해금 사다리 — 누적 SP 기준 ══════════════════════
      사용자 지시: "SP 미투자시에도 해당행 3개는 활성화로 표시.
      활성화/비활성의 차이는 SP 누적에 따라 해금."
@@ -35,13 +37,15 @@
     try{
       var cap=(typeof ELX_MAX!=='undefined')?ELX_MAX:15;
       if(side===P && key && skillLv('mag8')>0 && P.elixir>=cap-0.01){
-        return Math.max(0, base - 2*Math.min(1,skillLv('mag8')));
+        return Math.max(0, base - Math.min(6, 1+skillLv('mag8')));   /* v881: lv1 −2 → lv5 −6 (1+레벨) */
       }
     }catch(e){}
     return base;
   };
   /* SKILLS 정의 문구 교체(UI 표기) */
-  (function(){ var d=find('mag8'); if(d){ d.name='마력 방류'; d.desc='엘릭서 최대치 시 다음 카드 −2코스트'; } })();
+  (function(){ var d=find('mag8'); if(d){ d.name='마력 방류'; d.desc='엘릭서 최대치 시 다음 카드 −(1+레벨)코스트(최대 6)'; }
+    var e2=find('def2'); if(e2){ e2.desc='타워 수리 엘릭서 −1(최소 1) · 레벨마다 수리량 +10%'; }
+    var e3=find('def8'); if(e3){ e3.desc='아군 타워 초당 수리 +15/레벨'; } })();
 
   /* ── B+C. 비용·게이트 재정의 ──────────────────────── */
   function colSpent(o,col){ var s=0; for(var i=0;i<SKILLS.length;i++){ var d=SKILLS[i]; if(d.col===col) s+=lvOf(o,d.id)*costOf(d); } return s; }
@@ -51,7 +55,7 @@
   /* 실제 구매 경로(canBuySkill·buySkill) 재정의 — 비용 반영 */
   window.canBuySkill=function(id){
     var d=find(id); if(!d) return false;
-    var o=skillsObj(); if(lvOf(o,id)>=3) return false;
+    var o=skillsObj(); if(lvOf(o,id)>=MAXLV) return false;
     if(spState().sp<costOf(d)) return false;
     if(tierOf(d)>=2 && (+spState().total||0) < rowAt(tierOf(d))) return false;   /* v841: 누적 SP 행 해금 */
     return true;
@@ -63,8 +67,8 @@
   };
   window.refundSkill=function(id){
     var d=find(id), o=skillsObj(), lv=lvOf(o,id); if(!d||lv<=0) return false;
+    /* v881: 연쇄 환불 폐지 — 행(누적 SP) 게이트라 선행 조건이 없다. 누른 칸만 환불한다. */
     var back=lv*costOf(d);
-    [colSkill(d.col,d.tier+1),colSkill(d.col,d.tier+2)].forEach(function(n){ if(n&&lvOf(o,n.id)>0){ back+=lvOf(o,n.id)*costOf(n); o[n.id]=0; } });
     o[id]=0; var st=spState(); st.sp+=back; skillsSave(o); spSave(st); return true;
   };
 
@@ -103,7 +107,7 @@
   function wLv(id){ return lvOf(W,id); }
   function wCol(col){ return colSpent(W,col); }
   function wCanBuy(d){
-    if(wLv(d.id)>=3) return false;
+    if(wLv(d.id)>=MAXLV) return false;
     if(WSP<costOf(d)) return false;
     if(tierOf(d)>=2 && (+spState().total||0) < rowAt(tierOf(d))) return false;
     return true;
@@ -111,8 +115,7 @@
   function wBuy(id){ var d=find(id); if(!d||!wCanBuy(d)) return false; W[id]=wLv(id)+1; WSP-=costOf(d); return true; }
   function wRefund(id){
     var d=find(id), lv=wLv(id); if(!d||lv<=0) return false;
-    var back=lv*costOf(d);
-    [colSkill(d.col,d.tier+1),colSkill(d.col,d.tier+2)].forEach(function(n){ if(n&&wLv(n.id)>0){ back+=wLv(n.id)*costOf(n); W[n.id]=0; } });
+    var back=lv*costOf(d);   /* v881: 초안 환불도 누른 칸만 */
     W[id]=0; WSP+=back; return true;
   }
   function wReset(){ var b=0; for(var k in W) b+=(W[k]||0)*(find(k)?costOf(find(k)):1); WSP+=b; W={}; }
@@ -156,16 +159,16 @@
       }
       /* ── 검증 통과 → 값만 갱신 ── */
       for(var h=0;h<3;h++){
-        var used=wCol(COLS[h]), head=kids[h], htxt=COLS[h]+' '+used+' SP'+(used>=4?' ✓':' /4');
+        var used=wCol(COLS[h]), head=kids[h], htxt=COLS[h]+' '+used+' SP'+(used>=COLMAX?' ✓':' /'+COLMAX);
         if(head.textContent!==htxt) head.textContent=htxt;
         head.style.setProperty('color',(used>=4?'#9ff0b6':'#9fb0d6'),'important');
       }
       for(var r=0;r<rows.length;r++){
-        var row=rows[r], lv=wLv(row.d.id), c=costOf(row.d), lt='Lv '+lv+'/3';
+        var row=rows[r], lv=wLv(row.d.id), c=costOf(row.d), lt='Lv '+lv+'/'+MAXLV;
         if(row.lv.textContent!==lt) row.lv.textContent=lt;
         var md=(lv<=0); if(row.minus.disabled!==md) row.minus.disabled=md;
         var can=wCanBuy(row.d), pd=!can; if(row.plus.disabled!==pd) row.plus.disabled=pd;
-        if(lv>=3) row.plus.title='최대 레벨';
+        if(lv>=MAXLV) row.plus.title='최대 레벨';
         else if(!can) row.plus.title='SP '+c+' 필요';
         else if(row.plus.hasAttribute('title')) row.plus.removeAttribute('title');
       }
@@ -228,7 +231,7 @@
       head.style.setProperty('font','700 10px/1 Jua,sans-serif','important');
       head.style.setProperty('color',(used>=4?'#9ff0b6':'#9fb0d6'),'important');
       head.style.setProperty('white-space','nowrap','important');
-      head.textContent=col+' '+used+' SP'+(used>=4?' ✓':' /4');
+      head.textContent=col+' '+used+' SP'+(used>=COLMAX?' ✓':' /'+COLMAX);
       box.appendChild(head);
     });
 
@@ -265,7 +268,7 @@
         sEl.style.setProperty('margin','1px 0 0','important');
         clampText(sEl,2);
         var lEl=document.createElement('span'); lEl.className='sk-lv';
-        lEl.textContent='Lv '+lv+'/3';
+        lEl.textContent='Lv '+lv+'/'+MAXLV;
         lEl.style.setProperty('display','block','important');
         lEl.style.setProperty('font','700 9.5px/1 Jua,sans-serif','important');
         lEl.style.setProperty('white-space','nowrap','important');
@@ -282,7 +285,7 @@
         minus.onclick=function(){ wRefund(d.id); window.renderSkillList(); };
         var plus=document.createElement('button'); plus.textContent='+'; plus.disabled=(locked||!wCanBuy(d));
         if(locked) plus.title='누적 SP '+(ROW_AT[tierOf(d)]||0)+' 에서 개방';
-        else if(!wCanBuy(d)&&lv<3) plus.title='SP '+c+' 필요';
+        else if(!wCanBuy(d)&&lv<MAXLV) plus.title='SP '+c+' 필요';
         plus.onclick=function(){ wBuy(d.id); window.renderSkillList(); };
         [minus,plus].forEach(function(bt){
           ['position','inset','right','left','top','bottom','transform','width','min-width','max-width','height','min-height','margin','padding','font-size','line-height','border-radius','display','box-sizing','flex'].forEach(function(k){ bt.style.removeProperty(k); });
@@ -341,8 +344,8 @@
 
   window.__raSkillTree=function(){
     var o=skillsObj(), out={sp:spState(), cols:{}, maxCost:0};
-    ['⚔️','🛡️','🧪'].forEach(function(c){ out.cols[c]={spent:colSpent(o,c),max:18}; });
-    out.totalMax=54; out.cost5=2; out.gate=4;
+    ['⚔️','🛡️','🧪'].forEach(function(c){ out.cols[c]={spent:colSpent(o,c),max:COLMAX}; });
+    out.totalMax=COLMAX*3; out.maxLv=MAXLV; out.cost5=2; out.gate=4;
     return out;
   };
 

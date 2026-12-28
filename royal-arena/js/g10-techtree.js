@@ -80,10 +80,10 @@ window.repairTower=function(){
   const dmg=towers.filter(t=>t.team==='blue'&&!t.dead&&t.hp<t.maxHp-1);
   if(!dmg.length) return false;
   var sk=S._sk||{};
-  var __rc=(sk.def2?2:3); if(P.elixir<__rc){ toast('엘릭서 부족 — 수리는 '+__rc+' 필요'); return false; }
+  var __rc=Math.max(1,3-(sk.def2||0)); if(P.elixir<__rc){ toast('엘릭서 부족 — 수리는 '+__rc+' 필요'); return false; }   /* v881: lv1 −1 · lv2 −2(최소 1) */
   const t=dmg.slice().sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0];
   P.elixir-=__rc; S.repCd=Math.max(1,(sk.def2b?4:5)-(S.relic==='relic_repair'?2:0));
-  var __mul=(1+0.10*(sk.def2b||0))*(S.relic==='relic_repair'?1.15:1);
+  var __mul=(1+0.10*(sk.def2b||0)+0.10*(sk.def2||0))*(S.relic==='relic_repair'?1.15:1);   /* v881: def2 레벨마다 수리량 +10% */
   const amt=Math.min(t.maxHp-t.hp, Math.round(t.maxHp*0.25*__mul));
   t.hp+=amt;
   fx.push({x:t.x,y:t.y,t:0,dur:0.8,kind:'ring',col:'rgba(111,208,140,.9)'});

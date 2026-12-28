@@ -28,7 +28,7 @@ function updateUnit(u,dt){
     if(!u.target||u.target.dead){ u.target=null; let nbd=1e9;
       for(const e2 of units){ if(e2.dead||e2.team===u.team||e2.c.flying) continue;
         const nd=Math.hypot(e2.x-u.x,e2.y-u.y); if(nd<=u.c.range+0.3&&nd<nbd){ nbd=nd; u.target=e2; } } }
-    if(u.target&&!u.target.dead&&u.cd<=0){ u.cd=u.c.hs; u.swing=0.3;
+    if(u.target&&!u.target.dead&&u.cd<=0){ u.cd=u.c.hs*(1-0.04*Math.min(5,((u.team==='blue'&&S._sk&&S._sk.skc2)||0))); u.swing=0.3;   /* v881: off8 정밀 조준 공속 +4%/lv */
       shoot(u,u.target,u.c.dmg,'cannon',u.c.splash); }
     return;
   }
@@ -53,7 +53,7 @@ function updateUnit(u,dt){
   const d=dist(u,u.target);
   if(d<=u.c.range+(u.target.r||((u.target.c&&u.target.c.r)||0.5))){
     u.cd-=dt*((u._hasteT>0)?2:1); if(u._hasteT)u._hasteT-=dt;
-    if(u.cd<=0){ u.cd=u.c.hs; u.swing=(u.c.range>1.6?0.3:0.45); u._swd=u.swing;
+    if(u.cd<=0){ u.cd=u.c.hs*(1-0.04*Math.min(5,((u.team==='blue'&&S._sk&&S._sk.skc2)||0))); u.swing=(u.c.range>1.6?0.3:0.45);   /* v881: off8 */ u._swd=u.swing;
       var __bd654=(u.c.firstx3&&!u._fx3)?u.c.dmg*3:(u.charging?u.c.dmg*2:u.c.dmg); if(u.key==='boss'&&window.__bossAtk){ window.__bossAtk(u,u.target,__bd654); } else hitTarget(u,u.target,__bd654); if(u.c.firstx3)u._fx3=1;   /* v654: 보스 공격 형태 분기 */ if(u.c.rot&&u.target&&!u.target.dead&&!u.target.isTower){ u.target.rotT=2; if(Math.random()<0.5) addParts(u.target.x,u.target.y-0.3,2,'#c8a03c',1.5,0.4,-30); }
       u.chargeT=0; u.charging=false; }
   } else {
@@ -243,6 +243,7 @@ function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처�
   if(S&&S.relic==='relic_atk'&&fromTeam==='blue'&&e&&e.team==='red'&&!e.isTower) dmg=Math.round(dmg*1.1);   /* v678: 다중 */
   if(typeof __rlHas==='function'&&__rlHas('relic_guard')&&fromTeam==='red'&&e&&e.team==='blue') dmg=Math.round(dmg*0.92);   // v109 #13: 유물 — 전투 문장
   if(fromTeam==='blue'&&e&&e.team==='red'&&!e.isTower&&fromSpell!==true) dmg=Math.round(dmg*(1+0.08*((S._sk&&S._sk.off1)||0)+0.06*((S._sk&&S._sk.off2)||0)+0.12*((S._sk&&S._sk.off3)||0)));   // v119: 스킬트리 공세 계통 — 일반 유닛 공격만(주문 제외)
+  if(e&&e.team==='blue'&&fromTeam!=='blue'&&((S._sk&&S._sk.skf1)||0)>0){ dmg=Math.max(1,Math.round(dmg*(1-0.03*Math.min(5,S._sk.skf1)))); }   /* v881: def7 가호의 문양 — 아군 피해 −3%/lv */
   if(fromTeam==='blue'&&S.theme==='lava'&&!e.isTower) dmg=Math.round(dmg*1.02); if(e.rotT>0&&!e.isTower) dmg=Math.round(dmg*1.10);   /* v521: 부패 취약 */   /* v220: 용암 테마 보너스 — 아군 공격 +2% */
   var __rinM=1; if(S.__rin==='relic_frenzy') __rinM*=1.15*(S.__rinMul||1);   /* v218 증폭 */ if(S.__rin==='relic_bulwark') __rinM*=0.9; if(S.__rin==='relic_gamble') __rinM*=(S.__rinRoll||1); if(fromTeam==='blue'&&e&&!e.isTower&&__rinM!==1) dmg=Math.round(dmg*__rinM); if(fromTeam==='red'&&S.__rin==='relic_guard') dmg=Math.round(dmg*0.92);   /* v297: 수호 룬 */   /* v212: 인런 렐릭 — 공세·방벽·도박 */
   if(e.dead) return;
@@ -253,7 +254,7 @@ function dealDamage(e,dmg,fromTeam,fromSpell,source){   /* v508-camera: 출처�
   dmg=Math.round(dmg*__mult);
   var __weak=(e.slowT>0||e.stun>0||e.frozenT>0)?1.25:1;   /* v208: 약점 강타 — 상태이상 노출 대상 +25% */
   if(__weak>1){ dmg=Math.round(dmg*__weak); if(!(e.comboCd>0)){ e.comboCd=1.2; floats.push({dx:(Math.random()*10-5),dy:(Math.random()*4-2),x:e.x,y:e.y-(e.r||0.45)-1.6,txt:'약점 강타!',t:0.75,col:'#7fe6ff',big:false}); } }
-  if(fromTeam==='blue'&&e&&!e.isTower&&Math.random()<0.12){ dmg=Math.round(dmg*2); floats.push({dx:(Math.random()*14-7),dy:(Math.random()*6-3),x:e.x,y:e.y-(e.r||0.45)-1.9,txt:'치명타!',t:0.9,col:'#ffd54f',big:true}); sfx('crown'); }   /* v208: 크리티컬 12% ×2 — 아군 공격 한정 */
+  if(fromTeam==='blue'&&e&&!e.isTower&&Math.random()<(0.12+0.05*(((S._sk&&S._sk.skc1)||0)))){ dmg=Math.round(dmg*2);   /* v881: off7 치명적 일격 +5%/lv 연결 */ floats.push({dx:(Math.random()*14-7),dy:(Math.random()*6-3),x:e.x,y:e.y-(e.r||0.45)-1.9,txt:'치명타!',t:0.9,col:'#ffd54f',big:true}); sfx('crown'); }   /* v208: 크리티컬 12% ×2 — 아군 공격 한정 */
   if(__st>=2&&!(e.comboCd>0)){
     e.comboCd=1.2;
     var __ck=(e.burnT>0?'b':'')+(e.slowT>0?'s':'')+(e.stun>0?'t':'')+(e.frozenT>0?'f':'');
@@ -545,6 +546,7 @@ function update(dt){
       let bx=BRIDGES[0]; for(let _bi=1;_bi<BRIDGES.length;_bi++){ if(Math.abs(u.x-BRIDGES[_bi])<Math.abs(u.x-bx)) bx=BRIDGES[_bi]; }   /* v844: 전체 다리 중 최근접 — 3다리 모드 오른쪽 다리 수복 */;
       if(Math.abs(u.x-bx)>=0.75){ var __ty=(u.y>=RIVER_MID)?(RIVER_Y1+0.3):(RIVER_Y0-0.3); u.y+=Math.sign(__ty-u.y)*Math.min(0.14,Math.abs(__ty-u.y)); } } }   /* v660: 강 밴드 스냅(최대 1.5타일=30타일/초 순간이동) → 프레임당 0.14타일 보정 */
   for(const t of towers) if(!t.dead) updateTower(t,dt);
+  if(S&&S._sk&&S._sk.skr1){ for(const t of towers){ if(t.team==='blue'&&!t.dead&&t.hp>0&&t.hp<t.maxHp){ t.hp=Math.min(t.maxHp,t.hp+15*Math.min(5,S._sk.skr1)*dt); } } }   /* v881: def8 재생의 룬 — 아군 타워 초당 수리 +15/레벨 */
   updateProjs(dt); updateFx(dt);
   units=units.filter(u=>!u.dead);
   { // 전투 하이라이트: 격전 군집화 — 동시 2곳이면 '최근 전투 우선'(현재 추적 격전이 살아있는 한 유지, 블렌딩 없음)

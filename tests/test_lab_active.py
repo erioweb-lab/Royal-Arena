@@ -87,9 +87,9 @@ async def run(pw, rnd, tag, skills, sp, bad, log, shoot=None, click_sk=None, cli
         # C. 카운터
         cnt = d.get('counter') or ''
         nact = sum(1 for r in d['rows'] if r and ('ra-on' in r['cls'] or 'ra-max' in r['cls'] or 'ra-open' in r['cls']))
-        if not cnt.startswith('활성화'):
+        if not cnt.startswith('개방'):
             bad.append(f"{tag} 카운터 없음/형식 오류 '{cnt}'")
-        elif cnt.split('/')[0].strip() != f'활성화 {nact}':
+        elif cnt.split('/')[0].strip() != f'개방 {nact}':
             bad.append(f"{tag} 카운터 '{cnt}' vs 실제 활성 {nact}")
 
         # D. 저장 버튼 점등 (시나리오 B에서 + 클릭 후)

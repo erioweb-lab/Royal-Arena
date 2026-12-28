@@ -78,8 +78,8 @@
     item.dataset.tier = String(d.tier||1);
     item.classList.add('ra-sk');
     item.classList.toggle('ra-off',  lv === 0 && !locked);
-    item.classList.toggle('ra-on',   lv > 0 && lv < 3);
-    item.classList.toggle('ra-max',  lv >= 3);
+    item.classList.toggle('ra-on',   lv > 0 && lv < 5);
+    item.classList.toggle('ra-max',  lv >= 5);
     item.classList.toggle('ra-lock', locked);
     item.style.setProperty('--ra-sk-col', BR_COL[d.col==='🛡️'?'def':(d.col==='🧪'?'mag':'off')] || '#8fa3c8');
 
@@ -136,7 +136,7 @@
      배지·활성화 카운트·버튼 색이 따라오지 않는다 → 화면에 그려진 값을 진실원으로 읽는다. */
   function domLvOf(item){
     try{ var t=item.querySelector('.sk-lv'); if(!t) return null;
-      var m=/(\d+)\s*\/\s*3/.exec(t.textContent||''); return m? +m[1] : null; }catch(e){ return null; }
+      var m=/(\d+)\s*\/\s*(\d+)/.exec(t.textContent||''); return m? +m[1] : null; }catch(e){ return null; }
   }
   function domSpNow(){
     try{ var el=document.getElementById('sk-sp'); if(!el) return null;
@@ -153,7 +153,7 @@
       return sum; }catch(e){ return 0; }
   }
   /* v841: 행 해금 사다리 — g37 이 정본, 없으면 동일 값으로 폴백 */
-  var ROW_AT = {1:0, 2:3, 3:7, 4:12, 5:18};
+  var ROW_AT = {1:0, 2:6, 3:12, 4:18, 5:24};   /* v881: g37 부재 시 폴백도 현행 사다리와 동일하게 */
   function rowAt(t){
     try{ if(window.__raRowUnlock && typeof window.__raRowUnlock.at==='function') return window.__raRowUnlock.at(t); }catch(e){}
     return ROW_AT[t]||0;
@@ -181,7 +181,7 @@
   }
   function labCanBuy(d){
     if(!d) return false;
-    if(labLv(d.id) >= 3) return false;
+    if(labLv(d.id) >= 5) return false;
     if(d.tier>=2 && labLv(prevId(d)) < 2) return false;
     var sp = labSp();
     return (sp !== null && sp >= 1);
@@ -442,17 +442,17 @@
     var rowOpen = (cum === null) ? true : (cum >= need);
     var txt, cls;
     if(!rowOpen){ txt='비활성'; cls='off'; item.title='누적 SP '+need+' 에서 개방 (현재 '+(cum===null?'?':cum)+')'; }
-    else if(lv>=3){ txt='최대 활성화'; cls='mx'; item.title='최대 레벨 — Lv 3/3'; }
-    else { txt='활성화'; cls=(lv>0?'on':'open'); item.title=(lv>0?'투자 중 — ':'개방됨 — ')+'Lv '+lv+'/3'; }
-    var canNow = rowOpen && (lv < 3) && canPress;
+    else if(lv>=5){ txt='최대 활성화'; cls='mx'; item.title='최대 레벨 — Lv 5/5'; }
+    else { txt='활성화'; cls=(lv>0?'on':'open'); item.title=(lv>0?'투자 중 — ':'개방됨 — ')+'Lv '+lv+'/5'; }
+    var canNow = rowOpen && (lv < 5) && canPress;
     if(canNow) txt += ' \u25CF';
     bd.textContent = txt;
     bd.className = 'ra-sk-badge ' + cls;
     bd.title = canNow ? '지금 + 로 투자 가능' : item.title;
     item.classList.toggle('ra-off',  !rowOpen);
     item.classList.toggle('ra-open',  rowOpen);   /* v847: 행이 열렸으면 투자 후에도 활성 표시 유지 */
-    item.classList.toggle('ra-on',    rowOpen && lv > 0 && lv < 3);
-    item.classList.toggle('ra-max',   rowOpen && lv >= 3);
+    item.classList.toggle('ra-on',    rowOpen && lv > 0 && lv < 5);
+    item.classList.toggle('ra-max',   rowOpen && lv >= 5);
     item.classList.toggle('ra-lock',  false);
     item.classList.toggle('ra-can',   canNow);
     item.dataset.rowOpen = rowOpen ? '1' : '0';
@@ -463,10 +463,10 @@
       /* v847: 노란 광택 = '구조적으로 더 투자 가능'(행 개방 + 만렙 전). SP 유무로 광택을 끄지 않는다.
          SP 가 모자랄 때는 같은 광택에 ra-b-wait(감광)만 더해 '누를 수 없음'을 정직하게 보여준다. */
       if(!rowOpen) plus.classList.add('ra-b-lock');
-      else if(lv>=3) plus.classList.add('ra-b-dis');
+      else if(lv>=5) plus.classList.add('ra-b-dis');
       else { plus.classList.add('ra-b-ready'); if(!spEnough||!canPress) plus.classList.add('ra-b-wait'); }
       plus.title = (!rowOpen) ? ('누적 SP '+need+' 에서 개방')
-        : (lv>=3 ? '최대 레벨' : (!spEnough ? 'SP 부족 — 지도 클리어로 획득 (투자 가능)' : '투자'));
+        : (lv>=5 ? '최대 레벨' : (!spEnough ? 'SP 부족 — 지도 클리어로 획득 (투자 가능)' : '투자'));
       minus.title = (lv<=0) ? '투자 없음' : '환불';
     }
     fit(item);   /* v823: 상태 클래스 확정 후 버튼 색 재적용 */
@@ -481,7 +481,9 @@
     try{ st=spState()||{}; }catch(e){}
     try{ sk=JSON.parse(localStorage.getItem('ra_skills_v1')||'{}')||{}; }catch(e){}
     var spent=0, lvSum=0;
-    for(var k in sk) spent += (+sk[k]||0);
+    /* v881: 소비 SP 는 레벨이 아니라 레벨×비용(T5=2)로 합산해야 불변식이 맞는다 */
+    var _skCost=function(id){ try{ for(var i2=0;i2<SKILLS.length;i2++) if(SKILLS[i2].id===id) return (SKILLS[i2].tier||1)>=5?2:1; }catch(e2){} return 1; };
+    for(var k in sk) spent += (+sk[k]||0)*_skCost(k);
     var cards=document.querySelectorAll('#sk-grid .sk-item');
     for(var i=0;i<cards.length;i++){ var v=domLvOf(cards[i]); if(v!=null) lvSum+=v; }
     var sp=(+st.sp)||0, total=(+st.total)||0;
@@ -533,7 +535,7 @@
           spEl.appendChild(cnt);
         }
       }
-      if(cnt) cnt.textContent='활성화 '+n+'/'+tot;
+      if(cnt) cnt.textContent='개방 '+n+'/'+tot;   /* v881: 투자 카드 수가 아니라 '개방된 행'의 칸 수임을 명확히 */
       var sv=document.getElementById('btn-skill-save');
       if(sv){
         var dirty=false; for(var dk in DELTA){ if(DELTA[dk]) dirty=true; }
