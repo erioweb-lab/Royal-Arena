@@ -7,3 +7,4 @@ coverage/
 .env*
 !.env.example
 *_raw.*
+__pycache__/
