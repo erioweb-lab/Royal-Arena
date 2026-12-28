@@ -1426,8 +1426,7 @@ function drawStatic(){
   g.strokeStyle='rgba(255,255,255,.15)'; g.setLineDash([7,9]); g.lineWidth=2;
   g.beginPath(); g.moveTo(-BAND,BLUE_DEPLOY_MIN*TILE); g.lineTo(VW-BAND,BLUE_DEPLOY_MIN*TILE);
   g.moveTo(-BAND,RED_DEPLOY_MAX*TILE); g.lineTo(VW-BAND,RED_DEPLOY_MAX*TILE); g.stroke(); g.setLineDash([]);
-  g.fillStyle='#c9b27a';
-  g.fillRect(-BAND,RIVER_Y0*TILE-6,VW,6); g.fillRect(-BAND,RIVER_Y1*TILE,VW,6);
+  /* v872: 강 가장자리 노란 띠(#c9b27a) 삭제 — g1b 와 동기 */
   const __rim=RIVER_IM[S.theme];
   if(__rim&&__rim.complete&&__rim.naturalWidth){ g.drawImage(__rim,-BAND,RIVER_Y0*TILE,VW,(RIVER_Y1-RIVER_Y0)*TILE); }
   else{
