@@ -721,7 +721,18 @@ function drawStatic(){
   g.strokeStyle='rgba(255,255,255,.15)'; g.setLineDash([7,9]); g.lineWidth=2;
   g.beginPath(); g.moveTo(-BAND,BLUE_DEPLOY_MIN*TILE); g.lineTo(VW-BAND,BLUE_DEPLOY_MIN*TILE);
   g.moveTo(-BAND,RED_DEPLOY_MAX*TILE); g.lineTo(VW-BAND,RED_DEPLOY_MAX*TILE); g.stroke(); g.setLineDash([]);
-  /* v872: 강 가장자리 노란 띠(#c9b27a, 6px) 삭제 — 사용자 지시 '노란색띠는 삭제검토'. 강 경계는 강 텍스처(RIVER_IM)로만 구분 */
+  /* v749: 강 가장자리 라인을 다리 구간에서 끊어 그린다 — 다리 위를 가로질러 '용암이 판자를 덮은' 것처럼 보이던 원인 */
+  g.fillStyle='#c9b27a';
+  (function(){
+    var cuts=[]; for(var bi=0; bi<BRIDGES.length; bi++){ cuts.push([(BRIDGES[bi]-0.85)*TILE,(BRIDGES[bi]+0.85)*TILE]); }
+    cuts.sort(function(a,b){ return a[0]-b[0]; });
+    var x0=-BAND, x1=VW-BAND;
+    for(var ci=0; ci<=cuts.length; ci++){
+      var segEnd=(ci<cuts.length)?cuts[ci][0]:x1;
+      if(segEnd>x0) { g.fillRect(x0,RIVER_Y0*TILE-6,segEnd-x0,6); g.fillRect(x0,RIVER_Y1*TILE,segEnd-x0,6); }
+      if(ci<cuts.length) x0=Math.max(x0,cuts[ci][1]);
+    }
+  })();
   const __rim=RIVER_IM[S.theme];
   if(__rim&&__rim.complete&&__rim.naturalWidth){ g.drawImage(__rim,-BAND,RIVER_Y0*TILE,VW,(RIVER_Y1-RIVER_Y0)*TILE); }
   else{
