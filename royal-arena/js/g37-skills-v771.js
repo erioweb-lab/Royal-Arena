@@ -43,8 +43,8 @@
     return base;
   };
   /* SKILLS 정의 문구 교체(UI 표기) */
-  (function(){ var d=find('mag8'); if(d){ d.name='마력 방류'; d.desc='엘릭서 최대치 시 다음 카드 −(1+레벨)코스트(최대 6)'; }
-    var e2=find('def2'); if(e2){ e2.desc='타워 수리 엘릭서 −1(최소 1) · 레벨마다 수리량 +10%'; }
+  (function(){ var d=find('mag8'); if(d){ d.name='마력 방류'; d.desc='엘릭서 최대 시 다음 카드 −(1+레벨)코스트'; }
+    var e2=find('def2'); if(e2){ e2.desc='타워 수리 엘릭서 −1 · 수리량 +10%'; }
     var e3=find('def8'); if(e3){ e3.desc='아군 타워 초당 수리 +15/레벨'; } })();
 
   /* ── B+C. 비용·게이트 재정의 ──────────────────────── */
