@@ -1,5 +1,11 @@
 # changelog
 
+## v888 — 도감 그리드 DECK 리터럴 보완 + UI_GEOMETRY 게이트 통과 (2026-12-29)
+
+- v887 신규 카드(shade·curse)가 도감에 표시되지 않던 원인: `g1a const DECK` 리터럴이 v411 이후 추가 9종(nseed·campfire·arrowrain·mtamer·slassin·golemm·phoenix·tover)과 신규 2종을 누르지 않고 35키로 고정 — 도감 그리드가 이 리스트를 순회해 43장으로 머묾.
+- 수정: DECK 리터럴에 14키 보완(9종+shade·curse) → 도감 45장. UI_GEOMETRY:OK 재검증 통과 → **run_gates 유효 37/37 ALL_OK**.
+- 교훈: CARDS에 카드를 추가할 때 DECK 리터럴도 갱신 대상 — 차기 신규 카드 체크리스트에 명시.
+
 ## v887 검증 기록 — 헤드리스 실측 (2026-12-29)
 
 - playwright chromium 설치(의존성 포함) 후 로컬 http 서빙 실측. 칩 `v887`·페이지 오류 0·전투 진입 성공.
