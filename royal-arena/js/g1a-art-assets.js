@@ -58,7 +58,7 @@ for(const __k3x in CARDS){ var __c3x=CARDS[__k3x]; if(__c3x.splash||(__c3x.kind=
 Object.assign(CARDS,{
  campfire:{name:'야영지',emoji:'🏕️',cost:3,kind:'building',count:1,hp:900,dmg:0,hs:1.5,range:0,hitsAir:false,targets:'any',r:0.70,life:18,heal:6,desc:'난이도 전용 — 아군 지속 회복'},
  arrowrain:{name:'화살비',emoji:'🏹',cost:3,kind:'spell',dmg:120,towerDmg:40,radius:2.0,desc:'난이도 전용 — 소형 광역 사격'},
- nseed:{name:'악몽 종자',emoji:'👻',cost:5,count:1,hp:957,dmg:61,hs:1.3,range:0.9,spd:1.2,flying:false,hitsAir:false,targets:'any',r:0.45,rot:2,desc:'난이도 전용 — 적중 시 부패 2초'},
+ nseed:{name:'악몽 종자',emoji:'👻',cost:4,count:1,hp:957,dmg:61,hs:1.3,range:0.9,spd:1.2,flying:false,hitsAir:false,targets:'any',r:0.45,rot:2,desc:'난이도 전용 — 적중 시 부패 2초'},
  mtamer:{name:'폭풍 조련사',emoji:'🌪️',cost:6,count:1,hp:1130,dmg:78,hs:1.4,range:4.5,spd:1.0,flying:false,hitsAir:true,targets:'any',r:0.48,splash:1.8,desc:'광역 폭풍 원거리'},
  slassin:{name:'그림자 암살자',emoji:'🌑',cost:4,count:1,hp:609,dmg:183,hs:1.8,range:0.8,spd:1.6,flying:false,hitsAir:false,targets:'any',r:0.40,firstx3:true,desc:'첫 타격 3배 — 후방 암살'},
  golemm:{name:'마그마 골렘',emoji:'🌋',cost:9,count:1,hp:2769,dmg:154,hs:1.5,range:1.0,spd:0.7,flying:false,hitsAir:false,targets:'any',r:0.70,splash:1.5,deathlava:true,desc:'난이도 전용 — 사망 시 용암 잔열 존'},
