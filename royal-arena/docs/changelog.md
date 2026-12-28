@@ -322,3 +322,14 @@
 - **아트 재생성**: `assets/ground_sky.webp`(640×640 뇌운+번개 금맥) · `assets/ra_map_sky.webp`(640×361 뇌운 위 부유 정원+낙뢰). 캐시버스터: g9-wide ground `?v=877` · index.html CSS 썸네일 `?v=877` · g49-title-frame sky `?v=877`.
 - **테스트**: `tests/test_theme_distinct.py` 신규 — 9타일→9테마 1:1 · `__mapTheme.key()` 매핑 · 별칭 폐지 소스 계약 · sky↔ice 팔레트/지면/썸네일 거리 하한 · ZONE/THEME_ELEM 도달성 · 9지도 전투 무오류.
 - 게이트 35/35 `RUN_GATES:ALL_OK`.
+
+## v878 — 전술 연구소 ± 화면 흔들림 제거 · 저장/닫기 후 주소창·높이 붕괴 수복 (2026-12-28)
+- **사용자 지시**: "전술연구소에 플러스 마이너스시 화면움직임삭제하고, 전술연구소 저장이후 화면이주소창등이 삭졋었음" (첨부 스크린샷: 전투 화면 아래 약 150 CSS px 빈 띠·주소창 숨김·v877 칩).
+- **원인 ①(주소창 消失 + 빈 띠)**: `g51` `rootReset()` 이 저장/닫기 때마다 `body.height=calc(100% + 2px)` + `html overflowY:auto` + `window.scrollTo(0,2)` 로 문서를 일부러 스크롤 가능 상태로 만들었다가 되돌렸다 → 모바일 브라우저가 이 2px 스크롤에 주소창을 접고, 그 상태(dvh = lvh > svh)에서 `#app`·`#screen-battle` 이 `100svh`(툴바 표시 기준)로 남아 화면 아래를 비웠다.
+  - 조치: `rootReset()` 에서 스크롤 트릭 전면 제거(루트 스크롤 0 원복 + `__vvh()` 재계산만), `html{overflow:hidden}` 로 루트 스크롤 원천 차단.
+  - 레이아웃 높이를 실 가시높이 기준으로 전환: `#app` `height:100vh;height:100dvh`(svh 최종값 폐지) · `#screen-battle` 규칙 3곳(v229 600캡 · v232 · v691 760캡) `100svh`→`100dvh` · 오버레이 패널 max-height 규칙들도 dvh. `#screen-title` 은 v225 계약(진동 방지)에 따라 svh 유지.
+- **원인 ②(± 클릭 5px 출렁임)**: SP 60 보유 상태에서 실측 — `+`/`−` 클릭 직후 약 150ms 동안 `#sk-sp` 가 52→47→52px 로 줄었다가 복귀하며 `#sk-grid`·첫 카드가 위아래로 5px 튀었다(타임라인: itemTop −81→−86→−81, gridTop −99→−104→−99). g53 의 SP 높이 잠금이 렌더 중 해제되던 타이밍 문제.
+  - 조치: `g53` SP 패널 높이 하한을 **세션 동안 상승만** 하도록 변경(관측 자연높이 이상으로 고정, 해제·리셋은 오버레이가 `.hidden` 될 때만).
+  - ± 연타 시 더블탭 줌·핀치로 화면이 움직이는 경로 차단: `#overlay-skill{touch-action:pan-y}` · 버튼 `touch-action:manipulation`, 클릭 후 포커스 해제(blur).
+- **테스트**: `tests/test_lab_stable.py` 신규 — ① dvh 소스 계약(배틀 규칙 svh 0, svh 잔존은 타이틀·`__vp` 프로브뿐) ② g51 스크롤 트릭 제거·html overflow hidden·touch-action·blur 소스 계약 ③ SP 60 지급 후 ± 클릭 rAF 프레임 불변(itemTop/gridTop/gridH/spH/scrollTop 단일값) ④ 저장→닫기 직후 scrollY 0·body.height/overflowY 잔존 없음·docH ≤ innerHeight ⑤ 뷰포트 700→740 확대 시 #app=viewport·#screen-battle=viewport−12(아래 여백 12px).
+- 게이트 36/36 `RUN_GATES:ALL_OK`.

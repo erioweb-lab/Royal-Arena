@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""v878 — 전술 연구소 ± 화면 흔들림 제거 + 저장/닫기 후 주소창·높이 붕괴 수복 게이트
+① index.html 높이 규칙: #app dvh 최종(svh 없음) · #screen-battle 규칙 svh 없음 · svh 잔존은 #screen-title 계열과 __vp 계측 프로브뿐
+② g51 소스 계약: scrollTo(0,2) 스크롤 트릭·body height calc(100%+2px)·overflowY='auto' 제거,
+   __vvh 재계산·html overflow hidden·touch-action(pan-y/manipulation) 적용
+③ 런타임: 연구소 열기 → 스크롤 260 → '+' 클릭 rAF 40프레임 itemTop/gridTop/gridH/spH/scrollTop 불변, '−' 도 동일
+④ 저장 → 닫기 직후 window.scrollY 0 · de.scrollTop 0 · body.style.height/de.style.overflowY 잔존 없음 · doc.scrollHeight <= innerHeight
+⑤ 실 가시높이 추종: 뷰포트 700→740 확대 후 #app.height == viewport · #screen-battle.height == viewport-12 (남는 띠 12px 이하)
+"""
+import asyncio, os
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARENA = os.path.join(ROOT, 'royal-arena')
+BASE = os.environ.get('CARD_BASE') or 'http://127.0.0.1:4183/index.html'
+
+FRAME = """()=>{
+  const ov=document.getElementById('overlay-skill'), box=document.getElementById('sk-grid'), sp=document.getElementById('sk-sp');
+  const gr=box?box.getBoundingClientRect():null;
+  const it=box&&box.querySelector('.sk-item')?box.querySelector('.sk-item').getBoundingClientRect():null;
+  const spR=sp?sp.getBoundingClientRect():null;
+  return {itemTop:it?Math.round(it.top):null, gridTop:gr?Math.round(gr.top):null, gridH:gr?Math.round(gr.height):null,
+          spH:spR?Math.round(spR.height):null, scrollTop:ov?Math.round(ov.scrollTop):null};
+}"""
+
+CLICK_RECORD = """async (sign)=>{
+  const ov=document.getElementById('overlay-skill');
+  const btns=[...ov.querySelectorAll('.sk-item button, .tk-item button')].filter(b=>(b.textContent||'').trim()===sign && !b.disabled && !b.classList.contains('ra-b-dis'));
+  const target=btns.find(b=>{ const r=b.getBoundingClientRect(); return r.top>80 && r.bottom<innerHeight-80; }) || btns[0];
+  if(!target) return {err:'no-button '+sign, n:btns.length};
+  const snap=()=>{ const box=document.getElementById('sk-grid'), sp=document.getElementById('sk-sp');
+    const gr=box.getBoundingClientRect(); const it=box.querySelector('.sk-item').getBoundingClientRect(); const spR=sp.getBoundingClientRect();
+    return {itemTop:Math.round(it.top), gridTop:Math.round(gr.top), gridH:Math.round(gr.height), spH:Math.round(spR.height), scrollTop:Math.round(ov.scrollTop)}; };
+  const frames=[]; let on=true;
+  const tick=()=>{ if(!on) return; frames.push(snap()); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  await new Promise(r=>setTimeout(r,80));
+  target.click();
+  await new Promise(r=>setTimeout(r,700));
+  on=false;
+  const uniq=k=>[...new Set(frames.map(f=>f[k]))];
+  return {n:frames.length, itemTops:uniq('itemTop'), gridTops:uniq('gridTop'), gridHeights:uniq('gridH'),
+          spHeights:uniq('spH'), scrollTops:uniq('scrollTop'), sk:(target.closest('.sk-item')||{dataset:{}}).dataset.sk};
+}"""
+
+
+async def main():
+    fail = []
+    def chk(cond, msg):
+        if not cond: fail.append(msg)
+        print(('PASS ' if cond else 'FAIL ') + msg)
+
+    import re as _re
+    idx = open(os.path.join(ARENA, 'index.html'), encoding='utf-8').read()
+    g51_raw = open(os.path.join(ARENA, 'js/g51-lab-still-v862.js'), encoding='utf-8').read()
+    g51 = _re.sub(r'/\*.*?\*/', '', g51_raw, flags=_re.S)   # 주석 제외 — 실제 코드만 검사
+
+    chk('#app{height:100vh;height:100dvh;display:flex' in idx and 'height:100svh;display:flex' not in idx,
+        '① #app dvh 최종 (svh 최종값 없음)')
+    battle_lines = [l for l in idx.split('\n') if 'screen-battle' in l and '100svh' in l and '__vp' not in l]
+    chk(not battle_lines, f'① #screen-battle 규칙에 svh 없음 (잔존 {len(battle_lines)})')
+    chk('min(calc(100dvh - 12px),760px)' in idx, '① v691 배틀 760 캡 규칙 dvh 기준')
+    stray = [l for l in idx.split('\n') if '100svh' in l and '#screen-title' not in l and '__vp' not in l and 'height:100svh;width:1px' not in l]
+    chk(not stray, f'① svh 잔존은 타이틀·계측 프로브뿐 (기타 {len(stray)})')
+
+    chk('scrollTo(0,2)' not in g51 and 'calc(100% + 2px)' not in g51 and "overflowY='auto'" not in g51,
+        '② g51 2px 스크롤 트릭 완전 제거')
+    chk("typeof window.__vvh==='function'" in g51 and 'window.__vvh()' in g51, '② g51 rootReset 은 __vvh 재계산만')
+    chk('html{overflow:hidden !important;overscroll-behavior:none !important}' in g51, '② html 루트 스크롤 원천 차단')
+    chk('touch-action:pan-y !important' in g51 and 'touch-action:manipulation !important' in g51,
+        '② ± 버튼 touch-action (더블탭 줌·핀치 차단)')
+    chk('blurActive' in g51 and "a.blur()" in g51, '② ± 클릭 후 포커스 해제(포커스 스크롤 차단)')
+
+    async with async_playwright() as pw:
+        b = await pw.chromium.launch(args=['--no-sandbox'])
+        c = await b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block', has_touch=True, is_mobile=True, device_scale_factor=2)
+        pg = await c.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        await pg.goto(BASE, wait_until='load'); await pg.wait_for_timeout(3800)
+        # SP 지급은 최초 로드(마이그레이션 완료) 뒤 저장 → 리로드해야 유지된다(실측)
+        await pg.evaluate("()=>{ try{ localStorage.setItem('ra_sp_v1', JSON.stringify({sp:40,total:60})); }catch(e){} }")
+        await pg.reload(wait_until='load'); await pg.wait_for_timeout(4000)
+
+        sp = await pg.evaluate("()=>({sp:(window.__raSkillTree? __raSkillTree().sp : null)})")
+        chk(sp.get('sp') and sp['sp'].get('sp', 0) >= 5, f"② 테스트 전제 SP 보유 {sp}")
+
+        opened = await pg.evaluate("""()=>{ const bs=[...document.querySelectorAll('button')];
+          const b=bs.find(x=>/연구소/.test(x.textContent||'')&&x.offsetParent); if(!b) return null; b.click(); return b.textContent.trim().slice(0,20); }""")
+        await pg.wait_for_timeout(1000)
+        info = await pg.evaluate("""()=>{ const ov=document.getElementById('overlay-skill'); if(!ov) return {ov:false};
+          return {hidden:ov.classList.contains('hidden'), items:ov.querySelectorAll('.sk-item').length,
+                  scrollH:ov.scrollHeight, clientH:ov.clientHeight}; }""")
+        chk(opened and info.get('hidden') is False and info.get('items', 0) > 3,
+            f"③ 연구소 열림 ({opened}) items={info.get('items')} scrollH={info.get('scrollH')} clientH={info.get('clientH')}")
+
+        await pg.evaluate("()=>{ const ov=document.getElementById('overlay-skill'); ov.scrollTop=260; }")
+        await pg.wait_for_timeout(200)
+
+        for sign in ('+', '\u2212'):
+            r = await pg.evaluate(CLICK_RECORD, sign)
+            if r.get('err'):
+                chk(False, f"③ '{sign}' 클릭 대상 없음 {r}")
+            else:
+                chk(r['n'] >= 30 and all(len(r[k]) == 1 for k in ('itemTops', 'gridTops', 'gridHeights', 'spHeights', 'scrollTops')),
+                    f"③ '{sign}' 클릭 42프레임 불변 sk={r.get('sk')} n={r['n']} itemTops={r.get('itemTops')} gridTops={r.get('gridTops')} gridH={r.get('gridHeights')} spH={r.get('spHeights')} scrollTop={r.get('scrollTops')}")
+
+        close = await pg.evaluate("""async ()=>{
+          const de=document.documentElement, b=document.body;
+          document.getElementById('btn-skill-save').click();
+          await new Promise(r=>setTimeout(r,500));
+          document.getElementById('btn-skill-close').click();
+          await new Promise(r=>setTimeout(r,0));
+          const now={hid:document.getElementById('overlay-skill').classList.contains('hidden'), sy:window.scrollY, deTop:de.scrollTop,
+            bodyH:b.style.height, deOv:de.style.overflowY, docH:de.scrollHeight, ih:innerHeight, bodyScroll:b.scrollTop};
+          await new Promise(r=>setTimeout(r,200));
+          const later={sy:window.scrollY, deTop:de.scrollTop, bodyH:b.style.height, deOv:de.style.overflowY, docH:de.scrollHeight, ih:innerHeight};
+          return {now, later}; }""")
+        n0, n1 = close['now'], close['later']
+        chk(n0['hid'] and n0['sy'] == 0 and n0['deTop'] == 0 and n0['bodyScroll'] == 0, f"④ 닫기 직후 루트 스크롤 0 {n0}")
+        chk(n0['bodyH'] == '' and n0['deOv'] == '', f"④ 스크롤 트릭 잔존 없음 bodyH='{n0['bodyH']}' overflowY='{n0['deOv']}'")
+        chk(n1['sy'] == 0 and n1['deTop'] == 0 and n1['docH'] <= n1['ih'], f"④ 200ms 후 루트 무스크롤 docH={n1['docH']} ih={n1['ih']}")
+
+        await pg.evaluate("()=>{ try{ const o=document.getElementById('overlay-result'); if(o) o.classList.add('hidden'); startMatch('classic'); }catch(e){} }")
+        await pg.wait_for_timeout(1600)
+        for vh in (700, 740):
+            await pg.set_viewport_size({'width': 390, 'height': vh})
+            await pg.wait_for_timeout(350)
+            m = await pg.evaluate("""()=>{ const a=document.getElementById('app').getBoundingClientRect();
+              const sb=document.getElementById('screen-battle'); const r=sb?sb.getBoundingClientRect():null;
+              return {appH:Math.round(a.height), battleH:r?Math.round(r.height):null, battleBottom:r?Math.round(r.bottom):null,
+                      ih:innerHeight, docH:document.documentElement.scrollHeight, sy:window.scrollY}; }""")
+            gap = (m['ih'] - m['battleBottom']) if m['battleBottom'] else None
+            chk(m['appH'] == vh and m['battleH'] is not None and m['battleH'] >= vh - 12 - 1 and gap is not None and gap <= 12,
+                f"⑤ 뷰포트 {vh}: appH={m['appH']} battleH={m['battleH']} 아래여백={gap} ih={m['ih']} docH={m['docH']} sy={m['sy']}")
+
+        chk(not errs, f"런타임 오류 없음 errs={errs[:3]}")
+        await b.close()
+
+    if fail:
+        print('LAB_STABLE:FAIL'); raise SystemExit(1)
+    print('LAB_STABLE:OK')
+
+
+def test_lab_stable():
+    asyncio.run(main())

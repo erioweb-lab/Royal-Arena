@@ -10,6 +10,7 @@
 'use strict';
 if(window.__RA_LAB_SCROLLLOCK) return; window.__RA_LAB_SCROLLLOCK=1;
 function now(){ try{ return performance.now(); }catch(e){ return Date.now(); } }
+var SP_LOCK=0;   /* v878: 연구소 SP 패널 높이 하한(세션 동안 상승만) */
 
 function wrap(){
   if(window.__RA_SCROLLLOCK_WRAP) return;
@@ -26,9 +27,10 @@ function wrap(){
       }
     }catch(e){ lock=null; }
     var gtr=null, gar=null, spH=0;
-    /* v867b: #sk-sp 는 스냅샷 복구 대신 '높이만' 잠근다 — g37 이 textContent 로 덮어써 칩 레이아웃이 잠시 사라질 때
-       헤더가 36px 줄어 목록이 위로 튀는 것을 막되, 숫자(보유 SP)는 새 값이 바로 보이게 한다(낡은 값 복구 금지). */
-    try{ if(sp){ spH=sp.offsetHeight; if(spH>0) sp.style.setProperty('min-height',spH+'px','important'); } }catch(e){}
+    /* v867b/v878: #sk-sp 높이는 세션 동안 내려가지 않는다 — 렌더 중 g37 이 텍스트만 남기면 52→47px 로 줄었다가
+       g47 이 칩을 되돌릴 때 52 로 복귀해 목록이 5px 튀었다(프레임 실측: spH [52,47], itemTop -81→-86).
+       하한은 관측된 자연높이 이상으로만 올라가고, 해제는 오버레이가 닫힐 때만 한다. */
+    try{ if(sp){ var curH=sp.offsetHeight; spH=curH; if(curH>SP_LOCK) SP_LOCK=curH; if(SP_LOCK>0) sp.style.setProperty('min-height',SP_LOCK+'px','important'); } }catch(e){}
     try{ if(box){ gtr=box.style.getPropertyValue('grid-template-rows'); gar=box.style.getPropertyValue('grid-auto-rows'); } }catch(e){}
     var out;
     try{ out=base.apply(this,arguments); }
@@ -50,11 +52,8 @@ function wrap(){
           return Math.round(last.getBoundingClientRect().bottom - box.getBoundingClientRect().top); }catch(e){ return 0; }
       };
       var t0=now(), done=false, lastNat=-1, stable=0;
-      var releaseSp=function(){   /* 칩이 돌아온 뒤에만 헤더 높이 잠금 해제 — 그 전에 풀면 헤더가 줄어 목록이 4~5px 튄다 */
-        try{ if(!sp) return;
-          if(sp.querySelector('.ra-sp-a')){ sp.style.removeProperty('min-height'); return; }
-          setTimeout(function(){ try{ if(sp && (sp.querySelector('.ra-sp-a') || !sp.querySelector('.ra-sp-a'))) sp.style.removeProperty('min-height'); }catch(e){} }, 700);
-        }catch(e){} };
+      var releaseSp=function(){   /* v878: 잠금 해제는 오버레이 닫힘에서만 — 렌더 중 풀면 5px 출렁임이 재발한다 */
+        try{ if(sp && SP_LOCK>0) sp.style.setProperty('min-height',SP_LOCK+'px','important'); }catch(e){} };
       var release=function(){ done=true; try{ box.style.removeProperty('min-height'); }catch(e){} releaseSp(); try{ if(ov.scrollTop!==lock.y) ov.scrollTop=lock.y; }catch(e){} };
       var tick=function(){
         if(done) return;
@@ -71,12 +70,22 @@ function wrap(){
       requestAnimationFrame(tick);
       setTimeout(function(){ if(!done) release(); }, 2400);
     }
-    if(!lock){ try{ if(spH>0) setTimeout(function(){ try{ if(sp) sp.style.removeProperty('min-height'); }catch(e){} }, 900); }catch(e){} }
+    if(!lock){ try{ if(sp && SP_LOCK>0) sp.style.setProperty('min-height',SP_LOCK+'px','important'); }catch(e){} }
     return out;
   };
 }
 
-var n=0, boot=function(){ wrap(); if(window.__RA_SCROLLLOCK_WRAP) return; if(++n<80) setTimeout(boot,120); };
+/* v878: 오버레이가 닫히면 SP 패널 하한 해제·리셋(다음에 열 때의 자연높이로 다시 고정) */
+function watchOv(){
+  var ov=document.getElementById('overlay-skill');
+  if(!ov){ setTimeout(watchOv,300); return; }
+  if(ov.__raSpLockObs) return;
+  ov.__raSpLockObs=new MutationObserver(function(){
+    try{ if(ov.classList.contains('hidden')){ var sp=document.getElementById('sk-sp'); if(sp) sp.style.removeProperty('min-height'); SP_LOCK=0; } }catch(e){}
+  });
+  ov.__raSpLockObs.observe(ov,{attributes:true,attributeFilter:['class']});
+}
+var n=0, boot=function(){ wrap(); watchOv(); if(window.__RA_SCROLLLOCK_WRAP) return; if(++n<80) setTimeout(boot,120); };
 boot();
-try{ window.addEventListener('load', function(){ try{ wrap(); }catch(e){} }); }catch(e){}
+try{ window.addEventListener('load', function(){ try{ wrap(); watchOv(); }catch(e){} }); }catch(e){}
 })();
