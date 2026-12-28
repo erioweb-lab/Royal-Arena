@@ -333,3 +333,11 @@
   - ± 연타 시 더블탭 줌·핀치로 화면이 움직이는 경로 차단: `#overlay-skill{touch-action:pan-y}` · 버튼 `touch-action:manipulation`, 클릭 후 포커스 해제(blur).
 - **테스트**: `tests/test_lab_stable.py` 신규 — ① dvh 소스 계약(배틀 규칙 svh 0, svh 잔존은 타이틀·`__vp` 프로브뿐) ② g51 스크롤 트릭 제거·html overflow hidden·touch-action·blur 소스 계약 ③ SP 60 지급 후 ± 클릭 rAF 프레임 불변(itemTop/gridTop/gridH/spH/scrollTop 단일값) ④ 저장→닫기 직후 scrollY 0·body.height/overflowY 잔존 없음·docH ≤ innerHeight ⑤ 뷰포트 700→740 확대 시 #app=viewport·#screen-battle=viewport−12(아래 여백 12px).
 - 게이트 36/36 `RUN_GATES:ALL_OK`.
+
+## v879 — 전술연구소 ± 깜빡임 제거(인플레이스 갱신) · 저장 시 내부 스크롤 흔들림 0 (2026-12-28)
+- **사용자 보고(삼성인터넷)**: "전술연구소에는 아직도 플러스마이너스시 깜빡이는효과가 있음. 그리고 전술연구소 저장시 주소창사라짐".
+- **깜빡임 원인(실측)**: ±/저장/초기화마다 `g37 renderSkillList`가 `box.innerHTML=''` 로 카드 15장을 통째로 재구축 → g47 아트·배지가 다시 붙기 전 1~3프레임 민짜 카드 노출(CPU 6배 스로틀 실측: `ics=0 badge=0 bare=15 ghost=1` 프레임 확인). 고스트(g52)가 덮지만 느린 기기에서 스왑 자체가 깜빡임으로 보이고, 재구축 순간 `#sk-grid` 높이·스크롤이 흔들림.
+- **조치**: `g37` 에 `patchGrid()` 인플레이스 갱신 경로 추가 — 헤더 3 + 카드 15 구조가 그대로면 DOM 을 비우지 않고 레벨(`Lv n/3`)·SP(`.ra-sp-a b`)·±버튼 disabled·행 헤더만 갱신. 구조가 다르면 기존 전체 렌더로 폴백. g47 은 DOM 판독(`domLvOf`/`domSpNow`) 기반이라 배지·버튼 색이 그대로 따라온다.
+- **검증(신규 게이트 확장 `tests/test_lab_stable.py`)**: ± 클릭 후 ①카드 DOM 노드 15장이 **같은 객체**(재구축 0) ②레벨 0/3→1/3→0/3 ③`+` 후 배지 '활성화 ●' ④고스트 잔존 0 ⑤`#sk-sp` 높이 52 불변·스크롤 260 불변 ⑥저장 클릭 시 카드 노드 동일 + 오버레이 스크롤 이벤트 0.
+- **주소창 사라짐**: 삼성인터넷 자체의 '스크롤 시 툴바 숨기기' 동작(설정 > 레이아웃 및 메뉴). 앱에서 차단 불가 — 저장 시 재구축/스크롤 clamp 가 없어져 유발 경로는 제거(v878 dvh 로 툴바 숨김 상태에서도 레이아웃은 화면을 채움).
+- 게이트 36/36 `RUN_GATES:ALL_OK`.

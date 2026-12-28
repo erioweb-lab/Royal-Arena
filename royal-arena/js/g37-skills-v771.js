@@ -129,10 +129,61 @@
     skillsSave(o); spSave(st); wStart();
   }
 
+  /* v879: 인플레이스 패치 — 이미 그려진 그리드(헤더 3 + 스킬 카드 15)가 그대로 있으면
+     DOM 을 비우지 않고 레벨·SP·버튼 상태만 바꾼다. (기존: ±/저장/초기화마다 box.innerHTML='' 로 15장 재구축 →
+     g47 아트·배지가 다시 붙기 전 1~3프레임이 민짜로 보여 '깜빡임'이 됐고, 느린 기기(삼성인터넷)에서 두드러졌다.
+     재구축이 사라지면 그리드 높이·스크롤 위치도 변하지 않아 저장 시 내부 스크롤이 흔들리지 않는다.) */
+  function patchGrid(box, spEl){
+    try{
+      var COLS=['⚔️','🛡️','🧪'];
+      var want=[], tier, ci, i;
+      for(tier=1;tier<=5;tier++){ for(ci=0;ci<COLS.length;ci++){ var dd=null; for(i=0;i<SKILLS.length;i++){ if(SKILLS[i].col===COLS[ci]&&tierOf(SKILLS[i])===tier){ dd=SKILLS[i]; break; } } want.push(dd); } }
+      var kids=box.children;
+      if(!kids || kids.length!==3+want.length) return false;
+      var rows=[];
+      for(var k=0;k<want.length;k++){
+        var it=kids[3+k], d2=want[k];
+        if(!it||!it.classList||!it.classList.contains('sk-item')) return false;
+        if(d2 && it.dataset && it.dataset.sk && it.dataset.sk!==d2.id) return false;
+        if(d2){
+          var lvEl=it.querySelector('.sk-lv'); if(!lvEl) return false;
+          var bt=it.querySelectorAll('button'); if(bt.length<2) return false;
+          var minus=null, plus=null;
+          for(var j=0;j<bt.length;j++){ var tt=(bt[j].textContent||'').trim(); if(tt==='+') plus=bt[j]; else if(tt==='−'||tt==='-') minus=bt[j]; }
+          if(!plus||!minus) return false;
+          rows.push({d:d2, lv:lvEl, minus:minus, plus:plus});
+        }
+      }
+      /* ── 검증 통과 → 값만 갱신 ── */
+      for(var h=0;h<3;h++){
+        var used=wCol(COLS[h]), head=kids[h], htxt=COLS[h]+' '+used+' SP'+(used>=4?' ✓':' /4');
+        if(head.textContent!==htxt) head.textContent=htxt;
+        head.style.setProperty('color',(used>=4?'#9ff0b6':'#9fb0d6'),'important');
+      }
+      for(var r=0;r<rows.length;r++){
+        var row=rows[r], lv=wLv(row.d.id), c=costOf(row.d), lt='Lv '+lv+'/3';
+        if(row.lv.textContent!==lt) row.lv.textContent=lt;
+        var md=(lv<=0); if(row.minus.disabled!==md) row.minus.disabled=md;
+        var can=wCanBuy(row.d), pd=!can; if(row.plus.disabled!==pd) row.plus.disabled=pd;
+        if(lv>=3) row.plus.title='최대 레벨';
+        else if(!can) row.plus.title='SP '+c+' 필요';
+        else if(row.plus.hasAttribute('title')) row.plus.removeAttribute('title');
+      }
+      if(spEl){
+        var spA=spEl.querySelector('.ra-sp-a');
+        if(spA){ var bEl=spA.querySelector('b');
+          if(bEl){ if(bEl.textContent!==String(WSP)) bEl.textContent=String(WSP); }
+          else spA.innerHTML='보유 SP <b>'+WSP+'</b>';
+        } else spEl.textContent='보유 SP: '+WSP+' · 누적 획득: '+spState().total+' — 변경 후 [💾 저장]';
+      }
+      return true;
+    }catch(e){ return false; }
+  }
   window.renderSkillList=function(){
     var box=document.getElementById('sk-grid'); if(!box) return;
     if(!W) wStart();
     var spEl=document.getElementById('sk-sp');
+    if(patchGrid(box, spEl)) return;   /* v879: 구조가 그대로면 값만 갱신(재구축·깜빡임 없음) */
     if(spEl) spEl.textContent='보유 SP: '+WSP+' · 누적 획득: '+spState().total+' — 변경 후 [💾 저장]';
     box.innerHTML='';
 

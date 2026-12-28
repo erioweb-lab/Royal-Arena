@@ -24,11 +24,16 @@ FRAME = """()=>{
 }"""
 
 CLICK_RECORD = """async (sign)=>{
-  const ov=document.getElementById('overlay-skill');
+  const ov=document.getElementById('overlay-skill'), box=document.getElementById('sk-grid');
   const btns=[...ov.querySelectorAll('.sk-item button, .tk-item button')].filter(b=>(b.textContent||'').trim()===sign && !b.disabled && !b.classList.contains('ra-b-dis'));
   const target=btns.find(b=>{ const r=b.getBoundingClientRect(); return r.top>80 && r.bottom<innerHeight-80; }) || btns[0];
   if(!target) return {err:'no-button '+sign, n:btns.length};
-  const snap=()=>{ const box=document.getElementById('sk-grid'), sp=document.getElementById('sk-sp');
+  const items0=[...box.querySelectorAll('.sk-item')];
+  const item0=target.closest('.sk-item');
+  const idx=items0.indexOf(item0);
+  const lvBefore=(item0.querySelector('.sk-lv')||{}).textContent||null;
+  window.__n0=items0;
+  const snap=()=>{ const sp=document.getElementById('sk-sp');
     const gr=box.getBoundingClientRect(); const it=box.querySelector('.sk-item').getBoundingClientRect(); const spR=sp.getBoundingClientRect();
     return {itemTop:Math.round(it.top), gridTop:Math.round(gr.top), gridH:Math.round(gr.height), spH:Math.round(spR.height), scrollTop:Math.round(ov.scrollTop)}; };
   const frames=[]; let on=true;
@@ -39,8 +44,14 @@ CLICK_RECORD = """async (sign)=>{
   await new Promise(r=>setTimeout(r,700));
   on=false;
   const uniq=k=>[...new Set(frames.map(f=>f[k]))];
+  const its=[...box.querySelectorAll('.sk-item')];
+  const same=its.length===window.__n0.length && its.every((el,i)=>el===window.__n0[i]);
+  const it2=its[idx]||null;
+  const bd=it2?it2.querySelector('.ra-sk-badge'):null;
   return {n:frames.length, itemTops:uniq('itemTop'), gridTops:uniq('gridTop'), gridHeights:uniq('gridH'),
-          spHeights:uniq('spH'), scrollTops:uniq('scrollTop'), sk:(target.closest('.sk-item')||{dataset:{}}).dataset.sk};
+          spHeights:uniq('spH'), scrollTops:uniq('scrollTop'), sk:(item0.dataset||{}).sk||null, same:same,
+          lvBefore:lvBefore, lvAfter:it2?(it2.querySelector('.sk-lv')||{}).textContent:null,
+          badge:bd?bd.textContent:null, ghost:!!document.getElementById('ra-skgrid-ghost')};
 }"""
 
 
@@ -52,6 +63,7 @@ async def main():
 
     import re as _re
     idx = open(os.path.join(ARENA, 'index.html'), encoding='utf-8').read()
+    g37 = open(os.path.join(ARENA, 'js/g37-skills-v771.js'), encoding='utf-8').read()
     g51_raw = open(os.path.join(ARENA, 'js/g51-lab-still-v862.js'), encoding='utf-8').read()
     g51 = _re.sub(r'/\*.*?\*/', '', g51_raw, flags=_re.S)   # 주석 제외 — 실제 코드만 검사
 
@@ -70,6 +82,9 @@ async def main():
     chk('touch-action:pan-y !important' in g51 and 'touch-action:manipulation !important' in g51,
         '② ± 버튼 touch-action (더블탭 줌·핀치 차단)')
     chk('blurActive' in g51 and "a.blur()" in g51, '② ± 클릭 후 포커스 해제(포커스 스크롤 차단)')
+    chk('function patchGrid(box, spEl)' in g37 and 'if(patchGrid(box, spEl)) return;' in g37
+        and g37.index('if(patchGrid(box, spEl)) return;') < g37.index("box.innerHTML='';"),
+        '② g37 인플레이스 패치 경로가 innerHTML 재구축보다 먼저(±/저장 시 재구축 없음)')
 
     async with async_playwright() as pw:
         b = await pw.chromium.launch(args=['--no-sandbox'])
@@ -103,6 +118,24 @@ async def main():
             else:
                 chk(r['n'] >= 30 and all(len(r[k]) == 1 for k in ('itemTops', 'gridTops', 'gridHeights', 'spHeights', 'scrollTops')),
                     f"③ '{sign}' 클릭 42프레임 불변 sk={r.get('sk')} n={r['n']} itemTops={r.get('itemTops')} gridTops={r.get('gridTops')} gridH={r.get('gridHeights')} spH={r.get('spHeights')} scrollTop={r.get('scrollTops')}")
+                exp_lv = ('Lv 0/3', 'Lv 1/3') if sign == '+' else ('Lv 1/3', 'Lv 0/3')
+                chk(r.get('same') is True, f"③ '{sign}' 인플레이스 갱신 — 카드 DOM 노드 15장 동일(재구축 없음) sk={r.get('sk')}")
+                chk((r.get('lvBefore'), r.get('lvAfter')) == exp_lv, f"③ '{sign}' 레벨 텍스트 {r.get('lvBefore')} → {r.get('lvAfter')} (기대 {exp_lv})")
+                if sign == '+':
+                    chk(bool(r.get('badge')) and '활성화' in r.get('badge'), f"③ '+' 후 배지 갱신 '{r.get('badge')}'")
+                chk(r.get('ghost') is False, f"③ '{sign}' 클릭 후 고스트 잔존 없음")
+
+        save_chk = await pg.evaluate("""async ()=>{
+          const box=document.getElementById('sk-grid'), ov=document.getElementById('overlay-skill');
+          const before=[...box.querySelectorAll('.sk-item')];
+          let sc=0; const h=()=>{ sc++; }; ov.addEventListener('scroll', h, {passive:true});
+          const rr=Math.round(ov.scrollTop);
+          document.getElementById('btn-skill-save').click();
+          await new Promise(r=>setTimeout(r,400));
+          ov.removeEventListener('scroll', h);
+          const its=[...box.querySelectorAll('.sk-item')];
+          return {same: its.length===before.length && its.every((el,i)=>el===before[i]), sc: sc, scrollTop: Math.round(ov.scrollTop), before: rr}; }""")
+        chk(save_chk['same'] is True and save_chk['sc'] == 0, f"④ 저장 시 카드 재구축·내부 스크롤 이벤트 0 {save_chk}")
 
         close = await pg.evaluate("""async ()=>{
           const de=document.documentElement, b=document.body;
