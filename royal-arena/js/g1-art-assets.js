@@ -2243,15 +2243,7 @@ function render(){
   for(const f of fx) if(!ZK.has(f.kind)) drawFx(f);   /* v404: 지면 존은 아래 패스로 이동(순수 렌더 변경 — 틱 데미지 로직 무변경) */
   drawParts();
   drawAmbient();
-  if(S.clash&&S.clash.a>0){   // 황금 교전 링 + 발광
-    const cx2=S.clash.x*TILE, cy2=S.clash.y*TILE, rr=(3.2+Math.sin(now*6)*0.4)*TILE;
-    ctx.globalAlpha=S.clash.a*0.75; ctx.strokeStyle='#ffd75e'; ctx.lineWidth=3.5;
-    ctx.beginPath(); ctx.ellipse(cx2,cy2,rr,rr*0.62,0,0,7); ctx.stroke();
-    const gl=ctx.createRadialGradient(cx2,cy2,rr*0.2,cx2,cy2,rr);
-    gl.addColorStop(0,'rgba(255,215,94,'+(0.22*S.clash.a)+')'); gl.addColorStop(1,'rgba(255,215,94,0)');
-    ctx.fillStyle=gl; ctx.beginPath(); ctx.ellipse(cx2,cy2,rr,rr*0.62,0,0,7); ctx.fill();
-    ctx.globalAlpha=1;
-  }
+  /* v883: 황금 교전 링(노란 공격 링) 렌더 제거 — 사용자 요청, clash 추적 로직은 유지 */
   if(S.boss) syncBossHud();
   for(const f of floats){
     const k=1-f.t/0.7;
