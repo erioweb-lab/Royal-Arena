@@ -109,6 +109,7 @@ function wantRangeT(base, wid2){
 window.__raWeatherRangeWant=wantRangeU;
 window.__raWeatherTowerWant=wantRangeT;
 window.__raWeatherRangeConst={fogUnit:FOG_UNIT_MUL, fogTower:FOG_TOWER_MUL, meleeMax:MELEE_MAX};
+window.__raBurnDotMul=function(){ var c=W[ST_.w]||W.clear; return (typeof c.burn==='number')?c.burn:1; };   /* v885: 화염 도트 틱 배율 */
 var __wRangeLoop=setInterval(function(){
   try{
     var g=ST(); if(!g||g.scene!=='battle') return;
@@ -145,10 +146,7 @@ setInterval(function(){
         lastFrz[u.id]=u.frozenT;
         if(u.frozenT<=0) delete lastFrz[u.id];
       }
-      /* 화염: burnDps 배율 */
-      if(u.burnT>0&&wb!==1){
-        if(!u.__wBurn){ u.__wBurn=1; u.burnDps=Math.max(1,Math.round((u.burnDps||0)*wb)); }
-      } else if(u.burnT<=0&&u.__wBurn){ u.__wBurn=0; }
+      /* 화염 도트 배율(v885): 틱 시점 곱셈으로 이동 — 화상 지속 중 기상이 바뀌어도 표 배율이 정확히 적용(구 방식의 플래그 잔존 오차 제거) */
       /* 사거리는 위 __wRangeLoop가 전 유닛·양방향으로 정합 처리한다(v785) */
       /* 감전: stun 짧게 부여 시 배율 */
       if(ws!==1&&u.stun>0&&u.stun<=0.75){

@@ -786,7 +786,7 @@ function updateUnit(u,dt){
   if(u.key==='batqueen'&&!u.dead){ u._batCd=(u._batCd===undefined?5:u._batCd)-dt; if(u._batCd<=0){ u._batCd=5; var __bn=0; for(const b2 of units){ if(b2._bat===1&&!b2.dead) __bn++; } if(__bn<3){ var __bc=Object.assign({},CARDS.minions,{hp:180,dmg:35,count:1}); var __nb={id:uid++, key:'minions', team:u.team, c:__bc, r:0.34, x:clamp(u.x+0.3,0.7,COLS-0.7), y:clamp(u.y+(u.team==='blue'?-0.4:0.4),0.7,ROWS-0.7), hp:180, maxHp:180, cd:0.4, swing:0, bob:Math.random()*6.28, target:null, spawnFx:0.45, building:false, life:0, dead:false, stun:0, slowT:0, frozenT:0, chargeT:0, charging:false, dir:u.team==='blue'?-Math.PI/2:Math.PI/2}; __nb._bat=1; units.push(__nb); fx.push({x:u.x,y:u.y,t:0,dur:0.3,kind:'ring',col:'rgba(190,140,255,.7)'}); sfx('cast'); } } }   /* v411: 박쥐 여왕 — 5초마다 아기 박쥐 소환(동시 3기 상한·미니언 스프라이트 재사용) */
   if(u.burnT>0){ u.burnT-=dt; u.burnAcc+=dt;
     if(Math.random()<0.25) addParts(u.x,u.y-0.3,1,'#ff9d3c',0.8,0.3,-30);
-    if(u.burnAcc>=0.5){ const __bd=Math.round(u.burnDps*u.burnAcc); u.burnAcc=0; u.hp-=__bd; u.hurt=0.06; addParts(u.x,u.y-0.4,2,'#ff9d3c',1.4,0.4,-30);   /* v195: 화염 연출 */
+    if(u.burnAcc>=0.5){ const __bd=Math.round(u.burnDps*u.burnAcc*(window.__raBurnDotMul?window.__raBurnDotMul():1)); u.burnAcc=0; u.hp-=__bd; u.hurt=0.06; addParts(u.x,u.y-0.4,2,'#ff9d3c',1.4,0.4,-30);   /* v195: 화염 연출 */
       floats.push({dx:(Math.random()*14-7),dy:(Math.random()*6-3),x:u.x+(Math.random()-0.5)*0.5,y:u.y-0.9,txt:__bd,t:0.55,col:'#ff9d3c',big:false});
       if(u.hp<=0){ u.hp=0; u.dead=true; killUnit(u,false); return; } } }
   if(u.venT>0){ u.venT-=dt; u.venAcc+=dt;   /* v324: 맹독 중독 틱 — 화상과 병렬 */
