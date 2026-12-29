@@ -1277,7 +1277,7 @@ html body .info-box #btn-info-close{
   z-index:2 !important}
 html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:#2b1c05 !important;text-shadow:none !important}
 </style><style id="ui-v507">/* v507: 타이틀 zoom 핏터 상한 — 도움말 닫기 후 메인이 0.8까지 눌리는 급축소 차단(최소 0.93·한 번에 최대 4% 보정) */
-</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v905</div><div id="app">
+</style><div id="verchip" style="position:fixed;left:6px;bottom:2px;z-index:99990;background:rgba(0,0,0,.55);color:#ffd75e;font:700 10px monospace;padding:2px 6px;opacity:.62;border-radius:8px;pointer-events:none">v906</div><div id="app">
 
   <!-- ===== 타이틀 ===== -->
   <section id="screen-title">
@@ -1356,9 +1356,8 @@ html body .info-box #btn-info-close,html body .info-box #btn-info-close *{color:
     <div class="r-box info-box">
       <h2 class="info-title"><img class="hico" src="assets/ra_rl_ui_book.webp?v=882" alt="">게임 방법</h2>
 <div class="t-how hw-grid"><div class="step"><span class="numb">1</span><img class="stepart" src="assets/ra_card_arrowrain.webp?v=904" alt="덱 편성 아트"><span class="d"><b>덱 편성</b> — 카드 8장, 덱 2개 저장</span></div><div class="step"><span class="numb">2</span><img class="stepart" src="assets/ra_card_babyd.webp?v=904" alt="덱 선택 아트"><span class="d"><b>덱 선택</b> — 배틀 전 덱 1·2 선택</span></div><div class="step"><span class="numb">3</span><img class="stepart" src="assets/ground_classic.webp?v=904" alt="지도 아트"><span class="d"><b>지도 선택</b> — 테마마다 보너스</span></div><div class="step"><span class="numb">4</span><img class="stepart" src="assets/ra_boss_royal.webp?v=904" alt="배틀 아트"><span class="d"><b>배틀</b> — 난이도 고르고 시작</span></div></div>
-      <p class="t-how hw-b"><span class="d">🃏 <b>지도 클리어</b> → 새 카드 획득 (첫 클리어 확정)</span></p>
       <p class="t-note">팁: 공중은 대공만 요격 · 자이언트는 건물만 타격</p>
-      <div class="t-how hw-grid hw2"><div class="step"><span class="d"><b>⚔ 승리 조건</b><br>상대 타워 파괴 → 왕관 · 킹타워 파괴 = 즉시 승리</span></div><div class="step"><span class="d"><b>🗺 지도 보너스</b><br>공격+2% · 체력+2% · XP+1 · 이벤트+15%</span></div><div class="step"><span class="d"><b>🔥 난이도</b><br>보통 → 악몽(전맵 토벌) → 지옥</span></div><div class="step"><span class="d"><b>📈 육성</b><br>XP로 카드 레벨↑ · 중복 카드 = 재료</span></div></div>
+      <div class="t-how hw-grid hw2"><div class="step"><span class="d"><b>⚔ 승리 조건</b><br>상대 타워 파괴 → 왕관 · 킹타워 파괴 = 즉시 승리</span></div><div class="step"><span class="d"><b>🔥 난이도</b><br>보통 → 악몽(전맵 토벌) → 지옥</span></div><div class="step"><span class="d"><b>📈 육성</b><br>XP로 카드 레벨↑ · 중복 카드 = 재료</span></div></div>
       <button id="btn-info-close" class="t-cta">확인</button>
     </div>
   </div>
@@ -3135,7 +3134,7 @@ html body #screen-title #title-actions > button .hico,html body #screen-title .t
 <script src="js/g49-title-frame.js?v=882"></script>
 <script src="js/g50-progress-repair.js?v=882"></script>
 <script src="js/g51-lab-still-v862.js?v=882"></script>
-<script src="js/g52-lab-noflicker-v864.js?v=882"></script><script src="js/g53-lab-scrolllock-v867.js?v=882"></script><script src="js/g54-weather-v868.js?v=882"></script><script src="js/g55-combo-v901.js?v=901"></script><script src="js/g56-lab-scroll-v902.js?v=902"></script><script src="js/g57-profile-ui-v903.js?v=903"></script>
+<script src="js/g52-lab-noflicker-v864.js?v=882"></script><script src="js/g53-lab-scrolllock-v867.js?v=882"></script><script src="js/g54-weather-v868.js?v=882"></script><script src="js/g55-combo-v901.js?v=901"></script><script src="js/g56-lab-scroll-v902.js?v=902"></script><script src="js/g57-profile-ui-v903.js?v=903"></script><script src="js/g58-howto-fs-v906.js?v=906"></script>
 <style id="ui-v896">@media (max-height:560px){html body #screen-title #diff-row{transform:translateY(-12px) !important}}html body .r-box.info-box{overflow-y:auto !important}</style><script id="ui-v896-js">(function(){
 function apply(){
   try{
@@ -3147,5 +3146,14 @@ function apply(){
 apply();
 try{ new MutationObserver(apply).observe(document.documentElement,{childList:true,subtree:true,attributes:true}); }catch(e){}
 setInterval(apply,150);
-})();</script></body>
+})();</script><style id="ui-v906">/* v906: 게임방법 전체화면+정리+확인 버튼 게임 아트(사용자 요청) */
+html body #overlay-info{padding:0 !important;background:rgba(5,8,16,.92) !important}
+html body #overlay-info .info-box{width:100% !important;height:100dvh !important;max-height:none !important;width:100vw !important;border-radius:0 !important;border-left:none !important;border-right:none !important;border-top:none !important;margin:0 !important;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px)) !important;overflow-y:auto !important;box-sizing:border-box !important;display:flex !important;flex-direction:column !important}
+html body #overlay-info .info-title{margin:2px 0 10px !important}
+html body #overlay-info #btn-info-close{margin-top:auto !important;width:100% !important;padding:13px 0 !important;font-size:16px !important;border-radius:12px !important;border:2px solid #FFB300 !important;color:#ffe9b0 !important;font-weight:800 !important;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6) !important;background:linear-gradient(rgba(10,14,26,.55),rgba(10,14,26,.75)),url("assets/ra_boss_royal.webp?v=906") center/cover no-repeat !important;box-shadow:0 4px 0 #1c2740,0 8px 16px rgba(0,0,0,.45) !important;min-height:52px !important}
+html body #overlay-info #btn-info-close:active{transform:translateY(2px) !important}
+html body #overlay-info .hw2{margin-bottom:6px !important}
+</style>
+
+</body>
 </html>
