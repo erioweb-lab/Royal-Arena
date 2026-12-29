@@ -29,12 +29,15 @@ function fix(){
     s2.setProperty('margin-top','12px','important');
     s2.setProperty('width','100%','important');
     s2.setProperty('min-height','52px','important');
-    s2.removeProperty('background');
-    s2.removeProperty('text-shadow');
-    s2.removeProperty('box-shadow');
-    s2.removeProperty('color');
-    s2.removeProperty('border');
-    s2.removeProperty('border-radius');
+    /* v910: 다른 닫기 버튼들(btn-hof-close 등)과 동일 플라크 아트 스킨 */
+    s2.setProperty('background','linear-gradient(180deg,rgba(14,24,46,.42),rgba(8,14,28,.55)),url("assets/ra_btn_plaque.webp") center/cover no-repeat','important');
+    s2.setProperty('background-size','auto,100% 100%','important');
+    s2.setProperty('color','#f2f6ff','important');
+    s2.setProperty('font-weight','700','important');
+    s2.setProperty('text-shadow','none','important');
+    s2.setProperty('border','1px solid #c89b3c','important');
+    s2.setProperty('border-radius','14px','important');
+    s2.setProperty('box-shadow','0 4px 14px rgba(0,0,0,.55)','important');
   }
   /* v908: 상단 빈 타원 장식 제거 — 런타임 스타일(문서 최후)로 의사요소 커버 */
   if(!document.getElementById('ui-v908-style')){

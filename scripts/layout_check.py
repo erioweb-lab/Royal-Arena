@@ -50,6 +50,7 @@ def probe():
                       clippedN:ds.filter(Boolean).length, maxGap:Math.round(maxGap),
                       btnLabel:btn?btn.textContent.trim():null,
                       btnBgHasBossArt:bg.indexOf('ra_boss_royal')>=0,
+                      btnBgHasPlaque:bg.indexOf('ra_btn_plaque')>=0,
                       btnH:brc?Math.round(brc.height):null,
                       ovalHidden:(pb.display==='none'||pb.content==='none')&&(pa.display==='none'||pa.content==='none')&&(pob.display==='none'||pob.content==='none'),
                       guardActive:!!window.__RA_LAYOUT_GUARD,
@@ -76,7 +77,7 @@ if res and not res.get('err'):
           and res.get('hw2N') == EXPECT['hw2N'] and res.get('hw2MaxDev', 99) <= 2
           and res.get('clippedN') == 0
           and res.get('btnLabel') == EXPECT['btnLabel']
-          and not res.get('btnBgHasBossArt') and (res.get('btnH') or 0) >= 45
+          and not res.get('btnBgHasBossArt') and res.get('btnBgHasPlaque') and (res.get('btnH') or 0) >= 45
           and res.get('ovalHidden') and res.get('maxGap', 999) <= 140
           and res.get('h', 0) >= res.get('vh', 0) - 24 and res.get('w', 0) >= res.get('vw', 0) - 18
           and not res.get('errs'))
