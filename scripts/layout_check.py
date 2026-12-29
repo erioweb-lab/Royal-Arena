@@ -58,7 +58,8 @@ def probe():
                   boxTop:+rc.top.toFixed(0),
                   btnTop:brc?Math.round(brc.top):null, btnLeft:brc?Math.round(brc.left):null, btnW:brc?Math.round(brc.width):null,
                   pseudoScan:(function(){var n=0,els=document.querySelectorAll('#overlay-info, #overlay-info *');for(var i=0;i<els.length;i++){var e=els[i];if(e.classList&&e.classList.contains('t-note'))continue;var pb=getComputedStyle(e,'::before'),pa=getComputedStyle(e,'::after');var c1=(pb.content||'none'),c2=(pa.content||'none');if(c1!=='none'&&c1!=='normal'&&pb.display!=='none')n++;if(c2!=='none'&&c2!=='normal'&&pa.display!=='none')n++;}return n;})(),
-                  ovalCandidates:(function(){var out=[],br=box.getBoundingClientRect(),els=document.querySelectorAll('body *');for(var i=0;i<els.length;i++){var el=els[i],r=el.getBoundingClientRect();if(r.width<40||r.width>160||r.height<6||r.height>44)continue;if(r.width<r.height*1.6)continue;if(r.bottom<br.top-6||r.top>br.top+24)continue;var cx2=(r.left+r.right)/2;if(Math.abs(cx2-(br.left+br.right)/2)>70)continue;var cs2=getComputedStyle(el);if(cs2.position!=='absolute'&&cs2.position!=='fixed')continue;if(el.textContent&&el.textContent.trim())continue;out.push(el.tagName+'.'+(el.className||''));}return out.slice(0,5);})()}; }""")
+                  ovalCandidates:(function(){var out=[],br=box.getBoundingClientRect(),els=document.querySelectorAll('body *');for(var i=0;i<els.length;i++){var el=els[i],r=el.getBoundingClientRect();if(r.width<40||r.width>160||r.height<6||r.height>44)continue;if(r.width<r.height*1.6)continue;if(r.bottom<br.top-6||r.top>br.top+24)continue;var cx2=(r.left+r.right)/2;if(Math.abs(cx2-(br.left+br.right)/2)>70)continue;var cs2=getComputedStyle(el);if(cs2.position!=='absolute'&&cs2.position!=='fixed')continue;if(el.textContent&&el.textContent.trim())continue;out.push(el.tagName+'.'+(el.className||''));}return out.slice(0,5);})(),
+                  raNoteVisible:(function(){var e=document.getElementById('ra-inote');return e?getComputedStyle(e).display!=='none':false;})()}; }""")
             st['errs'] = errs[:3]
             pg.screenshot(path=SHOT)
             pg.close(); br.close()
@@ -82,7 +83,7 @@ if res and not res.get('err'):
           and res.get('clippedN') == 0
           and res.get('btnLabel') == EXPECT['btnLabel']
           and not res.get('btnBgHasBossArt') and res.get('btnBgHasPlaque') and (res.get('btnH') or 0) >= 45
-          and res.get('ovalHidden') and res.get('pseudoScan')==0 and not res.get('ovalCandidates') and res.get('maxGap', 999) <= 140
+          and res.get('ovalHidden') and res.get('pseudoScan')==0 and not res.get('ovalCandidates') and not res.get('raNoteVisible') and res.get('maxGap', 999) <= 140
           and res.get('h', 0) >= res.get('vh', 0) - 24 and res.get('w', 0) >= res.get('vw', 0) - 18
           and not res.get('errs'))
 print('MEASURED:', json.dumps(res, ensure_ascii=False) if res else 'FAIL3x')

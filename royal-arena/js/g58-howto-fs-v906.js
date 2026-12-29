@@ -33,6 +33,7 @@ function fix(){
     s2.setProperty('background','linear-gradient(180deg,rgba(14,24,46,.42),rgba(8,14,28,.55)),url("assets/ra_btn_plaque.webp") center/cover no-repeat','important');
     s2.setProperty('background-size','auto,100% 100%','important');
     s2.setProperty('color','#f2f6ff','important');
+    s2.setProperty('-webkit-text-fill-color','#f2f6ff','important');
     s2.setProperty('font-weight','800','important');
     s2.setProperty('font-size','17px','important');
     s2.setProperty('text-shadow','0 1px 2px rgba(0,0,0,.85)','important');
@@ -43,7 +44,7 @@ function fix(){
   /* v908: 상단 빈 타원 장식 제거 — 런타임 스타일(문서 최후)로 의사요소 커버 */
   if(!document.getElementById('ui-v908-style')){
     var st=document.createElement('style'); st.id='ui-v908-style';
-    st.textContent='html body #app #overlay-info::before,html body #app #overlay-info::after,html body #app #overlay-info .info-box::before,html body #app #overlay-info .info-box::after,html body #app #overlay-info .info-title::before,html body #app #overlay-info .info-title::after,html body #app #overlay-info .info-box *:not(.t-note)::before,html body #app #overlay-info .info-box *:not(.t-note)::after{display:none !important;content:none !important}';
+    st.textContent='html body #app #overlay-info::before,html body #app #overlay-info::after,html body #app #overlay-info .info-box::before,html body #app #overlay-info .info-box::after,html body #app #overlay-info .info-title::before,html body #app #overlay-info .info-title::after,html body #app #overlay-info *:not(.t-note)::before,html body #app #overlay-info *:not(.t-note)::after{display:none !important;content:none !important}html body #app #overlay-info #ra-inote{display:none !important}';
     document.head.appendChild(st);
   }
   /* v912: 실요소 타원 자동 감지·제거 — 박스 상단 중앙의 납작한 빈 장식 요소(소자 불문) */
@@ -55,7 +56,7 @@ function fix(){
         var el=els[i], r=el.getBoundingClientRect();
         if(r.width<40||r.width>160||r.height<6||r.height>44) continue;
         if(r.width<r.height*1.6) continue;
-        if(r.bottom<br.top-6||r.top>br.top+24) continue;
+        if(r.bottom<br.top-26||r.top>br.top+24) continue;
         var cx=(r.left+r.right)/2;
         if(Math.abs(cx-(br.left+br.right)/2)>70) continue;
         var cs=getComputedStyle(el);
