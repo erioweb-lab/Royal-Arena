@@ -200,3 +200,9 @@ RUN_GATES:ALL_OK
 - 1차 원위치 치환(6곳)은 대기 슬롯/재생 카드 배율 불일치(겹침 13.8px·OVF:9) 유발 → 전면 원복 후 단일 블록으로 수복(결함 즉시 수복 준수).
 - G2 실측: 겹침 0·뷰포트 내·아트 56px·오류 0 (`/tmp/verify_v895_final` 체인). 배틀 QA QA battle DONE | ERR:0 W:0 OVF:0 | BATTLE:OK.
 - 교훈: ①인라인 width/height와 실측 rect가 정확히 절반이면 transform scale 표시 배율 의심 — rect 대조로 판별 ②표시 배율 변경은 산발 원위치 치환 대신 고특이성 단일 오버라이드 블록 + rect 교차 기계 게이트 ③배율 후보는 실측 루프로 선정(0.55~0.70).
+
+
+## v896 (2026-12-29) — 전 화면 감사 결함 수복
+- 타이틀 #diff-row 550px 클립(translateY -12px, max-height:560)·게임방법 .step-확인 버튼 겹침(margin-top 56px 인라인, ui-v896-js 옵저버+150ms, ≤660). 감사: 라이브 v895 10화면 360×550 — 6 PASS, codex/ending은 하네스 한계.
+- G2 기하: 타이틀 cutN 3높이 0+전요소 넘침 0·i550/i780 버튼 가시+간섭 0(i550 여유 8px)·손패 겹침 0·오류 0.
+- 교훈: ①전 화면 감사는 360×550 최악조건 cutN/간섭 숫자 판정 ②AI 판독 FAIL은 기하 실측 교차 확인(진원인=인라인 !important margin 경합 — 시트 CSS 무력, 셸 JS 인라인 setProperty로 수복) ③동적 셀렉터 시트 규칙은 'html body' 이중 접두어 금지 ④자기 치환 함정: 셸 스크립트 패치가 셸 자신의 리터럴을 건드리면 구문 오류 — 인라인 스크립트 전수 node --check 게이트 상시화 ⑤margin 수치는 실측 수렴 관계로 확정 ⑥게이트 코드의 빈 배열 truthiness 함정([] or {}는 {} — len()으로 판정).
