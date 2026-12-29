@@ -193,3 +193,10 @@ RUN_GATES:ALL_OK
 - thunderdrake(비행 광역+연쇄 10%)·wallward(보호막 첫틱 초기화+선흡수+8s 재생)·duskseer(직격 암흑 도트+저주 공명, g1b+g1a 이중 site `__dotDone` 가드). ART 3맵+탄환 site elem/chain, 아트 9장+rmbg 6장.
 - archers 원가치 재스케일. DECK 리터럴 48키 유니크. 게이트: BALANCE:OK units=37 spells=11 cards=48 outliers=0 medianEff=317 divisor=317. G2 실측 통과, 오류 0 (`/tmp/verify_v894.py`). 배틀 QA 배너 ERR:0/OVF:0/BATTLE:OK(재캡처 확인).
 - 교훈: ①verify는 사이클당 1회 — 2회차는 유닛 사망 등 상태 변화로 오판 ②시점 의존 판독(도트 등)은 스폰 직후 샘플러로 최대 관측값 보존 ③OVF 플래그는 일시 변동 — 라이브 기준선 대조 판정 ④런타임 CARDS에서 shield 소실 — 초기화는 검증된 틱 경로에서 ⑤직격 효과는 스플래시 if 블록 밖+다중 landing site 커버 ⑥QA 토큰 판독은 스크린샷+understand_images 전사.
+
+
+## v895 (2026-12-29) — 전투 손패 카드 확대
+- 손패 5장 균일 표시 배율 0.5→0.70(ui-v895-final 단일 블록, 아트 실효 40→56px). 덱편성 4열은 기완료 실측 확인.
+- 1차 원위치 치환(6곳)은 대기 슬롯/재생 카드 배율 불일치(겹침 13.8px·OVF:9) 유발 → 전면 원복 후 단일 블록으로 수복(결함 즉시 수복 준수).
+- G2 실측: 겹침 0·뷰포트 내·아트 56px·오류 0 (`/tmp/verify_v895_final` 체인). 배틀 QA QA battle DONE | ERR:0 W:0 OVF:0 | BATTLE:OK.
+- 교훈: ①인라인 width/height와 실측 rect가 정확히 절반이면 transform scale 표시 배율 의심 — rect 대조로 판별 ②표시 배율 변경은 산발 원위치 치환 대신 고특이성 단일 오버라이드 블록 + rect 교차 기계 게이트 ③배율 후보는 실측 루프로 선정(0.55~0.70).
