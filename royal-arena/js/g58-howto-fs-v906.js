@@ -29,15 +29,18 @@ function fix(){
     s2.setProperty('margin-top','12px','important');
     s2.setProperty('width','100%','important');
     s2.setProperty('min-height','52px','important');
-    s2.setProperty('padding','13px 0','important');
-    s2.setProperty('font-size','16px','important');
-    s2.setProperty('border-radius','12px','important');
-    s2.setProperty('border','2px solid #FFB300','important');
-    s2.setProperty('color','#ffe9b0','important');
-    s2.setProperty('font-weight','800','important');
-    s2.setProperty('text-shadow','0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6)','important');
-    s2.setProperty('background','linear-gradient(rgba(10,14,26,.55),rgba(10,14,26,.75)),url("assets/ra_boss_royal.webp?v=906") center/cover no-repeat','important');
-    s2.setProperty('box-shadow','0 4px 0 #1c2740,0 8px 16px rgba(0,0,0,.45)','important');
+    s2.removeProperty('background');
+    s2.removeProperty('text-shadow');
+    s2.removeProperty('box-shadow');
+    s2.removeProperty('color');
+    s2.removeProperty('border');
+    s2.removeProperty('border-radius');
+  }
+  /* v908: 상단 빈 타원 장식 제거 — 런타임 스타일(문서 최후)로 의사요소 커버 */
+  if(!document.getElementById('ui-v908-style')){
+    var st=document.createElement('style'); st.id='ui-v908-style';
+    st.textContent='html body #overlay-info .info-box::before,html body #overlay-info .info-box::after,html body #overlay-info::before,html body #overlay-info::after{display:none !important;content:none !important}';
+    document.head.appendChild(st);
   }
   return true;
 }
