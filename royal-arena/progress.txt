@@ -350,3 +350,4 @@ v898: reverted v895 uniform hand scale (user report) — main cards 80x112 resto
 v899: fireball AOE fix (user report) — direct hit was working; added 4.5s burnzone, 40pct outer-unit splash (r+1.5), 35pct outer-tower splash (r+2.0), crater radius matched, VFX enhanced
 v900: spell tower-damage audit (user report) — curse filter bug, arrowrain fireball-fallback, duplicate engine copies; fixed in both g1/g1b, sync-verified all 6 spells
 v901: spell combo (x1.3 on friendly zone) + elixir overcharge (full-hold -> next spell x1.5) via g55 runtime wrapper — G2 verified
+v902: lab overlay scroll fix (user report) — wheel/touch takeover via new g56 script; G2 verified
