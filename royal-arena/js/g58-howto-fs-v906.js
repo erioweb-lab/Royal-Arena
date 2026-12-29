@@ -34,7 +34,7 @@ function fix(){
     s2.setProperty('background-size','auto,100% 100%','important');
     s2.setProperty('color','#f2f6ff','important');
     s2.setProperty('font-weight','700','important');
-    s2.setProperty('text-shadow','none','important');
+    s2.setProperty('text-shadow','0 1px 2px rgba(0,0,0,.85)','important');
     s2.setProperty('border','1px solid #c89b3c','important');
     s2.setProperty('border-radius','14px','important');
     s2.setProperty('box-shadow','0 4px 14px rgba(0,0,0,.55)','important');
@@ -42,7 +42,7 @@ function fix(){
   /* v908: 상단 빈 타원 장식 제거 — 런타임 스타일(문서 최후)로 의사요소 커버 */
   if(!document.getElementById('ui-v908-style')){
     var st=document.createElement('style'); st.id='ui-v908-style';
-    st.textContent='html body #overlay-info .info-box::before,html body #overlay-info .info-box::after,html body #overlay-info::before,html body #overlay-info::after{display:none !important;content:none !important}';
+    st.textContent='html body #app #overlay-info::before,html body #app #overlay-info::after,html body #app #overlay-info .info-box::before,html body #app #overlay-info .info-box::after,html body #app #overlay-info .info-title::before,html body #app #overlay-info .info-title::after{display:none !important;content:none !important}';
     document.head.appendChild(st);
   }
   return true;

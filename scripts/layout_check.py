@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRV  = os.path.join(ROOT, 'royal-arena')
 RES  = sys.argv[1] if len(sys.argv) > 1 else '/tmp/layout_check.json'
 SHOT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/layout_check.png'
-EXPECT = {'hw2N': 3, 'btnLabel': '닫기'}
+EXPECT = {'hw2N': 4, 'btnLabel': '닫기'}
 
 def probe():
     sock = socket.socket(); sock.bind(('127.0.0.1', 0)); port = sock.getsockname()[1]; sock.close()
