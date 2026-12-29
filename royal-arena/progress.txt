@@ -352,3 +352,4 @@ v900: spell tower-damage audit (user report) — curse filter bug, arrowrain fir
 v901: spell combo (x1.3 on friendly zone) + elixir overcharge (full-hold -> next spell x1.5) via g55 runtime wrapper — G2 verified
 v902: lab overlay scroll fix (user report) — wheel/touch takeover via new g56 script; G2 verified
 v903: profile overlay — restore->close via g57 runtime fixer (idempotent tag), bottom close removed (no scroll); G2 verified
+v904: howto modal cleanup — step art thumbnails (existing assets) + ellipsis/clipping fixes; G2 layout verified
