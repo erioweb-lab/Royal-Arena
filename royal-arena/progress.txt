@@ -347,3 +347,4 @@ v764 화면 터치 시 진영 무관 전체보기→2초 후 자동관전(drag·
 v896: title diff-row clip 3.5px@550 (translateY -12) + howto step/confirm overlap fixed (shell inline margin-top 56px shim); audit 10 screens 6 PASS/2 harness-limited
 v897: audit harness fixed (codex #cards-h2 section, ending overlay reveal); local 10-screen audit 8 PASS + info machine-adopted + deck geometry re-judged
 v898: reverted v895 uniform hand scale (user report) — main cards 80x112 restored, #next-slot residual 0.75 x4 reverted
+v899: fireball AOE fix (user report) — direct hit was working; added 4.5s burnzone, 40pct outer-unit splash (r+1.5), 35pct outer-tower splash (r+2.0), crater radius matched, VFX enhanced

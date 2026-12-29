@@ -169,16 +169,22 @@ function castFireball(team,x,y){
 }
 function explodeFireball(p){
   const c=CARDS.fireball, et=enemyOf(p.team);
-  fx.push({x:p.x1,y:p.y1,t:0,dur:0.7,kind:'boom'}); S.shake=0.5; sfx('boom'); fx.push({x:p.x1,y:p.y1,t:0,dur:5,kind:'crater',r:1.4,team:p.team});   /* v407: 틱 데미지 팀 필터용 */
-  addParts(p.x1,p.y1,22,'#ffb14d',3.4,0.6,60); addParts(p.x1,p.y1,9,'#ffd27a',2.8,0.75,-85);
+  fx.push({x:p.x1,y:p.y1,t:0,dur:0.7,kind:'boom'}); S.shake=0.5; sfx('boom'); fx.push({x:p.x1,y:p.y1,t:0,dur:5,kind:'crater',r:c.radius,team:p.team});   /* v407: 틱 데미지 팀 필터용 · v899: 분화구 반경을 피해 반경과 일치 */
+  addParts(p.x1,p.y1,22,'#ffb14d',3.4,0.6,60); addParts(p.x1,p.y1,9,'#ffd27a',2.8,0.75,-85); addParts(p.x1,p.y1,14,'#ff7b3c',3.8,0.9,-120); addParts(p.x1,p.y1,8,'#6b5044',2.2,1.3,20);   /* v899: 불티·연기 기둥 강화 */
   fx.push({x:p.x1,y:p.y1,t:0,dur:0.3,kind:'flash'});
   fx.push({x:p.x1,y:p.y1,t:0,dur:0.5,kind:'ring',col:'rgba(255,177,77,.9)'});
   fx.push({x:p.x1,y:p.y1,t:0,dur:0.2,kind:'flash'});
+  fx.push({x:p.x1,y:p.y1,t:0,dur:0.6,kind:'shockring'});   /* v899: 충격파 확산 링 */
+  fx.push({x:p.x1,y:p.y1,t:0,dur:4.5,kind:'burnzone',r:c.radius,team:p.team});   /* v899: 잔열 존 4.5초 — v893 존 틱으로 유닛·타워 지속 화염(유성우 패턴) */
   for(const u3 of units){ if(u3.dead||u3.team!==et) continue; if(Math.hypot(u3.x-p.x1,u3.y-p.y1)<=c.radius){ u3.burnT=Math.max(u3.burnT||0,2); u3.burnDps=18; u3.burnAcc=0; } }   /* v138: 지속 화염 — 폭발 지점 적 2초 도트 */
   for(const u of units){ if(u.dead||u.team!==et) continue;
-    if(Math.hypot(u.x-p.x1,u.y-p.y1)<=c.radius) dealDamage(u,spellDmg(c.dmg),p.team,true,{elem:'fire'}); }
+    const _ud=Math.hypot(u.x-p.x1,u.y-p.y1);
+    if(_ud<=c.radius) dealDamage(u,spellDmg(c.dmg),p.team,true,{elem:'fire'});
+    else if(_ud<=c.radius+1.5) dealDamage(u,Math.round(spellDmg(c.dmg)*0.4),p.team,true,{elem:'fire'}); }   /* v899: 외곽 유닛 스플래시 40% — 화상은 직접 반경만 */
   for(const t of towers){ if(t.dead||t.team!==et) continue;
-    if(Math.hypot(t.x-p.x1,t.y-p.y1)<=c.radius+0.5) dealDamage(t,spellDmg(c.towerDmg),p.team,false,{elem:'fire'}); }
+    const _td=Math.hypot(t.x-p.x1,t.y-p.y1);
+    if(_td<=c.radius+0.5) dealDamage(t,spellDmg(c.towerDmg),p.team,false,{elem:'fire'});
+    else if(_td<=c.radius+2.0) dealDamage(t,Math.round(spellDmg(c.towerDmg)*0.35),p.team,false,{elem:'fire'}); }   /* v899: 외곽 타워·성 스플래시 35%(v893 탄환 스플래시 패턴) */
 }
 
 /* v380: 파편 유성 착탄 — 소형 폭발+부분 피해(화상은 본 낙하 전담, 중복 부여 없음) */

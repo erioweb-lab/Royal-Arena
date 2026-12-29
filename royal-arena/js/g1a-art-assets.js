@@ -21,7 +21,7 @@ const CARDS={
   giant:    {name:'자이언트', emoji:'🗿', cost:5, count:1, hp:4200, dmg:130, hs:1.5, range:1.0, spd:0.9, flying:false, hitsAir:false, targets:'buildings', r:0.65, desc:'건물만 공격 탱커'},
   minions:  {name:'미니언',   emoji:'👾', cost:3, count:3, hp:200,  dmg:45,  hs:1.0, range:0.8, spd:1.8, flying:true,  hitsAir:true,  targets:'any',       r:0.38, desc:'공중 유닛 3마리'},
   musketeer:{name:'머스키타', emoji:'🔫', cost:4, count:1, hp:720,  dmg:110, hs:1.1, range:6.5, spd:1.2, flying:false, hitsAir:true,  targets:'any',       r:0.42, desc:'장거리 속사 · 대공'},
-  fireball: {name:'파이어볼', emoji:'🔥', cost:4, kind:'spell', dmg:300, towerDmg:110, radius:2.2, desc:'광역 폭발 주문'},
+  fireball: {name:'파이어볼', emoji:'🔥', cost:4, kind:'spell', dmg:300, towerDmg:110, radius:2.2, desc:'광역 폭발+잔열 화상 주문'},
   skarmy:   {name:'해골군단', emoji:'💀', cost:3, count:9, hp:96,   dmg:40,  hs:1.0, range:0.7, spd:1.8, flying:false, hitsAir:false, targets:'any',       r:0.32, desc:'9마리 떼전술'},
   cannon:   {name:'캐논',     emoji:'💣', cost:3, kind:'building', count:1, hp:800, dmg:85, hs:0.9, range:5.5, hitsAir:false, targets:'ground', r:0.70, life:30, splash:1.3, desc:'지상 포탑 30초 · 원형 포격'},
   wizard:   {name:'마법사',   emoji:'🔮', cost:5, count:1, hp:960,  dmg:150, hs:1.4, range:5.0, spd:1.0, flying:false, hitsAir:true,  targets:'any',       r:0.45, splash:1.5, desc:'광역 폭발 · 대공'},
