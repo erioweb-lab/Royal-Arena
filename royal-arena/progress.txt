@@ -360,3 +360,4 @@ v908: howto — oval decoration removed, button label close (v507 restorer corre
 v909: howto boxes reverted to 3, unit layout check (scripts/layout_check.py) + runtime auto-fix guard (g59) introduced; G2 verified
 v910: extra info merged into 3 boxes as same-pattern 2nd lines; close button switched to plaque art skin (same as other buttons); layout_check extended with plaque check; G2 verified
 v911: oval hiding raised to #app specificity + g58 URL cache-busted (?v=911 — stale-cache root cause of dark close text) + 4th box (placement split out); layout_check expects 4; G2 verified
+v912: oval removed via blanket pseudo hiding (t-note kept) + real-element oval scanner; close button 17px/800; layout_check gains pseudoScan/ovalCandidates gates; g58 URL v912; G2 verified
