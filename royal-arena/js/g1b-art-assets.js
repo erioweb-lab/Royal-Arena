@@ -116,6 +116,11 @@ function updateProjs(dt){
 }
 function castSpellBase(key,team,x,y){ if(S.spells) S.spells[team]=(S.spells[team]||0)+1;   // v99 P8: 주문 사용 집계
   if(key==='tover') return;   /* v876: 시간 지배자는 playCard 가 직접 시전한다 — 폴백(else castFireball)이 시간 지배자 사용 시 파이어볼을 함께 발사하던 오류 수복 */
+  { const __cd=CARDS[key]||{}, __cr=__cd.radius||2.2; let __cm=1;   /* v901: 주문 콤보 — 아군 존 위 시전 시 주문 피해 1.3배 */
+    for(const f of fx){ if((f.kind==='crater'||f.kind==='burnzone'||f.kind==='snowzone'||f.kind==='venomzone'||f.kind==='stormzone')&&f.team===team&&Math.hypot(f.x-x,f.y-y)<=__cr+0.3){ __cm=1.3; break; } }
+    S.__cm=__cm;
+    if(S.overReady){ S.overReady=false; S.__spMul=1.5; try{ toast('⚡ 과충전 주문!'); }catch(e){} } else S.__spMul=1;
+    if(__cm>1) floats.push({dx:0,dy:0,x:x,y:y-1.2,txt:'콤보 x1.3',t:0.8,col:'#ffd75e',big:false}); }
   if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else if(key==='curse') castCurse(team,x,y); else if(key==='arrowrain') castArrowrain(team,x,y); else castFireball(team,x,y);
 }
 /* v213: 회복의 바람 — 아군 광역 회복 */
@@ -472,6 +477,7 @@ function regenElixir(dt){
   try{ if(S&&S._diag) S._diag.elx=(S._diag.elx||0)+((P.elixir>=ELX_MAX-0.02)?dt:0); }catch(__ege){}   /* v637: \uc5d8\ub9ad\uc11c\uc815\uc0b4 \uc9c4\ub2e8 */
   const rate=(1/2.8)*(S.double?2:1);
   P.elixir=Math.min(ELX_MAX,P.elixir+rate*(S&&S.__rin==='relic_gravy'?1.15:1)*(S&&S.relic==='relic_gold'?1.1:1)   /* v297: 재정의 인장 */*(1+0.06*((S._sk&&S._sk.mag1)||0)+0.06*((S._sk&&S._sk.mag3)||0))*dt);   // v119: 스킬트리 엘릭서 회복   // v109 #13: 유물 — 황금 엘릭서 통
+  if(P.elixir>=ELX_MAX-0.02){ S.overq=Math.min(1,(S.overq||0)+rate*dt); if((S.overq||0)>=1&&!S.overReady){ S.overReady=true; S.overq=0; try{ toast('⚡ 과충전! 다음 주문 1.5배'); }catch(e){} } }   /* v901: 엘릭서 과충전 — 풀 유지 시 충전, 완료 시 다음 주문 피해 1.5배 */
   A.elixir=Math.min(ELX_MAX,A.elixir+rate*0.95*__raAel()*(1+0.18*(aiDiff()*0.7+aiMeta()*0.3))*dt);   /* v143: 승패 이력 메타 난이도 혼합 */
 }
 function updateFx(dt){

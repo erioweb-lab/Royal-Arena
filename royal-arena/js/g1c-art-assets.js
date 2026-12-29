@@ -770,6 +770,7 @@ function syncHUD(){
   var __ef=document.getElementById('elixir-fill');
   if(__ef){ var __fw=__ef.classList.toggle('exl-full',__full&&!S.over); try{ if(__fw&&!P._warned){ P._warned=true; toast('엘릭서 만땅 — 카드를 사용해 주세요'); } }catch(e2){} if(!__full) P._warned=false; }   /* v139: 만원 낭비 방지 펄스 */
   $('#elixir-fill').classList.toggle('full',__full);
+  __ef.classList.toggle('over',!!(S&&S.overReady)); __ef.classList.toggle('charging',!!(S&&(S.overq||0)>0));   /* v901: 과충전 HUD — 충전 중 글로우·완료 시 골드 펄스 */
   $('#elixir-track').classList.toggle('full',__full);
   $('#elixir-num').classList.toggle('full',__full);
   try{ if(__full&&!P._full){ tone(620,.09,'sine',.05); setTimeout(function(){ tone(930,.14,'sine',.05); },90); } }catch(e){}   /* v314: 만땅 톤 예외가 syncHUD를 죽이지 않는다 */

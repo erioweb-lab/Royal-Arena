@@ -1180,6 +1180,7 @@ function regenElixir(dt){
   try{ if(S&&S._diag) S._diag.elx=(S._diag.elx||0)+((P.elixir>=ELX_MAX-0.02)?dt:0); }catch(__ege){}   /* v637: \uc5d8\ub9ad\uc11c\uc815\uc0b4 \uc9c4\ub2e8 */
   const rate=(1/2.8)*(S.double?2:1);
   P.elixir=Math.min(ELX_MAX,P.elixir+rate*(S&&S.__rin==='relic_gravy'?1.15:1)*(S&&S.relic==='relic_gold'?1.1:1)   /* v297: 재정의 인장 */*(1+0.06*((S._sk&&S._sk.mag1)||0)+0.06*((S._sk&&S._sk.mag3)||0))*dt);   // v119: 스킬트리 엘릭서 회복   // v109 #13: 유물 — 황금 엘릭서 통
+  if(P.elixir>=ELX_MAX-0.02){ S.overq=Math.min(1,(S.overq||0)+rate*dt); if((S.overq||0)>=1&&!S.overReady){ S.overReady=true; S.overq=0; try{ toast('⚡ 과충전! 다음 주문 1.5배'); }catch(e){} } }   /* v901: 엘릭서 과충전 — 풀 유지 시 충전, 완료 시 다음 주문 피해 1.5배 */
   A.elixir=Math.min(ELX_MAX,A.elixir+rate*0.95*__raAel()*(1+0.18*(aiDiff()*0.7+aiMeta()*0.3))*dt);   /* v143: 승패 이력 메타 난이도 혼합 */
 }
 function updateFx(dt){

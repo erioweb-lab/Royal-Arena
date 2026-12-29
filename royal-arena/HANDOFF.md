@@ -232,3 +232,12 @@ RUN_GATES:ALL_OK
 - towerDmg: zap 42·curse 96(dmg×0.3 하한), 나머지 기존 유지.
 - G2 동기 실측: zap 35/blizzard 68/venom 57/shock 85/arrowrain 32/curse 108, curse 아군 오사 0, 오류 0.
 - 교훈: ①중복 정의 함수 패치는 활성 사본 검증 필수(toString 마커·행동 증거) ②타워 필터는 et 기준 ③효과 검증은 동기+단기 병행.
+
+
+## v901 (2026-12-29) — 주문 콤보+엘릭서 과충전 신규
+- 콤보: 아군 존 위 주문 시전 → 피해 x1.3(castSpellBase 판정, S.__cm). 실측 35→46(x1.31, 내부 보정 포함 비율).
+- 과충전: 엘릭서 풀 유지 → S.overq 충전 → S.overReady → 다음 주문 x1.5(S.__spMul, 시전 시 소비). 실측 파이어볼 drop 202(기본 111). HUD over/charging 클래스.
+- 배율 브리지: 신규 g55-combo-v901.js(spellDmg 런타임 래퍼, 마지막 로드) — 중복 정의 파일 미수정. sw.js 캐시 추가.
+- G2: spellDmg 단위 100→195, 과충전 1.5배, 콤보 비율 x1.31, 오류 0.
+- 기록: g2~g7 중복 선언으로 node --check 불신뢰 — 브라우저 로드·함수 단위 검증으로 대체(정리 과제).
+- 유의: 미소비 overReady 경기 이월 가능성 — 실기기 확인 항목.
