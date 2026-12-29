@@ -27,7 +27,7 @@ const CARDS={
   wizard:   {name:'마법사',   emoji:'🔮', cost:5, count:1, hp:960,  dmg:150, hs:1.4, range:5.0, spd:1.0, flying:false, hitsAir:true,  targets:'any',       r:0.45, splash:1.5, desc:'광역 폭발 · 대공'},
   sniper:   {name:'저격수',   emoji:'🎯', cost:4, count:1, hp:480,  dmg:260, hs:2.6, range:8.5, spd:1.1, flying:false, hitsAir:true,  targets:'any',       r:0.42, desc:'최장 사거리 일격'},
   prince:   {name:'프린스',   emoji:'🐎', cost:5, count:1, hp:2400, dmg:180, hs:1.4, range:1.0, spd:1.3, flying:false, hitsAir:false, targets:'any',       r:0.55, charge:true, desc:'돌진 후 피해 2배'},
-  zap:      {name:'번개',     emoji:'⚡', cost:3, kind:'spell', dmg:140, towerDmg:40, radius:1.6, stun:0.8, desc:'기절 0.8초+번개 폭풍 3.5초'}   /* v408: 지속 번개 존 리워드(1안) — 코스트 2→3, 틱 6dps+진입 미니기절 0.3s */,
+  zap:      {name:'번개',     emoji:'⚡', cost:3, kind:'spell', dmg:140, towerDmg: 42, radius:1.6, stun:0.8, desc:'기절 0.8초+번개 폭풍 3.5초'}   /* v408: 지속 번개 존 리워드(1안) — 코스트 2→3, 틱 6dps+진입 미니기절 0.3s */,
   valk:     {name:'도끼전사', emoji:'🪓', cost:4, count:1, hp:2600, dmg:130, hs:1.5, range:1.0, spd:1.1, flying:false, hitsAir:false, targets:'any', r:0.55, splash:1.3, desc:'주변 광역 근접'},
   bomber:   {name:'폭탄병',   emoji:'🧨', cost:3, count:1, hp:600,  dmg:130, hs:1.9, range:4.5, spd:1.3, flying:false, hitsAir:false, targets:'ground', r:0.40, splash:1.3, desc:'지상 폭탄 던지기'},
   babyd:    {name:'아기 드래곤', emoji:'🐉', cost:4, count:1, hp:1800, dmg:100, hs:1.6, range:3.2, spd:1.2, flying:true, hitsAir:true, targets:'any', r:0.50, splash:1.0, desc:'비행 화염 브레스'},
@@ -60,7 +60,7 @@ Object.assign(CARDS,{
  arrowrain:{name:'화살비',emoji:'🏹',cost:3,kind:'spell',dmg:120,towerDmg:40,radius:2.0,desc:'난이도 전용 — 소형 광역 사격'},
  nseed:{name:'악몽 종자',emoji:'👻',cost:4,count:1,hp:957,dmg:61,hs:1.3,range:0.9,spd:1.2,flying:false,hitsAir:false,targets:'any',r:0.45,rot:2,desc:'난이도 전용 — 적중 시 부패 2초'},
  shade:{name:'그림자 궁수',emoji:'🏹',cost:4,count:1,hp:620,dmg:94,hs:1.1,range:5.5,spd:1.1,flying:false,hitsAir:true,targets:'any',r:0.42,rot:3,desc:'안개의 대가 — 그림자 화살로 안전하게 저격'},
- curse:{name:'저주',emoji:'💀',cost:4,kind:'spell',dmg:320,towerDmg:80,radius:2.4,curseDur:4,desc:'반경 2.4 저주 — 걸린 적이 받는 피해 +20%·4초'},
+ curse:{name:'저주',emoji:'💀',cost:4,kind:'spell',dmg:320,towerDmg: 96,radius:2.4,curseDur:4,desc:'반경 2.4 저주 — 걸린 적이 받는 피해 +20%·4초'},
 thunderdrake:{name:'스톰 드레이크',emoji:'🐉',cost:5,count:1,hp:1026,dmg:151,hs:1.5,range:4.5,spd:0.9,flying:true,hitsAir:true,targets:'any',r:0.45,splash:1.2,desc:'비행 광역 — 연쇄 번개 10%(2대상 40%)'},   /* v894: 신규 3종 — 비행 원거리 광역 */
 wallward:{name:'성벽 방패병',emoji:'🛡️',cost:4,count:1,hp:1780,dmg:92,hs:1.5,range:1.0,spd:0.85,flying:false,hitsAir:false,targets:'any',r:0.5,shield:200,desc:'보호막 200(8초 재생) — 저코스트 전선 유지'},   /* v894: 신규 3종 — 근접 탱커 */
 duskseer:{name:'그림자 예언자',emoji:'🌑',cost:4,count:1,hp:756,dmg:108,hs:1.3,range:5.5,spd:1.0,flying:false,hitsAir:true,targets:'any',r:0.42,desc:'암흑 도트 2초 — 저주 대상에게 +15% 공명'},   /* v894: 신규 3종 — 암흑 딜러 */

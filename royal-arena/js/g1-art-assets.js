@@ -888,8 +888,14 @@ function updateProjs(dt){
   }
   projs=projs.filter(p=>!p.done);
 }
+/* v900: 화살비 전용 시전 — 폴백 castFireball 클론 오작동 수복 */
+function castArrowrain(team,x,y){ const c=CARDS.arrowrain, et=enemyOf(team);
+  fx.push({x,y,t:0,dur:0.5,kind:'warnring'}); fx.push({x,y,t:0,dur:0.45,kind:'ring',col:'rgba(255,236,180,.9)'}); addParts(x,y,18,'#ffecb4',3.0,0.5,70); addParts(x,y,10,'#d8c9a3',2.4,0.65,-70); sfx('cast'); S.spellQuiet=1.5;
+  for(const u of units){ if(u.dead||u.team!==et) continue; if(Math.hypot(u.x-x,u.y-y)<=c.radius) dealDamage(u,spellDmg(c.dmg),team,true); }
+  for(const t of towers){ if(t.dead||t.team!==et) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); } }
+
 function castSpellBase(key,team,x,y){ if(S.spells) S.spells[team]=(S.spells[team]||0)+1;   // v99 P8: 주문 사용 집계
-  if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else castFireball(team,x,y);
+  if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else if(key==='arrowrain') castArrowrain(team,x,y); else castFireball(team,x,y);
 }
 /* v213: 회복의 바람 — 아군 광역 회복 */
 function castHealWind(team,x,y){ var c=CARDS.healwind; if(window.__raSpellRangeMul){ var __rr=window.__raSpellRangeMul(); if(__rr&&__rr!==1&&c&&c.radius){ c=Object.assign({},c,{radius:c.radius*__rr}); } }

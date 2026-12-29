@@ -116,7 +116,7 @@ function updateProjs(dt){
 }
 function castSpellBase(key,team,x,y){ if(S.spells) S.spells[team]=(S.spells[team]||0)+1;   // v99 P8: 주문 사용 집계
   if(key==='tover') return;   /* v876: 시간 지배자는 playCard 가 직접 시전한다 — 폴백(else castFireball)이 시간 지배자 사용 시 파이어볼을 함께 발사하던 오류 수복 */
-  if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else if(key==='curse') castCurse(team,x,y); else castFireball(team,x,y);
+  if(key==='healwind') castHealWind(team,x,y); else if(key==='meteor') castMeteor(team,x,y); else if(key==='blizzard') castBlizzard(team,x,y); else if(key==='zap') castZap(team,x,y); else if(key==='plasma') castPlasma(team,x,y); else if(key==='venom') castVenom(team,x,y); else if(key==='shock') castShock(team,x,y); else if(key==='curse') castCurse(team,x,y); else if(key==='arrowrain') castArrowrain(team,x,y); else castFireball(team,x,y);
 }
 /* v213: 회복의 바람 — 아군 광역 회복 */
 function castHealWind(team,x,y){ const c=CARDS.healwind;
@@ -155,10 +155,10 @@ function castZap(team,x,y){
   for(const t of towers){ if(t.dead||t.team!==et) continue;
     if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); }
 }
-function castCurse(team,x,y){ const c=CARDS.curse;
+function castCurse(team,x,y){ const c=CARDS.curse, et=enemyOf(team);   /* v900: et 정의 — 타워 루프가 적 타워를 치도록 */
   fx.push({x,y,t:0,dur:0.6,kind:'ring',col:'rgba(160,110,220,.9)'}); addParts(x,y,14,'#b58cff',2.6,0.55,40); sfx('cast'); S.spellQuiet=1.4;   /* v887: 저주 시전 연출 */
   for(const u of units){ if(u.dead||u.team===team) continue; if(Math.hypot(u.x-x,u.y-y)<=c.radius){ u.curseT=Math.max(u.curseT||0,c.curseDur||4); floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.2,txt:'저주',t:0.7,col:'#b58cff',big:false}); dealDamage(u,spellDmg(c.dmg),team,true); } }
-  for(const t of towers){ if(t.dead||t.team!==team) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); } }
+  for(const t of towers){ if(t.dead||t.team!==et) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); } }   /* v900: 필터 t.team!==et → !==et — 적 타워·성 타격(기존엔 아군 타워만 피해) */
 function castFireball(team,x,y){
   const kt=towers.find(t=>t.team===team&&t.kind==='king'&&!t.dead)||{x:9,y:team==='blue'?29:3};
   const d=Math.hypot(x-kt.x,y-kt.y);
@@ -220,6 +220,13 @@ function castShock(team,x,y){ const c=CARDS.shock, et=enemyOf(team);
   for(const u of units){ if(u.dead||u.team!==et) continue; if(Math.hypot(u.x-x,u.y-y)<=c.radius){ u.stun=Math.max(u.stun||0,c.stun); floats.push({dx:(Math.random()*10-5),dy:0,x:u.x,y:u.y-1.2,txt:'💫 기절',t:0.7,col:'#ffe95e',big:false}); dealDamage(u,spellDmg(c.dmg),team,true); } }
     for(const u of units){ if(u.dead||u.team!==et) continue; var __kd=Math.hypot(u.x-x,u.y-y); if(__kd<=c.radius&&__kd>0.01){ var __kx=(u.x-x)/__kd*0.8, __ky=(u.y-y)/__kd*0.8; u.x=Math.max(0.7,Math.min(COLS-0.7,u.x+__kx)); u.y=Math.max(0.7,Math.min(ROWS-0.7,u.y+__ky)); } }   /* v409: 넉백 0.8타일 — 중심 방사형·필드 클램프 */
 
+  for(const t of towers){ if(t.dead||t.team!==et) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); } }
+
+
+/* v900: 화살비 전용 시전 — 기존엔 전용 함수가 없어 castFireball 폴백으로 발사됨(파이어볼 클론 오작동) */
+function castArrowrain(team,x,y){ const c=CARDS.arrowrain, et=enemyOf(team);
+  fx.push({x,y,t:0,dur:0.5,kind:'warnring'}); fx.push({x,y,t:0,dur:0.45,kind:'ring',col:'rgba(255,236,180,.9)'}); addParts(x,y,18,'#ffecb4',3.0,0.5,70); addParts(x,y,10,'#d8c9a3',2.4,0.65,-70); sfx('cast'); S.spellQuiet=1.5;   /* v900: 화살비 연출 — 경고 링+화살 파티클 */
+  for(const u of units){ if(u.dead||u.team!==et) continue; if(Math.hypot(u.x-x,u.y-y)<=c.radius) dealDamage(u,spellDmg(c.dmg),team,true); }
   for(const t of towers){ if(t.dead||t.team!==et) continue; if(Math.hypot(t.x-x,t.y-y)<=c.radius+0.4) dealDamage(t,spellDmg(c.towerDmg),team); } }
 
 /* ---------- 피해 / 파괴 / 승패 (REA 설계도 §2·§6) ---------- */
