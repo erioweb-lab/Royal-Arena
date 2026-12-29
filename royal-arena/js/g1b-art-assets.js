@@ -103,6 +103,8 @@ function updateProjs(dt){
         for(const s2 of units){ if(s2.dead||s2.team===p.team||s2===tgt||(s2.flying&&!p.hitsAir)) continue;   /* v405: 탄환 스플래시 비행 필터 */
           if(Math.hypot(s2.x-p.tx,s2.y-p.ty)<=p.splash){ if(p.source&&p.source.key==='boss'&&window.__bossBd) window.__bossBd(s2,Math.round(p.dmg*0.7),p.source,null); else dealDamage(s2,Math.round(p.dmg*0.7),p.team,false,p.source); } }
         for(const tw of towers){ if(tw.dead||tw.team===p.team||tw===tgt) continue; if(Math.hypot(tw.x-p.tx,tw.y-p.ty)<=p.splash) dealDamage(tw,Math.round(p.dmg*0.35),p.team); }   /* v893: 탄환 스플래시 — 타워·왕타워 35%(직격 대상 제외) */
+        try{ if(p.chain&&tgt&&!tgt.dead&&Math.random()<0.10){ var __c1=null,__cd1=1e9; for(const c2 of units){ if(c2.dead||c2.team===p.team||c2===tgt||c2.isTower||(c2.flying&&!p.hitsAir)) continue; var __dd1=Math.hypot(c2.x-p.tx,c2.y-p.ty); if(__dd1<3.5&&__dd1<__cd1){__cd1=__dd1;__c1=c2;} } if(__c1){ dealDamage(__c1,Math.round(p.dmg*0.4),p.team); fx.push({x:p.tx,y:p.ty,tx:__c1.x,ty:__c1.y,t:0,dur:0.2,kind:'bolt'}); addParts(__c1.x,__c1.y,6,'#ffe95e',2.4,0.3,30); } } }catch(e){}   /* v894: 스톰 드레이크 연쇄 번개 — 10%·반경 3.5·40% */
+        try{ if(p.elem==='shadow'&&!p.__dotDone&&tgt&&!tgt.dead&&!tgt.isTower){ p.__dotDone=1; tgt.venT=Math.max(tgt.venT||0,2); tgt.venDps=Math.max(tgt.venDps||0,15); tgt.venAcc=0; if(tgt.curseT>0) dealDamage(tgt,Math.round(p.dmg*0.15),p.team,true); } }catch(e){}   /* v894: 그림자 예언자 — 암흑 도트 2s/15dps·저주 공명 +15% */
       if(p.slow){ for(const s2 of units){ if(s2.dead||s2.team===p.team||(s2.flying&&!p.hitsAir)) continue;   /* v405: 둔화 전파도 대공 여부 준수 */
         if(Math.hypot(s2.x-p.tx,s2.y-p.ty)<=p.splash){ s2.slowT=p.slow; floats.push({dx:(Math.random()*10-5),dy:0,x:s2.x,y:s2.y-1.2,txt:'❄ 둔화',t:0.7,col:'#7fe6ff',big:false}); } }
         if(tgt&&!tgt.dead&&Math.random()<0.25){ tgt.frozenT=1.2; fx.push({x:tgt.x,y:tgt.y,t:0,dur:0.5,kind:'ring',col:'rgba(180,235,255,.9)'}); addParts(tgt.x,tgt.y,5,'#b4ebff',2.0,0.4,-40); }   /* v138: 빙결 확정 부여(직격 25%) */ } } }
@@ -244,7 +246,8 @@ if(b&&!b.dead&&!b.__bp2&&b.hp<=b.maxHp*0.5){
 
 }catch(__bpf){} };
 
-function dealDamage(e,dmg,fromTeam,fromSpell,source){ if(e&&e.curseT>0&&typeof dmg==='number'){ dmg=Math.max(1,Math.round(dmg*1.2)); }   /* v887: 저주 약화 */   /* v508-camera: 출처를 전달해 공격자·대상 프레이밍 */
+function dealDamage(e,dmg,fromTeam,fromSpell,source){ if(e&&e.curseT>0&&typeof dmg==='number'){ dmg=Math.max(1,Math.round(dmg*1.2)); }
+  if(e&&e.key==='wallward'&&e.shield>0&&typeof dmg==='number'){ var __ab=Math.min(e.shield,dmg); e.shield-=__ab; dmg-=__ab; if(dmg<=0) return; }   /* v894: 성벽 방패병 — 보호막 선흡수 */   /* v887: 저주 약화 */   /* v508-camera: 출처를 전달해 공격자·대상 프레이밍 */
   try{ if(e&&!e.isTower) tutCombat(); }catch(e2){}   /* v147: 첫 교전 관전 훅 */
    // v114: fromSpell — 주문(파이어볼·자패) 피해는 줌인 유발 없음, 일반 유닛 교전만 줌인
   if(S&&S.relic==='relic_atk'&&fromTeam==='blue'&&e&&e.team==='red'&&!e.isTower) dmg=Math.round(dmg*1.1);   /* v678: 다중 */
@@ -1057,3 +1060,7 @@ function drawUnit(u){try{
   if(u.building){ ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.arc(px,py+dy-3,r+4,-Math.PI/2,-Math.PI/2+6.283*(u.life/30)); ctx.stroke(); }
 }catch(__pe){ if(!window.__pe1)window.__pe1=__pe.message; }}
+
+/* v894: 방패병 재생 — 8초마다 보호막 200 회복(경량 인터벌, 사망 유닛 제외) */
+setInterval(function(){ try{ for(var __wi=0;__wi<units.length;__wi++){ var __wu=units[__wi]; if(!__wu.dead&&__wu.key==='wallward'){ if(!__wu.shield&&!__wu._shr){ __wu.shield=200; }   /* v894: 보호막 첫틱 초기화 */
+        __wu._shr=(__wu._shr||0)+1; if(__wu._shr>=40){ __wu._shr=0; __wu.shield=200; } } } }catch(e){} },200);

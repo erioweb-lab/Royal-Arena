@@ -1,5 +1,16 @@
 # changelog
 
+## v894 — 신규 카드 3종 추가: 스톰 드레이크·성벽 방패병·그림자 예언자 (2026-12-29)
+
+- 계획 문서(`docs/new-cards-3-plan-v893.md`) 승인에 따라 3종 구현(런타임 g34 정가 반영 수치):
+  - **스톰 드레이크**(rare/5코, 비행 원거리 광역): 탄착 10% 연쇄 번개(반경 3.5 최근접 적 40%+bolt fx)·splash 1.2·비행.
+  - **성벽 방패병**(rare/4코, 근접 탱커): 보호막 200 — 재생 인터벌 첫 틱 초기화+dealDamage 선흡수+8초마다 200 재생.
+  - **그림자 예언자**(unique/4코, 암흑 딜러): 직격 경로 암흑 도트 2초(15dps)·저주 대상 +15% 공명 — g1b 직격 site+g1a 콤보 훅 site 이중 커버(`__dotDone` 가드).
+- 등록: CARDS·__GRADE·DECK(48키 유니크)·ELEM_OF·ART_NEW/ART_SPR_NEW/ART_FRAMES + 탄환 생성 site elem/chain 보강. 아트 9장(gpt-image-2 LOW)+rmbg 6장, 알파 51~62% 검증, 256px webp/512px jpg.
+- 기존 archers 신규 유입 median shift(329→317)로 아웃라이어화 → 원가치 루프 재스케일(×0.685). 최종: BALANCE:OK units=37 spells=11 cards=48 outliers=0 medianEff=317 divisor=317.
+- G2 헤드리스 실측: 3종 스폰·스탯 일치·비행, 보호막 200→흡수(hp 불변)→8.8초 후 200 재생, 직격 도트 부착(스폰 직후 400ms 샘플러 — venDps 15·hpDrop 269 관측), DECK 48키 유니크, 페이지 오류 0. 캡처 판독(understand_images): 필드 3종 스프라이트(stickman 폴백 없음)·덱 편성 화면 정상+3종 카드 노출. 배틀 QA 배너 ERR:0/OVF:0/BATTLE:OK(재캡처 확인).
+- 비고: 신규 3종 소유는 shade/curse와 동일 획득 체계(진행도 기반 `ra_collection_v1`) — 도감 리터럴·밸런스 게이트는 48키 기준.
+
 ## v893 — AOE 존 틱·탄환 스플래시·파편 유성이 타워·왕타워(성)에도 적용 (2026-12-29)
 
 - 사용자 지시: "aoe기술이 타워및성에도 작용하도록". 기존엔 주문 직격만 `towerDmg`로 타워를 때리고, 존 틱·탄환 스플래시·파편 유성은 `units`만 순회해 타워가 빠져 있었음. 라이브 소스는 g1b 단일(g1c의 존 코드는 렌더러 전용) — g1b 3곳 패치:

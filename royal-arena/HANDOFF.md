@@ -187,3 +187,9 @@ RUN_GATES:ALL_OK
 - g1b: fx 틱 루프 직후 독립 어큐뮬레이터 **범용 타워 틱 패스**(눈보라/플라즈마 2·분화구/맹독/번개폭풍/잔열 1, 반경+0.4) + 탄환 스플래시 35%·파편 유성 50% 타워 적용. 기존 유닛 틱 루프 무변경. (g1c의 존 코드는 렌더러 전용 — 패치 불필요)
 - G2 런타임 실측: venom 68·zap(성) 48·meteor 675·splash(성) 37 통과, 오류 0(`/tmp/verify_v893.py`). 프로브 교훈: hp0은 castSpellBase '전'에 캡처(동기 직격 포함), spellDmg 스킬 배율로 소수 변동 — 불변식 밴드로 단정.
 - 신규 카드 3종 계획: `docs/new-cards-3-plan-v893.md` — 승인 대기(컨셉·코스트·이미지 크레딧).
+
+
+## v894 (2026-12-29) — 신규 카드 3종
+- thunderdrake(비행 광역+연쇄 10%)·wallward(보호막 첫틱 초기화+선흡수+8s 재생)·duskseer(직격 암흑 도트+저주 공명, g1b+g1a 이중 site `__dotDone` 가드). ART 3맵+탄환 site elem/chain, 아트 9장+rmbg 6장.
+- archers 원가치 재스케일. DECK 리터럴 48키 유니크. 게이트: BALANCE:OK units=37 spells=11 cards=48 outliers=0 medianEff=317 divisor=317. G2 실측 통과, 오류 0 (`/tmp/verify_v894.py`). 배틀 QA 배너 ERR:0/OVF:0/BATTLE:OK(재캡처 확인).
+- 교훈: ①verify는 사이클당 1회 — 2회차는 유닛 사망 등 상태 변화로 오판 ②시점 의존 판독(도트 등)은 스폰 직후 샘플러로 최대 관측값 보존 ③OVF 플래그는 일시 변동 — 라이브 기준선 대조 판정 ④런타임 CARDS에서 shield 소실 — 초기화는 검증된 틱 경로에서 ⑤직격 효과는 스플래시 if 블록 밖+다중 landing site 커버 ⑥QA 토큰 판독은 스크린샷+understand_images 전사.
