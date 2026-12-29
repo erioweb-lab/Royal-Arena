@@ -89,10 +89,16 @@ function runBattle(cb){
     }
     setTimeout(attempt,350);
   })(); }
-  if(q.get('screen')==='codex'){ (function(){   /* v230: 도감 섹션 강제 표시 — ui-patch display:none 무력화 */
+  if(q.get('screen')==='codex'){ (function(){   /* v897: 도감 강제 표시 — #cards-h2 부모 섹션 기준, 조상 체인 전부 개방 */
     var tries=0;
-    function go(){ tries++; var cx=document.getElementById('codex')||document.querySelector('#screen-title .t-codex,#screen-title .cards-sec');
-      if(cx){ try{ cx.style.setProperty('display','block','important'); cx.scrollIntoView({block:'start'}); }catch(e){} set('SCREEN-codex:SHOWN'); }
+    function go(){ tries++; var h2=document.getElementById('cards-h2');
+      var cx=h2?(h2.closest('section')||h2.parentElement):null;
+      cx=cx||document.querySelector('#screen-title .t-codex,#screen-title .cards-sec');
+      if(cx){ try{
+        var el=cx;
+        while(el&&el.id!=='screen-title'){ el.style.setProperty('display','block','important'); el=el.parentElement; }
+        cx.scrollIntoView({block:'start'});
+      }catch(e){} set('SCREEN-codex:SHOWN'); }
       else if(tries<10){ setTimeout(go,400); } else { set('SCREEN-codex:FAIL'); } }
     setTimeout(go,400);
   })(); }

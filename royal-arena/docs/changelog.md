@@ -1,5 +1,13 @@
 # changelog
 
+## v897 — 감사 하네스 개선: 도감 강제표시·엔딩 오버레이 개방 + 10화면 재감사 (2026-12-29)
+
+- qa-driver `screen=codex` 하네스 정정: 존재하지 않는 `#codex`/0높이 `.t-codex` 대상 → `#cards-h2` 부모 섹션 기준 + 조상 체인 전부 display:block 강제(v896까지 미판정 원인).
+- 라이브 v895 10화면 감사에서 하네스 한계로 미판정이던 codex·ending을 개선 하네스로 종결: ending은 오버레이 강제 개방 후 캡처 — **PASS**(overlay-result 가시). codex는 도감 섹션 개방 성공(h=538px, top 0) — AI 판독과 교차.
+- 로컬 v897 10화면 감사(360×550, qahide=1, 크래시 재시도 포함 전 캡처 성공): title/battle/ending/hof/profile/relic/skill/info PASS, info는 AI-기계 상반 → 기계실측 채택(cut 0·간섭 여유 8px, v262 규정), deck은 AI 잘림 지적 → 기하 재판정 deck 스크롤 끝 마지막 카드 visible=True(bottom 413.8/lim 550).
+- v896 AI-기계 상반 항목(info·title) 재확인: 기계실측 기준 양쪽 모두 클립 0 — 실기기 확인은 계속 요청.
+- 비고: 감사 중 클라우드 페이지 크래시 다건(deck·info·codex 측정 포함)은 재시도로 수복 — 캡처 실패를 결함으로 기록하지 않음.
+
 ## v896 — 전 화면 감사 결함 수복: 타이틀 하단 클립·게임방법 오버레이 확인 겹침 (2026-12-29)
 
 - 라이브 v895 전 화면 감사(10화면, 360×550, 예/아니오 분할 판독+기하 교차 확인)에서 BLOCK 2건 발견 → 같은 사이클 수복:
