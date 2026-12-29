@@ -353,3 +353,4 @@ v901: spell combo (x1.3 on friendly zone) + elixir overcharge (full-hold -> next
 v902: lab overlay scroll fix (user report) — wheel/touch takeover via new g56 script; G2 verified
 v903: profile overlay — restore->close via g57 runtime fixer (idempotent tag), bottom close removed (no scroll); G2 verified
 v904: howto modal cleanup — step art thumbnails (existing assets) + ellipsis/clipping fixes; G2 layout verified
+v905: lab touch scroll feel — sensitivity 1.35x + fling momentum + rAF flushing; sensitivity verified, momentum real-device item
