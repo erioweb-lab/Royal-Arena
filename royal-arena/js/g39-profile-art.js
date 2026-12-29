@@ -466,7 +466,7 @@
       else { try{ if(typeof toast==='function') toast('이름을 확인해 주세요(중복·공백 금지)'); }catch(e){} }
     });
     var rs=p.querySelector('#pa-reset'); if(rs) rs.addEventListener('click', function(){
-      if(!window.confirm('진행도를 초기화할까요? 직전 상태는 복원 버튼으로 되돌릴 수 있어요.')) return;
+      if(!window.confirm('진행도를 초기화할까요?')) return;
       try{ if(typeof resetProgression==='function') resetProgression(); }catch(e){}
       render(); try{ location.reload(); }catch(e){}
     });

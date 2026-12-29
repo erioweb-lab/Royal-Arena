@@ -329,15 +329,14 @@ function ensureProfileUI(){
     +'<div class="prf-row"><input id="prf-name" maxlength="12" placeholder="지휘관 이름"><button id="btn-prf-rename" class="prf-btn">이름 변경</button></div>'
     +'<div class="prf-list" id="prf-list"></div>'
     +'<div class="prf-row"><input id="prf-new" maxlength="12" placeholder="새 지휘관 이름"><button id="btn-prf-new" class="prf-btn">생성</button></div>'
-    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">복원</button></div>'
-    +'<button id="btn-prf-close">닫기</button></div>';
+    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">닫기</button></div></div>';   /* v903: 복원→닫기 전환 + 하단 닫기 제거(스크롤 없음) */
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) ov.classList.add('hidden'); });
   var cl=document.getElementById('btn-prf-close'); if(cl) cl.onclick=function(){ ov.classList.add('hidden'); };
   var rn=document.getElementById('btn-prf-rename'); if(rn) rn.onclick=function(){ var el=document.getElementById('prf-name'); if(profRename(el.value)){ el.value=''; renderProfileList(); } };
   var nw=document.getElementById('btn-prf-new'); if(nw) nw.onclick=function(){ var el=document.getElementById('prf-new'); if(profNew(el.value)){ el.value=''; renderProfileList(); } else toast('이름을 확인해 주세요(중복·공백 금지)'); };
-  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요? 직전 상태는 복원 버튼으로 되돌릴 수 있어요.')) resetProgression(); renderProfileList(); };
-  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ if(undoProgression()) toast('직전 진행도를 복원했어요'); renderProfileList(); };
+  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요?')) resetProgression();   /* v903: 복원 버튼 제거 반영 */ renderProfileList(); };
+  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ ov.classList.add('hidden'); };   /* v903: 닫기 동작 — undoProgression은 리셋 백업 경로에 유지 */
   var n=0, tick=function(){
     var ta=document.getElementById('title-actions');
     if(ta){ var b=document.createElement('button'); b.id='btn-profile'; b.textContent='🎖️ 프로필';
@@ -573,15 +572,14 @@ function ensureProfileUI(){
     +'<div class="prf-row"><input id="prf-name" maxlength="12" placeholder="지휘관 이름"><button id="btn-prf-rename" class="prf-btn">이름 변경</button></div>'
     +'<div class="prf-list" id="prf-list"></div>'
     +'<div class="prf-row"><input id="prf-new" maxlength="12" placeholder="새 지휘관 이름"><button id="btn-prf-new" class="prf-btn">생성</button></div>'
-    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">복원</button></div>'
-    +'<button id="btn-prf-close">닫기</button></div>';
+    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">닫기</button></div></div>';   /* v903: 복원→닫기 전환 + 하단 닫기 제거(스크롤 없음) */
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) ov.classList.add('hidden'); });
   var cl=document.getElementById('btn-prf-close'); if(cl) cl.onclick=function(){ ov.classList.add('hidden'); };
   var rn=document.getElementById('btn-prf-rename'); if(rn) rn.onclick=function(){ var el=document.getElementById('prf-name'); if(profRename(el.value)){ el.value=''; renderProfileList(); } };
   var nw=document.getElementById('btn-prf-new'); if(nw) nw.onclick=function(){ var el=document.getElementById('prf-new'); if(profNew(el.value)){ el.value=''; renderProfileList(); } else toast('이름을 확인해 주세요(중복·공백 금지)'); };
-  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요? 직전 상태는 복원 버튼으로 되돌릴 수 있어요.')) resetProgression(); renderProfileList(); };
-  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ if(undoProgression()) toast('직전 진행도를 복원했어요'); renderProfileList(); };
+  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요?')) resetProgression();   /* v903: 복원 버튼 제거 반영 */ renderProfileList(); };
+  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ ov.classList.add('hidden'); };   /* v903: 닫기 동작 — undoProgression은 리셋 백업 경로에 유지 */
   var n=0, tick=function(){
     var ta=document.getElementById('title-actions');
     if(ta){ var b=document.createElement('button'); b.id='btn-profile'; b.textContent='🎖️ 프로필';
@@ -793,15 +791,14 @@ function ensureProfileUI(){
     +'<div class="prf-row"><input id="prf-name" maxlength="12" placeholder="지휘관 이름"><button id="btn-prf-rename" class="prf-btn">이름 변경</button></div>'
     +'<div class="prf-list" id="prf-list"></div>'
     +'<div class="prf-row"><input id="prf-new" maxlength="12" placeholder="새 지휘관 이름"><button id="btn-prf-new" class="prf-btn">생성</button></div>'
-    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">복원</button></div>'
-    +'<button id="btn-prf-close">닫기</button></div>';
+    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">닫기</button></div></div>';   /* v903: 복원→닫기 전환 + 하단 닫기 제거(스크롤 없음) */
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) ov.classList.add('hidden'); });
   var cl=document.getElementById('btn-prf-close'); if(cl) cl.onclick=function(){ ov.classList.add('hidden'); };
   var rn=document.getElementById('btn-prf-rename'); if(rn) rn.onclick=function(){ var el=document.getElementById('prf-name'); if(profRename(el.value)){ el.value=''; renderProfileList(); } };
   var nw=document.getElementById('btn-prf-new'); if(nw) nw.onclick=function(){ var el=document.getElementById('prf-new'); if(profNew(el.value)){ el.value=''; renderProfileList(); } else toast('이름을 확인해 주세요(중복·공백 금지)'); };
-  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요? 직전 상태는 복원 버튼으로 되돌릴 수 있어요.')) resetProgression(); renderProfileList(); };
-  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ if(undoProgression()) toast('직전 진행도를 복원했어요'); renderProfileList(); };
+  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요?')) resetProgression();   /* v903: 복원 버튼 제거 반영 */ renderProfileList(); };
+  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ ov.classList.add('hidden'); };   /* v903: 닫기 동작 — undoProgression은 리셋 백업 경로에 유지 */
   var n=0, tick=function(){
     var ta=document.getElementById('title-actions');
     if(ta){ var b=document.createElement('button'); b.id='btn-profile'; b.textContent='🎖️ 프로필';
@@ -1013,15 +1010,14 @@ function ensureProfileUI(){
     +'<div class="prf-row"><input id="prf-name" maxlength="12" placeholder="지휘관 이름"><button id="btn-prf-rename" class="prf-btn">이름 변경</button></div>'
     +'<div class="prf-list" id="prf-list"></div>'
     +'<div class="prf-row"><input id="prf-new" maxlength="12" placeholder="새 지휘관 이름"><button id="btn-prf-new" class="prf-btn">생성</button></div>'
-    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">복원</button></div>'
-    +'<button id="btn-prf-close">닫기</button></div>';
+    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">닫기</button></div></div>';   /* v903: 복원→닫기 전환 + 하단 닫기 제거(스크롤 없음) */
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) ov.classList.add('hidden'); });
   var cl=document.getElementById('btn-prf-close'); if(cl) cl.onclick=function(){ ov.classList.add('hidden'); };
   var rn=document.getElementById('btn-prf-rename'); if(rn) rn.onclick=function(){ var el=document.getElementById('prf-name'); if(profRename(el.value)){ el.value=''; renderProfileList(); } };
   var nw=document.getElementById('btn-prf-new'); if(nw) nw.onclick=function(){ var el=document.getElementById('prf-new'); if(profNew(el.value)){ el.value=''; renderProfileList(); } else toast('이름을 확인해 주세요(중복·공백 금지)'); };
-  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요? 직전 상태는 복원 버튼으로 되돌릴 수 있어요.')) resetProgression(); renderProfileList(); };
-  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ if(undoProgression()) toast('직전 진행도를 복원했어요'); renderProfileList(); };
+  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요?')) resetProgression();   /* v903: 복원 버튼 제거 반영 */ renderProfileList(); };
+  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ ov.classList.add('hidden'); };   /* v903: 닫기 동작 — undoProgression은 리셋 백업 경로에 유지 */
   var n=0, tick=function(){
     var ta=document.getElementById('title-actions');
     if(ta){ var b=document.createElement('button'); b.id='btn-profile'; b.textContent='🎖️ 프로필';
@@ -1227,15 +1223,14 @@ function ensureProfileUI(){
     +'<div class="prf-row"><input id="prf-name" maxlength="12" placeholder="지휘관 이름"><button id="btn-prf-rename" class="prf-btn">이름 변경</button></div>'
     +'<div class="prf-list" id="prf-list"></div>'
     +'<div class="prf-row"><input id="prf-new" maxlength="12" placeholder="새 지휘관 이름"><button id="btn-prf-new" class="prf-btn">생성</button></div>'
-    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">복원</button></div>'
-    +'<button id="btn-prf-close">닫기</button></div>';
+    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">닫기</button></div></div>';   /* v903: 복원→닫기 전환 + 하단 닫기 제거(스크롤 없음) */
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) ov.classList.add('hidden'); });
   var cl=document.getElementById('btn-prf-close'); if(cl) cl.onclick=function(){ ov.classList.add('hidden'); };
   var rn=document.getElementById('btn-prf-rename'); if(rn) rn.onclick=function(){ var el=document.getElementById('prf-name'); if(profRename(el.value)){ el.value=''; renderProfileList(); } };
   var nw=document.getElementById('btn-prf-new'); if(nw) nw.onclick=function(){ var el=document.getElementById('prf-new'); if(profNew(el.value)){ el.value=''; renderProfileList(); } else toast('이름을 확인해 주세요(중복·공백 금지)'); };
-  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요? 직전 상태는 복원 버튼으로 되돌릴 수 있어요.')) resetProgression(); renderProfileList(); };
-  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ if(undoProgression()) toast('직전 진행도를 복원했어요'); renderProfileList(); };
+  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요?')) resetProgression();   /* v903: 복원 버튼 제거 반영 */ renderProfileList(); };
+  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ ov.classList.add('hidden'); };   /* v903: 닫기 동작 — undoProgression은 리셋 백업 경로에 유지 */
   var n=0, tick=function(){
     var ta=document.getElementById('title-actions');
     if(ta){ var b=document.createElement('button'); b.id='btn-profile'; b.textContent='🎖️ 프로필';
@@ -1441,15 +1436,14 @@ function ensureProfileUI(){
     +'<div class="prf-row"><input id="prf-name" maxlength="12" placeholder="지휘관 이름"><button id="btn-prf-rename" class="prf-btn">이름 변경</button></div>'
     +'<div class="prf-list" id="prf-list"></div>'
     +'<div class="prf-row"><input id="prf-new" maxlength="12" placeholder="새 지휘관 이름"><button id="btn-prf-new" class="prf-btn">생성</button></div>'
-    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">복원</button></div>'
-    +'<button id="btn-prf-close">닫기</button></div>';
+    +'<div class="prf-row"><button id="btn-profile-reset" class="prf-btn">진행도 리셋</button><button id="btn-profile-undo" class="prf-btn">닫기</button></div></div>';   /* v903: 복원→닫기 전환 + 하단 닫기 제거(스크롤 없음) */
   document.body.appendChild(ov);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) ov.classList.add('hidden'); });
   var cl=document.getElementById('btn-prf-close'); if(cl) cl.onclick=function(){ ov.classList.add('hidden'); };
   var rn=document.getElementById('btn-prf-rename'); if(rn) rn.onclick=function(){ var el=document.getElementById('prf-name'); if(profRename(el.value)){ el.value=''; renderProfileList(); } };
   var nw=document.getElementById('btn-prf-new'); if(nw) nw.onclick=function(){ var el=document.getElementById('prf-new'); if(profNew(el.value)){ el.value=''; renderProfileList(); } else toast('이름을 확인해 주세요(중복·공백 금지)'); };
-  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요? 직전 상태는 복원 버튼으로 되돌릴 수 있어요.')) resetProgression(); renderProfileList(); };
-  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ if(undoProgression()) toast('직전 진행도를 복원했어요'); renderProfileList(); };
+  var rs=document.getElementById('btn-profile-reset'); if(rs) rs.onclick=function(){ if(confirm('진행도를 초기화할까요?')) resetProgression();   /* v903: 복원 버튼 제거 반영 */ renderProfileList(); };
+  var ud=document.getElementById('btn-profile-undo'); if(ud) ud.onclick=function(){ ov.classList.add('hidden'); };   /* v903: 닫기 동작 — undoProgression은 리셋 백업 경로에 유지 */
   var n=0, tick=function(){
     var ta=document.getElementById('title-actions');
     if(ta){ var b=document.createElement('button'); b.id='btn-profile'; b.textContent='🎖️ 프로필';

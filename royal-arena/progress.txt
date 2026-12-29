@@ -351,3 +351,4 @@ v899: fireball AOE fix (user report) — direct hit was working; added 4.5s burn
 v900: spell tower-damage audit (user report) — curse filter bug, arrowrain fireball-fallback, duplicate engine copies; fixed in both g1/g1b, sync-verified all 6 spells
 v901: spell combo (x1.3 on friendly zone) + elixir overcharge (full-hold -> next spell x1.5) via g55 runtime wrapper — G2 verified
 v902: lab overlay scroll fix (user report) — wheel/touch takeover via new g56 script; G2 verified
+v903: profile overlay — restore->close via g57 runtime fixer (idempotent tag), bottom close removed (no scroll); G2 verified
