@@ -22,7 +22,8 @@ function fix(){
   bs.setProperty('overflow-y','auto','important');
   bs.setProperty('display','flex','important');
   bs.setProperty('flex-direction','column','important');
-  bs.setProperty('justify-content','space-evenly','important');
+  bs.setProperty('justify-content','flex-start','important');
+  bs.setProperty('row-gap','14px','important');
   bs.setProperty('box-sizing','border-box','important');
   if(btn){
     var s2=btn.style;
@@ -66,6 +67,15 @@ function fix(){
       }
     }
   }catch(e){}
+  var hw2=ov.querySelector('.hw-grid.hw2'); if(hw2) hw2.style.setProperty('margin-bottom','14px','important');
+  /* v915: 상한형 유연 스페이서 — 오버플로 시 0으로 붕괴(도달성), 여유 시 최대 120px씩만 흡수(빈 공간 상한) */
+  var mk=function(id,ref){ var el=document.getElementById(id);
+    if(!el){ el=document.createElement('div'); el.id=id; ref.parentNode.insertBefore(el, ref.nextSibling); }
+    var es=el.style;
+    es.setProperty('flex','1 1 0','important'); es.setProperty('max-height','120px','important'); es.setProperty('min-height','0','important');
+    return el; };
+  if(hw2) mk('v915-sp1', hw2);
+  if(btn) mk('v915-sp2', btn);
   return true;
 }
 var n=0, boot=function(){ try{ fix(); }catch(e){} if(++n<120) setTimeout(boot,250); };

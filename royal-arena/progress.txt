@@ -363,3 +363,4 @@ v911: oval hiding raised to #app specificity + g58 URL cache-busted (?v=911 — 
 v912: oval removed via blanket pseudo hiding (t-note kept) + real-element oval scanner; close button 17px/800; layout_check gains pseudoScan/ovalCandidates gates; g58 URL v912; G2 verified
 v913: close-text root cause (-webkit-text-fill-color) + oval pixel gate (first deploy blocked by gate)
 v914: oval identified as real DOM element #ra-inote, hidden directly; raNoteVisible gate; button text pixel verified (124px); G2+pixel verified
+v915: real-device bottom border clipping fixed (space-evenly overflow trap -> flex-start + capped flexible spacers) + overflow reachability gate (620px); g58 URL v915; G2+pixel+overflow verified

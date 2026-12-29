@@ -67,12 +67,36 @@ def probe():
     finally:
         srv.terminate()
 
+def probe_overflow():
+    sock = socket.socket(); sock.bind(('127.0.0.1', 0)); port = sock.getsockname()[1]; sock.close()
+    srv = subprocess.Popen(['python3', '-m', 'http.server', str(port), '--directory', SRV],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    try:
+        with sync_playwright() as p:
+            br = p.chromium.launch(args=['--no-sandbox'])
+            pg = br.new_context(viewport={'width': 390, 'height': 620}, is_mobile=True, has_touch=True).new_page()
+            pg.goto("http://127.0.0.1:%d/index.html?cb=%d" % (port, int(time.time() * 1000)), wait_until='load')
+            pg.wait_for_timeout(3000)
+            pg.evaluate("()=>{const ov=document.getElementById('overlay-info'); if(ov) ov.classList.remove('hidden');}")
+            pg.wait_for_timeout(1000)
+            js = "()=>{const ov=document.getElementById('overlay-info'), box=ov.querySelector('.info-box'); box.scrollTop=box.scrollHeight; const br2=box.getBoundingClientRect(); const steps=Array.from(ov.querySelectorAll('.hw-grid.hw2 .step')).map(function(e){return e.getBoundingClientRect();}); const hw2=ov.querySelector('.hw-grid.hw2').getBoundingClientRect(); return {boxTop:+br2.top.toFixed(0), boxBottom:+br2.bottom.toFixed(0), lastRowBottom:+Math.max.apply(null,steps.map(function(s){return s.bottom;})).toFixed(0), hw2Bottom:+hw2.bottom.toFixed(0)}; }"
+            st = pg.evaluate(js)
+            pg.close(); br.close()
+            return st
+    finally:
+        srv.terminate()
 res = None
 for attempt in range(3):
     try:
         res = probe(); break
     except Exception as e:
         print('RETRY', attempt, str(e)[:60]); time.sleep(1.5)
+res_ov = None
+try:
+    res_ov = probe_overflow()
+except Exception as e:
+    print('OV_RETRY', str(e)[:60])
 
 ok = False
 if res and not res.get('err'):
@@ -84,9 +108,11 @@ if res and not res.get('err'):
           and res.get('btnLabel') == EXPECT['btnLabel']
           and not res.get('btnBgHasBossArt') and res.get('btnBgHasPlaque') and (res.get('btnH') or 0) >= 45
           and res.get('ovalHidden') and res.get('pseudoScan')==0 and not res.get('ovalCandidates') and not res.get('raNoteVisible') and res.get('maxGap', 999) <= 140
+          and res_ov is not None and res_ov['lastRowBottom'] <= res_ov['boxBottom'] - 1 and res_ov['hw2Bottom'] <= res_ov['boxBottom'] - 1
           and res.get('h', 0) >= res.get('vh', 0) - 24 and res.get('w', 0) >= res.get('vw', 0) - 18
           and not res.get('errs'))
 print('MEASURED:', json.dumps(res, ensure_ascii=False) if res else 'FAIL3x')
+print('OVERFLOW_PROBE:', json.dumps(res_ov, ensure_ascii=False) if res_ov else 'FAIL')
 print('LAYOUT_CHECK:' + ('PASS' if ok else 'FAIL'))
 json.dump(res or {}, open(RES, 'w'), ensure_ascii=False)
 sys.exit(0 if ok else 1)
