@@ -355,3 +355,4 @@ v903: profile overlay — restore->close via g57 runtime fixer (idempotent tag),
 v904: howto modal cleanup — step art thumbnails (existing assets) + ellipsis/clipping fixes; G2 layout verified
 v905: lab touch scroll feel — sensitivity 1.35x + fling momentum + rAF flushing; sensitivity verified, momentum real-device item
 v906: howto fullscreen + removed duplicate banner/map-bonus box + confirm button with boss art background via g58 runtime fixer; G2 verified
+v907: howto fullscreen gap distribution (space-evenly) — center void defect from v906 fixed; G2 verified

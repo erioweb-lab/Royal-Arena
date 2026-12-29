@@ -22,10 +22,11 @@ function fix(){
   bs.setProperty('overflow-y','auto','important');
   bs.setProperty('display','flex','important');
   bs.setProperty('flex-direction','column','important');
+  bs.setProperty('justify-content','space-evenly','important');
   bs.setProperty('box-sizing','border-box','important');
   if(btn){
     var s2=btn.style;
-    s2.setProperty('margin-top','auto','important');
+    s2.setProperty('margin-top','12px','important');
     s2.setProperty('width','100%','important');
     s2.setProperty('min-height','52px','important');
     s2.setProperty('padding','13px 0','important');
