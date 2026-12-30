@@ -68,6 +68,16 @@ function fix(){
     }
   }catch(e){}
   var hw2=ov.querySelector('.hw-grid.hw2'); if(hw2) hw2.style.setProperty('margin-bottom','14px','important');
+  /* v916: 빈 공간 흡수 — 테두리 프레임(hw-grid)이 남는 세로 공간만큼 상하 확장, 내부 행 균등 분산.
+     grid의 align-content:space-evenly로 행 간격 분산(스크롤 컨테이너 아님 → 오버플로 함정 무관,
+     내용이 늘면 프레임이 content까지 성장(min-height:auto)해 도달성 게이트 유지). */
+  var grs=ov.querySelectorAll('.hw-grid'), gi;
+  for(gi=0;gi<grs.length;gi++){
+    var gs=grs[gi].style;
+    gs.setProperty('flex','1 1 auto','important');
+    gs.setProperty('align-content','space-evenly','important');
+    gs.setProperty('min-height','fit-content','important');
+  }
   /* v915: 상한형 유연 스페이서 — 오버플로 시 0으로 붕괴(도달성), 여유 시 최대 120px씩만 흡수(빈 공간 상한) */
   var mk=function(id,ref){ var el=document.getElementById(id);
     if(!el){ el=document.createElement('div'); el.id=id; ref.parentNode.insertBefore(el, ref.nextSibling); }

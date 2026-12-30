@@ -335,3 +335,8 @@ RUN_GATES:ALL_OK
 - 수복: g58 flex-start+**상한형 유연 스페이서 2개**(hw2 뒤·버튼 뒤, flex:1+max-height:120px). margin-top:auto 단독은 빈 공간 238px 재발(maxGap 게이트 차단). g58 URL ?v=915 범프.
 - 검증: layout_check.py 오버플로 도달성 게이트(620px 강제 오버플로→스크롤 끝 완전 노출) 신설·통과. 픽셀·maxGap 게이트 유지.
 - 교훈: 스크롤 컨테이너 정렬은 flex-start 기본, 공간 분배는 상한 있는 스페이서. 게이트는 축소 뷰포트 오버플로 케이스 포함 필수.
+
+
+## v916 (2026-12-30) — 빈 공간 흡수: 테두리 프레임 상하 확장(사용자 요청)
+- g58: .hw-grid 2개 프레임 flex:1 1 auto+min-height:fit-content(남는 세로 공간 흡수)+align-content:space-evenly(내부 행 분산). 스페이서는 안전망 유지. g58 URL ?v=916 범프.
+- 교훈: 빈 공간은 프레임 성장+내부 분산으로 구조 안에 흡수(3단계 진화 완성).
