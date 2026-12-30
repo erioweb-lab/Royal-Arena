@@ -371,3 +371,4 @@ v919: device-font metric clipping fixed (card bottom padding) + font-stress gate
 v920: overlay backdrop made opaque (single-layer look, no game-bg bleed between content end and button) + wrapper bottom padding; g58 URL v920; gates verified
 v921: vertical compression so all content fits without scroll even at +12% font (scrollFit gate mandatory); g58 URL v921; verified
 v922: frame bottom border boundary-touch fixed (extra compression + wrapper pb 12px); fontstress gate raised to +15% scrollFit; g58 URL v922; verified
+v923: howto screen deleted and rebuilt as self-contained g9-* markup+CSS (ui-v923); content preserved; gates/guards switched; gate caught fontstress overflow (fixed) and oval pixel false-positive (resolved via cluster attribution); verified

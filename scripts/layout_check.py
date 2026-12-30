@@ -28,18 +28,18 @@ def probe():
             st = pg.evaluate("""()=>{
               const ov=document.getElementById('overlay-info');
               if(!ov) return {err:'no-overlay'};
-              const box=ov.querySelector('.info-box');
-              const rc=box.getBoundingClientRect();
+              const box=ov.querySelector('.g9-frame');
+              const rc=ov.getBoundingClientRect();
               const btn=document.getElementById('btn-info-close');
               const cs=btn?getComputedStyle(btn):null;
               const brc=btn?btn.getBoundingClientRect():null;
               const bg=cs?((cs.backgroundImage||'')+'|'+(cs.backgroundColor||'')):'';
               const pb=getComputedStyle(box,'::before'), pa=getComputedStyle(box,'::after'), pob=getComputedStyle(ov,'::before');
-              const hw2=ov.querySelectorAll('.hw-grid.hw2 .step');
+              const hw2=ov.querySelectorAll('.g9-rules .g9-card');
               let maxDev=0;
               const hs=Array.from(hw2).map(e=>e.getBoundingClientRect().height);
               if(hs.length>1){ const mx=Math.max.apply(null,hs), mn=Math.min.apply(null,hs); maxDev=Math.round((mx-mn)*10)/10; }
-              const ds=Array.from(ov.querySelectorAll('.step .d')).map(e=>{
+              const ds=Array.from(ov.querySelectorAll('.g9-card .g9-txt')).map(e=>{
                 const r2=e.getBoundingClientRect(); return r2.height<e.scrollHeight-1; });
               const kids=Array.from(box.children).filter(e=>{const r=e.getBoundingClientRect(); return r.height>4;});
               kids.sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
@@ -80,7 +80,7 @@ def probe_overflow():
             pg.wait_for_timeout(3000)
             pg.evaluate("()=>{const ov=document.getElementById('overlay-info'); if(ov) ov.classList.remove('hidden');}")
             pg.wait_for_timeout(1000)
-            js = "()=>{const ov=document.getElementById('overlay-info'), box=ov.querySelector('.info-box'); var wrp=document.getElementById('v918-scroll')||box; const br0=box.getBoundingClientRect(); const brc0=document.getElementById('btn-info-close').getBoundingClientRect(); const btnVisNS=(brc0.bottom<=br0.bottom+1&&brc0.top>=br0.top-1); wrp.scrollTop=wrp.scrollHeight; const br2=box.getBoundingClientRect(); const steps=Array.from(ov.querySelectorAll('.hw-grid.hw2 .step')).map(function(e){return e.getBoundingClientRect();}); const hw2=ov.querySelector('.hw-grid.hw2').getBoundingClientRect();const btn=document.getElementById('btn-info-close'); const brc=btn.getBoundingClientRect();const clippedN=(function(){var n2=0,els=ov.querySelectorAll('*');for(var i=0;i<els.length;i++){var e=els[i];if(e.children.length||!(e.textContent||'').trim())continue;var r=e.getBoundingClientRect();if(r.height>0&&r.height<e.scrollHeight-1)n2++;}return n2;})(); return {boxTop:+br2.top.toFixed(0), boxBottom:+br2.bottom.toFixed(0), lastRowBottom:+Math.max.apply(null,steps.map(function(s){return s.bottom;})).toFixed(0), hw2Bottom:+hw2.bottom.toFixed(0), btnTop:+brc.top.toFixed(0), btnBottom:+brc.bottom.toFixed(0), btnReachable:(brc.bottom<=br2.bottom+1&&brc.top>=br2.top-1), btnVisNS:btnVisNS, btnH:Math.round(brc.height), clippedN:clippedN}; }"
+            js = "()=>{const ov=document.getElementById('overlay-info'), box=ov.querySelector('.g9-frame'); var wrp=box; const br0=ov.getBoundingClientRect(); const brc0=document.getElementById('btn-info-close').getBoundingClientRect(); const btnVisNS=(brc0.bottom<=br0.bottom+1&&brc0.top>=br0.top-1); wrp.scrollTop=wrp.scrollHeight; const br2=ov.getBoundingClientRect(); const steps=Array.from(ov.querySelectorAll('.g9-rules .g9-card')).map(function(e){return e.getBoundingClientRect();}); const hw2=ov.querySelector('.g9-rules').getBoundingClientRect();const btn=document.getElementById('btn-info-close'); const brc=btn.getBoundingClientRect();const clippedN=(function(){var n2=0,els=ov.querySelectorAll('*');for(var i=0;i<els.length;i++){var e=els[i];if(e.children.length||!(e.textContent||'').trim())continue;var r=e.getBoundingClientRect();if(r.height>0&&r.height<e.scrollHeight-1)n2++;}return n2;})(); return {boxTop:+br2.top.toFixed(0), boxBottom:+br2.bottom.toFixed(0), lastRowBottom:+Math.max.apply(null,steps.map(function(s){return s.bottom;})).toFixed(0), hw2Bottom:+hw2.bottom.toFixed(0), btnTop:+brc.top.toFixed(0), btnBottom:+brc.bottom.toFixed(0), btnReachable:(brc.bottom<=br2.bottom+1&&brc.top>=br2.top-1), btnVisNS:btnVisNS, btnH:Math.round(brc.height), clippedN:clippedN}; }"
             st = pg.evaluate(js)
             pg.close(); br.close()
             return st
@@ -99,10 +99,10 @@ def probe_fontstress():
             pg.wait_for_timeout(3000)
             pg.evaluate("()=>{const ov=document.getElementById('overlay-info'); if(ov) ov.classList.remove('hidden');}")
             pg.wait_for_timeout(800)
-            grow = "()=>{var els=document.querySelectorAll('#overlay-info .step .d, #overlay-info .t-note, #overlay-info .info-title');for(var i=0;i<els.length;i++){var cs=getComputedStyle(els[i]);els[i].style.setProperty('font-size',(parseFloat(cs.fontSize)*1.15).toFixed(1)+'px','important');}}"
+            grow = "()=>{var els=document.querySelectorAll('#overlay-info .g9-txt, #overlay-info .g9-tip, #overlay-info .g9-title');for(var i=0;i<els.length;i++){var cs=getComputedStyle(els[i]);els[i].style.setProperty('font-size',(parseFloat(cs.fontSize)*1.15).toFixed(1)+'px','important');}}"
             pg.evaluate(grow)
             pg.wait_for_timeout(700)
-            js = "()=>{const ov=document.getElementById('overlay-info'),box=ov.querySelector('.info-box'),btn=document.getElementById('btn-info-close');const wrp=document.getElementById('v918-scroll')||box;const br0=box.getBoundingClientRect();const b0=btn.getBoundingClientRect();const visNS=(b0.bottom<=br0.bottom+1&&b0.top>=br0.top-1);wrp.scrollTop=wrp.scrollHeight;const clipped=[];ov.querySelectorAll('*').forEach(function(e){if(e.children.length||!(e.textContent||'').trim())return;const r=e.getBoundingClientRect();if(r.height>0&&r.height<e.scrollHeight-1)clipped.push((e.textContent||'').trim().slice(0,10));});return {visNS:visNS,clippedN:clipped.length,clipped:clipped.slice(0,6),scrollFit:(wrp.scrollHeight<=wrp.clientHeight+1),sh:wrp.scrollHeight,ch:wrp.clientHeight};}"
+            js = "()=>{const ov=document.getElementById('overlay-info'),box=ov.querySelector('.g9-frame'),btn=document.getElementById('btn-info-close');const wrp=box;const br0=ov.getBoundingClientRect();const b0=btn.getBoundingClientRect();const visNS=(b0.bottom<=br0.bottom+1&&b0.top>=br0.top-1);wrp.scrollTop=wrp.scrollHeight;const clipped=[];ov.querySelectorAll('*').forEach(function(e){if(e.children.length||!(e.textContent||'').trim())return;const r=e.getBoundingClientRect();if(r.height>0&&r.height<e.scrollHeight-1)clipped.push((e.textContent||'').trim().slice(0,10));});return {visNS:visNS,clippedN:clipped.length,clipped:clipped.slice(0,6),scrollFit:(wrp.scrollHeight<=wrp.clientHeight+1),sh:wrp.scrollHeight,ch:wrp.clientHeight};}"
             st = pg.evaluate(js)
             pg.close(); br.close()
             return st
