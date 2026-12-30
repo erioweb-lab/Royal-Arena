@@ -23,7 +23,7 @@ function fix(){
   bs.setProperty('display','flex','important');
   bs.setProperty('flex-direction','column','important');
   bs.setProperty('justify-content','flex-start','important');
-  bs.setProperty('row-gap','14px','important');
+  bs.setProperty('row-gap','10px','important');
   bs.setProperty('box-sizing','border-box','important');
   if(btn){
     var s2=btn.style;
@@ -69,7 +69,7 @@ function fix(){
       }
     }
   }catch(e){}
-  var hw2=ov.querySelector('.hw-grid.hw2'); if(hw2) hw2.style.setProperty('margin-bottom','14px','important');
+  var hw2=ov.querySelector('.hw-grid.hw2'); if(hw2) hw2.style.setProperty('margin-bottom','8px','important');
   /* v916: 빈 공간 흡수 — 테두리 프레임(hw-grid)이 남는 세로 공간만큼 상하 확장, 내부 행 균등 분산.
      grid의 align-content:space-evenly로 행 간격 분산(스크롤 컨테이너 아님 → 오버플로 함정 무관,
      내용이 늘면 프레임이 content까지 성장(min-height:auto)해 도달성 게이트 유지). */
@@ -85,8 +85,10 @@ function fix(){
   var ttl=ov.querySelector('.info-title'); if(ttl) ttl.style.setProperty('flex-shrink','0','important');
   /* v919: 카드 하단 패딩 — 실기기 한글 폰트 메트릭(헤드리스보다 큼) 대응. 텍스트와 카드·프레임
      하단 라인 사이 여유를 보장해 폰트 차이로 인한 수평 절단을 구조적으로 방지 */
+  var ds=ov.querySelectorAll('.step .d'), di;
+  for(di=0;di<ds.length;di++){ ds[di].style.setProperty('line-height','1.28','important'); }
   var steps=ov.querySelectorAll('.step'), si;
-  for(si=0;si<steps.length;si++){ steps[si].style.setProperty('padding-bottom','9px','important'); }
+  for(si=0;si<steps.length;si++){ steps[si].style.setProperty('padding-bottom','6px','important'); }
   /* v915: 상한형 유연 스페이서 — 오버플로 시 0으로 붕괴(도달성), 여유 시 최대 120px씩만 흡수(빈 공간 상한) */
   var mk=function(id,ref){ var el=document.getElementById(id);
     if(!el){ el=document.createElement('div'); el.id=id; ref.parentNode.insertBefore(el, ref.nextSibling); }
@@ -112,7 +114,7 @@ function fix(){
     ws.setProperty('display','flex','important');
     ws.setProperty('flex-direction','column','important');
     ws.setProperty('box-sizing','border-box','important');
-    ws.setProperty('padding-bottom','6px','important');
+    ws.setProperty('padding-bottom','2px','important');
   }
   box.style.setProperty('overflow-y','hidden','important');
   return true;

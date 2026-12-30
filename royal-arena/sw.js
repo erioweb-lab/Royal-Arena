@@ -1,4 +1,4 @@
-const CACHE = 'royal-arena-v920';
+const CACHE = 'royal-arena-v921';
 /* v449: 점진 캐싱 — install은 셸만, 전체 자산은 activate 이후 백그라운드 프리페치 */
 const GFONTS=['https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&family=Song+Myung&family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap'];
 const SHELL = ['./', 'index.html','debug-viewport.html', 'manifest.json', 'version.json', 'icon-192.png', 'icon-512.png', 'maskable-512.png',
@@ -14,7 +14,7 @@ SHELL.push('js/g51-lab-still-v862.js');
 SHELL.push('js/g52-lab-noflicker-v864.js');
 SHELL.push('js/g53-lab-scrolllock-v867.js');
 SHELL.push('js/g54-weather-v868.js',
-  'js/g56-lab-scroll-v902.js?v=902','js/g57-profile-ui-v903.js?v=903','js/g58-howto-fs-v906.js?v=920',
+  'js/g56-lab-scroll-v902.js?v=902','js/g57-profile-ui-v903.js?v=903','js/g58-howto-fs-v906.js?v=921',
   'js/g59-layout-guard-v909.js?v=909',
   
   );
