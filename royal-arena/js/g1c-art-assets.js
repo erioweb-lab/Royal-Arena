@@ -779,6 +779,7 @@ function syncHUD(){
   if(ksBtn){ const bo=!!(S.boss&&!S.boss.dead);
     ksBtn.classList.toggle('dim',!(bo&&P.elixir>=3));   // v505: 보스 부재·엘릭서 부족 dim — 쿨다운 폐지(엘릭서 3)
     if(bo) ksBtn.textContent=S.ks?'🎯 조준 중… 탭=발사':(P.elixir>=3?'🎯 킹샷 3':'🎯 킹샷 3 (엘릭서 부족)'); else ksBtn.textContent='🎯 킹샷 3'; }
+  try{ ensureTimeBtn(); }catch(__te925){}   /* v925: 일시정지·슬로모션 버튼 상태 동기 */
   $('#badge-double').classList.toggle('hidden',!S.double);
   try{ syncBossHud(); }catch(e){}   // v104: DOM 보스 상태 HUD
   try{ syncRepairBtn(); }catch(e){}   // v106: 수리 버튼 상태
@@ -1032,7 +1033,7 @@ function limbWings(u,shL){ try{
 }catch(e){} }
 
 function startMatch(){ try{ localStorage.setItem('ra_slot_used_v1',String(activeSlot())); }catch(e){}   /* v298: 사용 슬롯 기록 */
-  S.boss=null; S.bossSpawned=false; S.ks=false; S.ksCd=0; S.__bossWave=0; S.doom=0;   /* v505: 스테이지 시작 시 보스 상태 완전 리셋 — 잔여 90초 폴백이 이전 경기 상태 이어받아 갑자기 강림하지 않도록 */
+  S.boss=null; S.bossSpawned=false; S.ks=false; S.ksCd=0; S.__bossWave=0; S.doom=0; window.__raPaused=false; window.__raSlow=false;   /* v925 */   /* v505: 스테이지 시작 시 보스 상태 완전 리셋 — 잔여 90초 폴백이 이전 경기 상태 이어받아 갑자기 강림하지 않도록 */
   try{ if(false&&typeof localStorage!=='undefined'&&localStorage.getItem('ra_tut_done')!=='1'&&!localStorage.getItem('ra_hist_v1')) tutBegin();   /* v176: 튜토리얼 모드 일단 제외 — 재활성 시 if(false&&) 제거 */ }catch(e){}   /* v147: 첫 실행(기록 없음)만 활성 */
   units=[];projs=[];fx=[];floats=[];parts=[];ambient=[];
   S.over=false;S.shown=false;S.winner=null;S.t=300;S.overtime=false;S.double=false;   /* v142: 경기 시간 5분 */
@@ -1136,6 +1137,26 @@ function fireKingShot(p){
   projs.push({kind:'kingshot',team:'blue',x:kt.x,y:kt.y-0.8,tx:clamp(p.x,0.7,COLS-0.7),ty:clamp(p.y,0.7,ROWS-0.7),spd:7,dmg:250,t:0,dur:0.4});
   sfx('cast'); toast('🎯 킹샷 발사');
 }
+function ensureTimeBtn(){   /* v925: 일시정지·슬로모션 3단 토글(사용자 요청) — 킹샷 버튼 자리 계승 */
+  var w=document.getElementById('arena-wrap'); if(!w) return;
+  var btn=document.getElementById('btn-time');
+  var inBattle=(S.scene==='battle'&&!S.over);
+  if(!inBattle){ window.__raPaused=false; window.__raSlow=false; w.classList.remove('__rapaused'); if(btn) btn.classList.add('hidden'); return; }
+  if(!btn){
+    btn=document.createElement('button'); btn.id='btn-time'; btn.type='button';
+    btn.textContent='\u23f1 \u00d71';
+    btn.onclick=function(){ ensureAudio();
+      try{ sfx('tap'); }catch(e){}
+      if(window.__raPaused){ window.__raPaused=false; window.__raSlow=true; toast('\ud83d\udc22 \uc2ac\ub85c\ubaa8\uc158 \u00d70.4'); }
+      else if(window.__raSlow){ window.__raPaused=false; window.__raSlow=false; toast('\u23f1 \ubc30\uc18d \u00d71'); }
+      else { window.__raPaused=true; window.__raSlow=false; toast('\u23f8 \uc77c\uc2dc\uc815\uc9c0'); }
+    };
+    w.appendChild(btn);
+  }
+  btn.classList.remove('hidden');
+  btn.textContent=window.__raPaused?'\u23f8 \uc77c\uc2dc\uc815\uc9c0':(window.__raSlow?'\ud83d\udc22 \uc2ac\ub85c\uc6b0':'\u23f1 \u00d71');
+  w.classList.toggle('__rapaused',!!window.__raPaused);
+}
 function drawBossHUD(){
   const b=S.boss; if(!b||b.dead) return;
   ctx.save(); ctx.setTransform(BSCALE,0,0,BSCALE,0,0);
@@ -1208,12 +1229,13 @@ function loop(t){
   let dt=Math.min(0.05,(t-last)/1000); last=t; now=t/1000;
   const real=dt;
   if(S.slow>0){ S.slow-=real; dt=real*0.42; }   // 하이라이트 슬로모션
+  if(window.__raPaused){ dt=0; } else if(window.__raSlow){ dt=real*0.4; }   /* v925: 사용자 일시정지·슬로모션 — 하이라이트와 독립 */
   /* v534: 유닛 터치 후 유닛 소실·블랙 필드 방어 — ①카메라/포커스 비정상 값 즉시 복구 ②연속 렌더 예외 시 배경 재도색(검은 전장 차단) ③원인 추적 버퍼 */
   try{
     if(S.focus){ var __fv=S.focus.v; if((__fv&&__fv.dead)||(__fv&&(!isFinite(__fv.x)||!isFinite(__fv.y)))||(S.focus.x!=null&&!isFinite(S.focus.x))||(S.focus.y!=null&&!isFinite(S.focus.y))){ S.focus=null; S.focusGap=Math.max(S.focusGap||0,0.6); } }
     if(S.cam&&(!isFinite(S.cam.x)||!isFinite(S.cam.y)||!isFinite(S.cam.z)||S.cam.z<=0)){ S.cam.x=W/2; S.cam.y=H/2; S.cam.z=1; S.focus=null; window.__raCamFix=(window.__raCamFix||0)+1; }
   }catch(__ge){}
-  try{ update(dt); }catch(__e534){ try{ (window.__raUpdErrs=window.__raUpdErrs||[]).push(String(__e534&&__e534.stack||__e534).slice(0,240)); }catch(__e2){} }
+  try{ if(!window.__raPaused) update(dt); }catch(__e534){ try{ (window.__raUpdErrs=window.__raUpdErrs||[]).push(String(__e534&&__e534.stack||__e534).slice(0,240)); }catch(__e2){} }
   try{ updateCam(real); }catch(e){}   // v112: 카메라 예외 격리 — 루프 사망·프레임 영구 동결 차단
   try{ render(); if(window.__raRendBad) window.__raRendBad=0; }
   catch(__e534){ try{ (window.__raRendErrs=window.__raRendErrs||[]).push(String(__e534&&__e534.stack||__e534).slice(0,240)); window.__raRendBad=(window.__raRendBad||0)+1; if(window.__raRendBad<=2&&typeof drawStatic==='function') drawStatic(); }catch(__e2){} }

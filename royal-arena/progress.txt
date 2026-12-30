@@ -372,4 +372,4 @@ v920: overlay backdrop made opaque (single-layer look, no game-bg bleed between 
 v921: vertical compression so all content fits without scroll even at +12% font (scrollFit gate mandatory); g58 URL v921; verified
 v922: frame bottom border boundary-touch fixed (extra compression + wrapper pb 12px); fontstress gate raised to +15% scrollFit; g58 URL v922; verified
 v923: howto screen deleted and rebuilt as self-contained g9-* markup+CSS (ui-v923); content preserved; gates/guards switched; gate caught fontstress overflow (fixed) and oval pixel false-positive (resolved via cluster attribution); verified
-v924: kingshot button removed (user request) and doom mechanic disabled at source (sole counter lost); doom HUD gauge/label removed; g1a/b/c bumped to ?v=924; gates passed; live-verified\n
+v924: kingshot button removed (user request) and doom mechanic disabled at source (sole counter lost); doom HUD gauge/label removed; g1a/b/c bumped to ?v=924; gates passed; live-verified\nv925: pause/slow-mo toggle button (user request) at former kingshot slot; 3-state cycle; loop dt control independent of highlight slow-mo; gates passed; live-verified\n
