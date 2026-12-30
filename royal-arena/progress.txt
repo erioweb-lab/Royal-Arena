@@ -365,3 +365,4 @@ v913: close-text root cause (-webkit-text-fill-color) + oval pixel gate (first d
 v914: oval identified as real DOM element #ra-inote, hidden directly; raNoteVisible gate; button text pixel verified (124px); G2+pixel verified
 v915: real-device bottom border clipping fixed (space-evenly overflow trap -> flex-start + capped flexible spacers) + overflow reachability gate (620px); g58 URL v915; G2+pixel+overflow verified
 v916: hw-grid frames grow vertically (flex:1+min-height:fit-content+align-content:space-evenly) to absorb empty space; g58 URL v916; G2+pixel+overflow verified
+v917: tip/title no-shrink + static close button + layout_check gains button reachability and 620px text-clip gates (mandatory per user); g58 URL v917; verified

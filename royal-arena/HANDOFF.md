@@ -340,3 +340,10 @@ RUN_GATES:ALL_OK
 ## v916 (2026-12-30) — 빈 공간 흡수: 테두리 프레임 상하 확장(사용자 요청)
 - g58: .hw-grid 2개 프레임 flex:1 1 auto+min-height:fit-content(남는 세로 공간 흡수)+align-content:space-evenly(내부 행 분산). 스페이서는 안전망 유지. g58 URL ?v=916 범프.
 - 교훈: 빈 공간은 프레임 성장+내부 분산으로 구조 안에 흡수(3단계 진화 완성).
+
+
+## v917 (2026-12-30) — 닫기 버튼 소실·팁 텍스트 잘림 수복+검증 필수화(사용자 요청)
+- 원인: 620px(실기기 유효 높이)에서 flex 축소가 팁 바를 짜눌러 잘림(780 무재현). 버튼은 sticky/스크롤 특이성 의존.
+- 수복: g58 — .t-note·.info-title flex-shrink:0, 버튼 position:static+flex-shrink:0+margin 14px. g58 URL ?v=917 범프.
+- 게이트: 오버플로 탐색에 버튼 도달성+620px 텍스트 잘림 필수 추가(배포 차단). qa-gates·dev-pipeline 스킬 반영·저장.
+- 교훈: 텍스트 블록 flex-shrink:0. 버튼은 정적 배치+도달성 게이트. 재현은 뷰포트 스윕.

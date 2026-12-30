@@ -27,7 +27,9 @@ function fix(){
   bs.setProperty('box-sizing','border-box','important');
   if(btn){
     var s2=btn.style;
-    s2.setProperty('margin-top','12px','important');
+    s2.setProperty('position','static','important');
+    s2.setProperty('margin-top','14px','important');
+    s2.setProperty('flex-shrink','0','important');
     s2.setProperty('width','100%','important');
     s2.setProperty('min-height','52px','important');
     /* v910: 다른 닫기 버튼들(btn-hof-close 등)과 동일 플라크 아트 스킨 */
@@ -78,6 +80,9 @@ function fix(){
     gs.setProperty('align-content','space-evenly','important');
     gs.setProperty('min-height','fit-content','important');
   }
+  /* v917: 팁 바·제목은 flex 축소 금지 — 축소되면 텍스트 하단이 잘림(620px 실기기 유효 높이 실증) */
+  var tn=ov.querySelector('.t-note'); if(tn) tn.style.setProperty('flex-shrink','0','important');
+  var ttl=ov.querySelector('.info-title'); if(ttl) ttl.style.setProperty('flex-shrink','0','important');
   /* v915: 상한형 유연 스페이서 — 오버플로 시 0으로 붕괴(도달성), 여유 시 최대 120px씩만 흡수(빈 공간 상한) */
   var mk=function(id,ref){ var el=document.getElementById(id);
     if(!el){ el=document.createElement('div'); el.id=id; ref.parentNode.insertBefore(el, ref.nextSibling); }
