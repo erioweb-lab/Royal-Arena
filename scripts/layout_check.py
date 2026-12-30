@@ -99,7 +99,7 @@ def probe_fontstress():
             pg.wait_for_timeout(3000)
             pg.evaluate("()=>{const ov=document.getElementById('overlay-info'); if(ov) ov.classList.remove('hidden');}")
             pg.wait_for_timeout(800)
-            grow = "()=>{var els=document.querySelectorAll('#overlay-info .step .d, #overlay-info .t-note, #overlay-info .info-title');for(var i=0;i<els.length;i++){var cs=getComputedStyle(els[i]);els[i].style.setProperty('font-size',(parseFloat(cs.fontSize)*1.12).toFixed(1)+'px','important');}}"
+            grow = "()=>{var els=document.querySelectorAll('#overlay-info .step .d, #overlay-info .t-note, #overlay-info .info-title');for(var i=0;i<els.length;i++){var cs=getComputedStyle(els[i]);els[i].style.setProperty('font-size',(parseFloat(cs.fontSize)*1.15).toFixed(1)+'px','important');}}"
             pg.evaluate(grow)
             pg.wait_for_timeout(700)
             js = "()=>{const ov=document.getElementById('overlay-info'),box=ov.querySelector('.info-box'),btn=document.getElementById('btn-info-close');const wrp=document.getElementById('v918-scroll')||box;const br0=box.getBoundingClientRect();const b0=btn.getBoundingClientRect();const visNS=(b0.bottom<=br0.bottom+1&&b0.top>=br0.top-1);wrp.scrollTop=wrp.scrollHeight;const clipped=[];ov.querySelectorAll('*').forEach(function(e){if(e.children.length||!(e.textContent||'').trim())return;const r=e.getBoundingClientRect();if(r.height>0&&r.height<e.scrollHeight-1)clipped.push((e.textContent||'').trim().slice(0,10));});return {visNS:visNS,clippedN:clipped.length,clipped:clipped.slice(0,6),scrollFit:(wrp.scrollHeight<=wrp.clientHeight+1),sh:wrp.scrollHeight,ch:wrp.clientHeight};}"
