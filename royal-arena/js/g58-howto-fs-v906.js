@@ -83,6 +83,10 @@ function fix(){
   /* v917: 팁 바·제목은 flex 축소 금지 — 축소되면 텍스트 하단이 잘림(620px 실기기 유효 높이 실증) */
   var tn=ov.querySelector('.t-note'); if(tn) tn.style.setProperty('flex-shrink','0','important');
   var ttl=ov.querySelector('.info-title'); if(ttl) ttl.style.setProperty('flex-shrink','0','important');
+  /* v919: 카드 하단 패딩 — 실기기 한글 폰트 메트릭(헤드리스보다 큼) 대응. 텍스트와 카드·프레임
+     하단 라인 사이 여유를 보장해 폰트 차이로 인한 수평 절단을 구조적으로 방지 */
+  var steps=ov.querySelectorAll('.step'), si;
+  for(si=0;si<steps.length;si++){ steps[si].style.setProperty('padding-bottom','9px','important'); }
   /* v915: 상한형 유연 스페이서 — 오버플로 시 0으로 붕괴(도달성), 여유 시 최대 120px씩만 흡수(빈 공간 상한) */
   var mk=function(id,ref){ var el=document.getElementById(id);
     if(!el){ el=document.createElement('div'); el.id=id; ref.parentNode.insertBefore(el, ref.nextSibling); }

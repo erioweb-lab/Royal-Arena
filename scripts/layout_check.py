@@ -86,6 +86,28 @@ def probe_overflow():
             return st
     finally:
         srv.terminate()
+def probe_fontstress():
+    sock = socket.socket(); sock.bind(('127.0.0.1', 0)); port = sock.getsockname()[1]; sock.close()
+    srv = subprocess.Popen(['python3', '-m', 'http.server', str(port), '--directory', SRV],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    try:
+        with sync_playwright() as p:
+            br = p.chromium.launch(args=['--no-sandbox'])
+            pg = br.new_context(viewport={'width': 390, 'height': 620}, is_mobile=True, has_touch=True).new_page()
+            pg.goto("http://127.0.0.1:%d/index.html?cb=%d" % (port, int(time.time() * 1000)), wait_until='load')
+            pg.wait_for_timeout(3000)
+            pg.evaluate("()=>{const ov=document.getElementById('overlay-info'); if(ov) ov.classList.remove('hidden');}")
+            pg.wait_for_timeout(800)
+            grow = "()=>{var els=document.querySelectorAll('#overlay-info .step .d, #overlay-info .t-note, #overlay-info .info-title');for(var i=0;i<els.length;i++){var cs=getComputedStyle(els[i]);els[i].style.setProperty('font-size',(parseFloat(cs.fontSize)*1.15).toFixed(1)+'px','important');}}"
+            pg.evaluate(grow)
+            pg.wait_for_timeout(700)
+            js = "()=>{const ov=document.getElementById('overlay-info'),box=ov.querySelector('.info-box'),btn=document.getElementById('btn-info-close');const wrp=document.getElementById('v918-scroll')||box;const br0=box.getBoundingClientRect();const b0=btn.getBoundingClientRect();const visNS=(b0.bottom<=br0.bottom+1&&b0.top>=br0.top-1);wrp.scrollTop=wrp.scrollHeight;const clipped=[];ov.querySelectorAll('*').forEach(function(e){if(e.children.length||!(e.textContent||'').trim())return;const r=e.getBoundingClientRect();if(r.height>0&&r.height<e.scrollHeight-1)clipped.push((e.textContent||'').trim().slice(0,10));});return {visNS:visNS,clippedN:clipped.length,clipped:clipped.slice(0,6)};}"
+            st = pg.evaluate(js)
+            pg.close(); br.close()
+            return st
+    finally:
+        srv.terminate()
 res = None
 for attempt in range(3):
     try:
@@ -97,6 +119,11 @@ try:
     res_ov = probe_overflow()
 except Exception as e:
     print('OV_RETRY', str(e)[:60])
+res_fs = None
+try:
+    res_fs = probe_fontstress()
+except Exception as e:
+    print('FS_RETRY', str(e)[:60])
 
 ok = False
 if res and not res.get('err'):
@@ -108,10 +135,11 @@ if res and not res.get('err'):
           and res.get('btnLabel') == EXPECT['btnLabel']
           and not res.get('btnBgHasBossArt') and res.get('btnBgHasPlaque') and (res.get('btnH') or 0) >= 45
           and res.get('ovalHidden') and res.get('pseudoScan')==0 and not res.get('ovalCandidates') and not res.get('raNoteVisible') and res.get('maxGap', 999) <= 140
-          and res_ov is not None and res_ov['lastRowBottom'] <= res_ov['boxBottom'] - 1 and res_ov['hw2Bottom'] <= res_ov['boxBottom'] - 1 and res_ov['btnReachable'] and res_ov['btnVisNS'] and res_ov['clippedN']==0
+          and res_ov is not None and res_ov['lastRowBottom'] <= res_ov['boxBottom'] - 1 and res_ov['hw2Bottom'] <= res_ov['boxBottom'] - 1 and res_ov['btnReachable'] and res_ov['btnVisNS'] and res_ov['clippedN']==0 and res_fs is not None and res_fs['visNS'] and res_fs['clippedN']==0
           and res.get('h', 0) >= res.get('vh', 0) - 24 and res.get('w', 0) >= res.get('vw', 0) - 18
           and not res.get('errs'))
 print('MEASURED:', json.dumps(res, ensure_ascii=False) if res else 'FAIL3x')
+print('FONTSTRESS_PROBE:', json.dumps(res_fs, ensure_ascii=False) if res_fs else 'FAIL')
 print('OVERFLOW_PROBE:', json.dumps(res_ov, ensure_ascii=False) if res_ov else 'FAIL')
 print('LAYOUT_CHECK:' + ('PASS' if ok else 'FAIL'))
 json.dump(res or {}, open(RES, 'w'), ensure_ascii=False)
