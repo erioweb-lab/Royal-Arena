@@ -347,3 +347,10 @@ RUN_GATES:ALL_OK
 - 수복: g58 — .t-note·.info-title flex-shrink:0, 버튼 position:static+flex-shrink:0+margin 14px. g58 URL ?v=917 범프.
 - 게이트: 오버플로 탐색에 버튼 도달성+620px 텍스트 잘림 필수 추가(배포 차단). qa-gates·dev-pipeline 스킬 반영·저장.
 - 교훈: 텍스트 블록 flex-shrink:0. 버튼은 정적 배치+도달성 게이트. 재현은 뷰포트 스윕.
+
+
+## v918 (2026-12-30) — 닫기 버튼 푸터 외부 고정(실기기 소실 근본 제거)
+- 픽셀 확정: 사용자 캡처 하단에 버튼 부재(금테·흰 글자 0) — 헤드리스 3개 높이 재현 불가.
+- 구조: g58 — 콘텐츠를 #v918-scroll 래퍼(flex:1+min-height:0+overflow-y:auto)로, 버튼은 래퍼 밖 박스 직속(항상 표시). dataset 멱등. g58 URL ?v=918 범프.
+- 게이트: 620px에서 스크롤 없이 버튼 초기 노출(btnVisNS) 필수. qa-gates 스킬에 패턴 기록(저장 완료).
+- 교훈: 재현 불가 결함은 실패 불가능 구조로. 게이트는 초기 노출 기준.

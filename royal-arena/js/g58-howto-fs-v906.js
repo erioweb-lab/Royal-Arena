@@ -91,6 +91,25 @@ function fix(){
     return el; };
   if(hw2) mk('v915-sp1', hw2);
   if(btn) mk('v915-sp2', btn);
+  /* v918: 푸터 외부 고정 — 버튼을 스크롤 영역 밖으로 분리. 실기기에서만 버튼 소실(픽셀 검증 확정,
+     헤드리스 780/700/620 모두 재현 불가) — 원인 미재현 결함은 구조 전환으로 실패 가능성을 제거한다. */
+  if(box.dataset.v918!=='1'){
+    box.dataset.v918='1';
+    var wrap=document.createElement('div'); wrap.id='v918-scroll';
+    var kids=Array.prototype.slice.call(box.childNodes), k;
+    for(k=0;k<kids.length;k++){ if(kids[k]===btn) continue; wrap.appendChild(kids[k]); }
+    if(btn) box.insertBefore(wrap, btn); else box.appendChild(wrap);
+  }
+  var wr=document.getElementById('v918-scroll');
+  if(wr){ var ws=wr.style;
+    ws.setProperty('flex','1 1 auto','important');
+    ws.setProperty('min-height','0','important');
+    ws.setProperty('overflow-y','auto','important');
+    ws.setProperty('display','flex','important');
+    ws.setProperty('flex-direction','column','important');
+    ws.setProperty('box-sizing','border-box','important');
+  }
+  box.style.setProperty('overflow-y','hidden','important');
   return true;
 }
 var n=0, boot=function(){ try{ fix(); }catch(e){} if(++n<120) setTimeout(boot,250); };
