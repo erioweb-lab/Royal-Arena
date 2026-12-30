@@ -368,3 +368,4 @@ v916: hw-grid frames grow vertically (flex:1+min-height:fit-content+align-conten
 v917: tip/title no-shrink + static close button + layout_check gains button reachability and 620px text-clip gates (mandatory per user); g58 URL v917; verified
 v918: close button moved outside scroll container (footer-outside-scroll) after pixel-verified device-only absence; layout_check gate raised to visible-without-scroll; g58 URL v918; verified
 v919: device-font metric clipping fixed (card bottom padding) + font-stress gate (+15% forced font, 620px) in layout_check; g58 URL v919; G2+pixel+fontstress verified
+v920: overlay backdrop made opaque (single-layer look, no game-bg bleed between content end and button) + wrapper bottom padding; g58 URL v920; gates verified

@@ -11,7 +11,7 @@ function fix(){
   var btn=document.getElementById('btn-info-close');
   var os=ov.style;
   os.setProperty('padding','0','important');
-  os.setProperty('background','rgba(5,8,16,.92)','important');
+  os.setProperty('background','linear-gradient(180deg,#0B1424 0%,#070C16 100%)','important');
   var bs=box.style;
   bs.setProperty('width','100vw','important');
   bs.setProperty('height','100dvh','important');
@@ -112,6 +112,7 @@ function fix(){
     ws.setProperty('display','flex','important');
     ws.setProperty('flex-direction','column','important');
     ws.setProperty('box-sizing','border-box','important');
+    ws.setProperty('padding-bottom','6px','important');
   }
   box.style.setProperty('overflow-y','hidden','important');
   return true;
