@@ -1121,6 +1121,8 @@ $('#btn-quit').addEventListener('click' ,()=>{ if(!S.over){ banner('기권 — �
 /* ---------- v74: P9 보스 레이드 — 부활한 왕 ---------- */
 const BOSS_STATS={name:'부활한 왕',cost:0,hp:3200,dmg:200,hs:2.0,range:1.3,spd:0.62,flying:false,hitsAir:true,targets:'any',r:1.05};
 function ensureKsBtn(){
+  try{ var __rm=document.getElementById('ks-btn'); if(__rm) __rm.remove(); }catch(__rme){}   /* v924: 킹샷 버튼 폐지 — 잔존 버튼 제거 후 생성 차단 */
+  return;
   let btn=document.getElementById('ks-btn'); if(btn) return;
   btn=document.createElement('button'); btn.id='ks-btn'; btn.className='';   // v124: 상시 버튼 — dim으로 활성/비활성 표현(나타났다 사라지지 않음)
   btn.textContent='🎯 킹샷';
@@ -1144,12 +1146,11 @@ function drawBossHUD(){
   ctx.fillStyle='#8b1d2c'; ctx.fillRect(x+4,y+4,bw-8,11);
   ctx.fillStyle='#e0455a'; ctx.fillRect(x+4,y+4,(bw-8)*hf,11);
   if((b.shield||0)>0){ ctx.fillStyle='rgba(226,236,255,.9)'; ctx.fillRect(x+4,y+4,(bw-8)*hf*Math.min(1,b.shield/900),4); }
-  ctx.fillStyle='#7a3d10'; ctx.fillRect(x+4,y+19,bw-8,6);
-  ctx.fillStyle='#ffa02e'; ctx.fillRect(x+4,y+19,(bw-8)*Math.min(1,b.doom/12),6);
+  /* v924: 파멸기 게이지 제거(메커니즘 폐지) */
   ctx.font="'Pretendard Variable','Noto Sans KR',sans-serif"; ctx.textAlign='left'; ctx.textBaseline='middle';
   ctx.fillStyle='#ffe08a'; ctx.fillText('💀 부활한 왕',x+8,y+9);
   ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(Math.ceil(b.hp)+' / '+b.maxHp,x+bw-8,y+9);ctx.fillText(Math.ceil(b.hp)+' / '+b.maxHp,x+bw-8,y+9);
-  ctx.textAlign='left'; ctx.fillStyle='#ffd7a8'; ctx.fillText('파멸기 '+Math.min(12,b.doom).toFixed(1)+'s',x+8,y+25);
+  /* v924: 파멸기 라벨 제거 */
   ctx.restore();
 }
 
