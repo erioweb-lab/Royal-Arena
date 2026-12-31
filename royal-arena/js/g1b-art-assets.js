@@ -700,10 +700,10 @@ function playCard(side,idx,x,y){
 }
 
 /* ---------- 파티클 ---------- */
-function addParts(x,y,n,col,spd,life,grav){
+function addParts(x,y,n,col,spd,life,grav,spark){   /* v928: spark 파라미터 — 선형 잔상 파티클 */
   if(parts.length>380) return;
   for(let i=0;i<n;i++){ const a=Math.random()*6.283, v=spd*(0.4+Math.random()*0.6);
-    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(grav?24:0),t:life*(0.7+Math.random()*0.6),max:life,col,grav:grav||0,r:1.5+Math.random()*2.2}); }
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(grav?24:0),t:life*(0.7+Math.random()*0.6),max:life,col,grav:grav||0,r:1.5+Math.random()*2.2,spark:spark||false}); }
 }
 function updateParts(dt){
   for(const p of parts){ p.t-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.grav) p.vy+=p.grav*dt; }
@@ -712,8 +712,14 @@ function updateParts(dt){
 function drawParts(){
   for(const p of parts){
     ctx.globalAlpha=Math.max(0,p.t/p.max);
-    ctx.fillStyle=p.col;
-    ctx.beginPath(); ctx.arc(p.x*TILE,p.y*TILE,p.r,0,7); ctx.fill();
+    if(p.spark){   /* v928: 스파크 — 속도 반대 방향 선형 잔상(불티·파편 질감) */
+      var __vx=p.vx||0,__vy=p.vy||0,__m=Math.hypot(__vx,__vy)||1,__len=(6+p.r*3)*(p.t/p.max);
+      ctx.strokeStyle=p.col; ctx.lineWidth=p.r*1.2; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(p.x*TILE,p.y*TILE); ctx.lineTo(p.x*TILE-__vx/__m*__len,p.y*TILE-__vy/__m*__len); ctx.stroke();
+    } else {
+      ctx.fillStyle=p.col;
+      ctx.beginPath(); ctx.arc(p.x*TILE,p.y*TILE,p.r,0,7); ctx.fill();
+    }
   }
   ctx.globalAlpha=1;
 }

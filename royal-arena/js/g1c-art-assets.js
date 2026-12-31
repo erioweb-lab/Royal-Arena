@@ -1033,7 +1033,7 @@ function limbWings(u,shL){ try{
 }catch(e){} }
 
 function startMatch(){ try{ localStorage.setItem('ra_slot_used_v1',String(activeSlot())); }catch(e){}   /* v298: 사용 슬롯 기록 */
-  S.boss=null; S.bossSpawned=false; S.ks=false; S.ksCd=0; S.__bossWave=0; S.doom=0; window.__raPaused=false; window.__raSlow=false;   /* v925 */   /* v505: 스테이지 시작 시 보스 상태 완전 리셋 — 잔여 90초 폴백이 이전 경기 상태 이어받아 갑자기 강림하지 않도록 */
+  S.boss=null; S.bossSpawned=false; S.ks=false; S.ksCd=0; S.__bossWave=0; S.doom=0; window.__raPaused=false; window.__raSlow=false;   /* v925 */ window.__raHitstop=0;   /* v928 */   /* v505: 스테이지 시작 시 보스 상태 완전 리셋 — 잔여 90초 폴백이 이전 경기 상태 이어받아 갑자기 강림하지 않도록 */
   try{ if(false&&typeof localStorage!=='undefined'&&localStorage.getItem('ra_tut_done')!=='1'&&!localStorage.getItem('ra_hist_v1')) tutBegin();   /* v176: 튜토리얼 모드 일단 제외 — 재활성 시 if(false&&) 제거 */ }catch(e){}   /* v147: 첫 실행(기록 없음)만 활성 */
   units=[];projs=[];fx=[];floats=[];parts=[];ambient=[];
   S.over=false;S.shown=false;S.winner=null;S.t=300;S.overtime=false;S.double=false;   /* v142: 경기 시간 5분 */
@@ -1230,6 +1230,7 @@ function loop(t){
   const real=dt;
   if(S.slow>0){ S.slow-=real; dt=real*0.42; }   // 하이라이트 슬로모션
   if(window.__raPaused){ dt=0; } else if(window.__raSlow){ dt=real*0.4; }   /* v925: 사용자 일시정지·슬로모션 — 하이라이트와 독립 */
+  if(window.__raHitstop>0){ window.__raHitstop-=real; dt=0; }   /* v928: 크리티컬 히트스톱 — 80ms 시간 정지(렌더·카메라 유지) */
   /* v534: 유닛 터치 후 유닛 소실·블랙 필드 방어 — ①카메라/포커스 비정상 값 즉시 복구 ②연속 렌더 예외 시 배경 재도색(검은 전장 차단) ③원인 추적 버퍼 */
   try{
     if(S.focus){ var __fv=S.focus.v; if((__fv&&__fv.dead)||(__fv&&(!isFinite(__fv.x)||!isFinite(__fv.y)))||(S.focus.x!=null&&!isFinite(S.focus.x))||(S.focus.y!=null&&!isFinite(S.focus.y))){ S.focus=null; S.focusGap=Math.max(S.focusGap||0,0.6); } }

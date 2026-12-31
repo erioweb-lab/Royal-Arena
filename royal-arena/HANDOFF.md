@@ -405,3 +405,8 @@ RUN_GATES:ALL_OK
 ## v927 (2026-12-31) — 타격 이펙트 등급·속성화(사용자 승인 계획 Phase 2·3 스프라이트 레이어)
 - 에셋 8장: hit_s/m/crit·burst_fire/frost/thunder/venom·slash_boss(512px webp, 검정 키아웃). g1c 렌더 f.tier·f.elem 선택+폴백, g1a push tier·elem 부여. 독립 forEach 로더. ?v=927.
 - 히트스톱·파티클 강화는 다음 버전(Phase 3 잔여).
+
+
+## v928 (2026-12-31) — 히트스톱+파티클 스파크화(Phase 3 완결)
+- 크리티컬 80ms 히트스톱(__raHitstop, v925·S.slow와 독립)+shake 0.25. addParts spark 파라미터(선형 잔상), 크리티컬 시 스파크 6~9개. ?v=928.
+- 업그레이드 계획 전 단계 완결 — 실기기 체감 확인 대기.
