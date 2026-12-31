@@ -1,5 +1,15 @@
 # changelog
 
+## v927 — 타격 이펙트 등급·속성화 (2026-12-31, 화려함 업그레이드 Phase 2·3 스프라이트 레이어)
+
+- **감사(Phase 1)**: 착탄 hit=탄환 전부 단일 hitburst·근접 slash=팀색 원호·폭발 boom=공용 1장 — 등급·속성 구분 전무가 갭.
+- **에셋 8장 신규**(gpt-image-2, 기존 ra_fx_hit·slash를 -i 레퍼런스로 화풍 통일, 순수 검정 배경 키아웃 alpha=clip((maxRGB-14)*9)→512px webp): 등급 hit_s(경량)·hit_m(중타)·hit_crit(크리티컬)·속성 burst_fire/frost/thunder/venom·slash_boss(보스 참격). 알파 검증(불투명 비율 3~70%·몸통 알파>180) 패치 전 단언 통과 — slash_boss는 초승달 형태 특성상 중심 비는 것을 확인하고 몸통 무게중심 알파 검사로 규칙 예외 적용.
+- **런타임 레이어**: g1c hit 렌더가 f.tier(s=0.95·m=1.25·crit=1.9 TILE)·f.elem별 스프라이트 선택 — 부재 시 기존 hitburst 폴백 유지. slash는 f.boss 시 slash_boss(2.2 TILE). g1a push에 tier 부여(bullet·arrow=s, bolt·기타=m, 근접은 보스·대형(maxHp≥3000)=crit)·속성 투사체(fireball·wizfb·dragon=fire, ice=frost, zap·plasmabolt=thunder) elem 부여.
+- 로더: 기존 __FXIMG 배열 무변경 — 초기화 직후 독립 forEach 로더 추가(ra_fx_<key>.webp?v=927).
+- 게임 로직 무변경(순수 렌더·태그) — 밸런스 영향 0(BALANCE:OK). G1·layout_check 전체 회귀 PASS. g1a/b/c ?v=927.
+- 히트스톱·파티클 강화(계획 Phase 3 잔여)는 다음 버전으로 — 이번엔 스프라이트 레이어만.
+- 교훈: ①기존 로더를 건드리지 않고 독립 forEach 로더를 추가하면 기존 스프라이트 로딩 회귀 위험이 0이다 ②초승달·링 형태 이펙트는 중심 알파 검사가 무효 — 형태 특성에 맞춘 몸통 무게중심 검사로 규칙을 적응시킨다.
+
 ## v926 — 일시정지 오버레이 글자 결함 교정 (2026-12-30, 판독 게이트 발견)
 
 - **결함**: v925 일시정지 오버레이(::after content)가 `u23f8 uc77cuc2dcuc815uc9c0` 리터럴로 표시 — CSS `content`에 JS식 `\uXXXX` 이스케이프를 사용한 것이 원인(CSS 이스케이프 문법과 불일치). JS 버튼 라벨은 정상이었으므로 기계 실측(토글 3단·dim 클래스)만으로는 못 잡고 **판독(understand_images)이 잡은 결함**.

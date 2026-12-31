@@ -400,3 +400,8 @@ RUN_GATES:ALL_OK
 
 ## v926 (2026-12-30) — 일시정지 오버레이 \u 이스케이프 리터럴 노출 교정(판독 발견)
 - CSS content '\u23f8...' → UTF-8 직접 기입. g1a/b/c ?v=926. 교훈: CSS 문자열에 \u 이스케이프 금지 — 판독 병행 검증 필수.
+
+
+## v927 (2026-12-31) — 타격 이펙트 등급·속성화(사용자 승인 계획 Phase 2·3 스프라이트 레이어)
+- 에셋 8장: hit_s/m/crit·burst_fire/frost/thunder/venom·slash_boss(512px webp, 검정 키아웃). g1c 렌더 f.tier·f.elem 선택+폴백, g1a push tier·elem 부여. 독립 forEach 로더. ?v=927.
+- 히트스톱·파티클 강화는 다음 버전(Phase 3 잔여).
