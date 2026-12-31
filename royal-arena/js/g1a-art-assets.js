@@ -105,7 +105,7 @@ var __DP_EXCL={0:['campfire','arrowrain'],1:['nseed'],2:['golemm']};
 function __raDropRoll(){   /* 지도 클리어 드롭 — §3.3 */
   var diff=parseInt(localStorage.getItem('ra_diff_v1')||'0',10)||0, mi=(typeof __raMapIdx==='function')?__raMapIdx():0;
   var fl='ra_map_clear_d'+diff+'_m'+((typeof __raMapIdx==='function')?__raMapIdx():0), seen=(function(){try{return JSON.parse(localStorage.getItem('ra_map_seen_v1')||'{}')}catch(e){return {}}})(), first=!seen[fl];   /* v591: 플래그 저장은 팝업 표시 성공 후로 이동 — v564 맵별 첫 클리어(기존 난이도당 1회 → 맵×난이도 각각 100%) */
-  var __rdBase=[0.35,0.45,0.60][diff]||0.35;   /* v733: 동일맵 재클리어 카드 획득률 난이도별 증대 — 보통35%·악몽45%·지옥60% */
+  var __rdBase=Math.min(0.85,([0.35,0.45,0.60][diff]||0.35)*1.5);   /* v929: 재클리어 획득률 ×1.5+상한85% 캡(사용자 승인 권장안) — 보통52.5%·악몽67.5%·지옥85%(캡) · 첫클리어 100% 무변경 */
   if(!first&&Math.random()>=__rdBase){ try{ if(typeof banner==='function'){ banner('🃏 카드 획득 실패 — 확률 미달 ('+Math.round(__rdBase*100)+'%) · 다음 승리를 노려보세요!',2600); sfx('lose'); } }catch(e){} return; }   /* v592: 미드롭 안내 배너 + v733: 확률 동적 표기 */
   var pn=72,pr=23,pu=5; if(diff===1){pr+=15;} if(diff===2){pr+=15;pu+=10;}
   pr+=Math.min(mi*2,10); pu+=Math.min(mi*2,10); pn=Math.max(5,100-pr-pu);
